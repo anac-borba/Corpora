@@ -1,5 +1,9 @@
-# Gera os instaladores do Mac (.dmg) e do Windows (.exe) e publica em Releases
-# sempre que uma tag vX.Y.Z for enviada (ex.: git tag v1.0.0 && git push --tags).
+# Gera os instaladores do Mac (.dmg) e do Windows (.exe) e publica em Releases.
+# Rode em Actions > release > Run workflow, ou envie uma tag vX.Y.Z.
+#
+# O nome do repositório termina em ponto ("skunk."), e o Windows não aceita
+# pasta com ponto no fim. Por isso o código é clonado em RUNNER_TEMP/app
+# em vez de usar actions/checkout na pasta padrão.
 name: release
 
 on:
@@ -13,22 +17,26 @@ permissions:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        working-directory: app
     steps:
-      # O nome do repositório termina em ponto ("skunk."), que o Windows não aceita como pasta.
-      - uses: actions/checkout@v4
-        with:
-          path: app
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - run: npx electron-builder --publish always
+      - name: Baixar o código
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: git clone --depth 1 --branch "${GITHUB_REF_NAME}" "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" app
+      - name: Instalar dependências
+        shell: bash
+        working-directory: ${{ runner.temp }}/app
+        run: npm install
+      - name: Gerar e publicar
+        shell: bash
+        working-directory: ${{ runner.temp }}/app
+        run: npx electron-builder --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
