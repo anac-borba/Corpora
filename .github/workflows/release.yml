@@ -16,8 +16,14 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: app
     steps:
+      # O nome do repositório termina em ponto ("skunk."), que o Windows não aceita como pasta.
       - uses: actions/checkout@v4
+        with:
+          path: app
       - uses: actions/setup-node@v4
         with:
           node-version: 22
