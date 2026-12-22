@@ -7,6 +7,8 @@
 ![WCAG 2.1 AA](https://img.shields.io/badge/acessibilidade-WCAG%202.1%20AA-2e7d32)
 ![licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-555)
 
+*Read in English: [README.en.md](README.en.md)*
+
 **Base de conhecimento com busca e IA para analistas de suporte.** A analista cola a mensagem do cliente e o Sabi encontra o guia certo, monta a resposta em passos e mostra o quanto confia nela. O que ele não sabe vira uma lista "Para estudar", para a base crescer com os atendimentos.
 
 Nasceu do meu dia a dia como estagiária de suporte técnico num SaaS de gestão de equipes de campo: as respostas estavam espalhadas entre Discord, planilhas e a cabeça dos analistas mais experientes.
