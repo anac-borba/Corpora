@@ -1,0 +1,42 @@
+export type CategoryId =
+  | 'nf'
+  | 'financeiro'
+  | 'app'
+  | 'tarefas'
+  | 'permissoes'
+  | 'chat'
+  | 'estoque'
+  | 'atendimento'
+
+export interface Category {
+  id: CategoryId
+  name: string
+  glyph: string
+  color: string
+}
+
+export interface Guide {
+  id: string
+  title: string
+  category: CategoryId
+  summary: string
+  /** Markdown leve: `## título`, listas `1.` e `-`, **negrito** e `código`. */
+  body: string
+  keywords: string[]
+  updatedAt: string
+}
+
+export interface SearchHit {
+  guide: Guide
+  score: number
+  /** Termos da pergunta que bateram no guia, para explicar o resultado. */
+  matched: string[]
+}
+
+export interface Answer {
+  text: string
+  sources: SearchHit[]
+  /** 0 a 1: quão bem os guias cobrem a pergunta. */
+  confidence: number
+  provider: 'local' | 'gemini'
+}

@@ -1,3 +1,4 @@
+# App de desktop (pasta desktop/).
 # Gera os instaladores do Mac (.dmg) e do Windows (.exe) e publica em Releases.
 # Rode em Actions > release > Run workflow, ou envie uma tag vX.Y.Z.
 #
@@ -30,11 +31,11 @@ jobs:
         run: git clone --depth 1 --branch "${GITHUB_REF_NAME}" "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" app
       - name: Instalar dependências
         shell: bash
-        working-directory: ${{ runner.temp }}/app
+        working-directory: ${{ runner.temp }}/app/desktop
         run: npm install
       - name: Gerar e publicar
         shell: bash
-        working-directory: ${{ runner.temp }}/app
+        working-directory: ${{ runner.temp }}/app/desktop
         run: npx electron-builder --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

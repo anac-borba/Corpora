@@ -1,0 +1,38 @@
+import type { Guide } from '../types'
+import type { UsageEvent } from './store'
+
+export interface Metrics {
+  questions: number
+  avgConfidence: number
+  lowConfidence: { query: string; confidence: number; at: string }[]
+  topGuides: { guide: Guide; opens: number }[]
+  perDay: { day: string; count: number }[]
+}
+
+export function computeMetrics(events: UsageEvent[], guides: Guide[], threshold: number, resolved: string[]): Metrics {
+  const asks = events.filter((e) => e.type === 'ask')
+  const opens = new Map<string, number>()
+  for (const e of events) if (e.type === 'open' && e.guideId) opens.set(e.guideId, (opens.get(e.guideId) ?? 0) + 1)
+
+  const days = new Map<string, number>()
+  for (const e of asks) days.set(e.at.slice(0, 10), (days.get(e.at.slice(0, 10)) ?? 0) + 1)
+
+  const seen = new Set<string>()
+  const lowConfidence = asks
+    .filter((e) => (e.confidence ?? 0) < threshold && e.query && !resolved.includes(e.query))
+    .reverse()
+    .filter((e) => (seen.has(e.query!) ? false : (seen.add(e.query!), true)))
+    .map((e) => ({ query: e.query!, confidence: e.confidence ?? 0, at: e.at }))
+
+  return {
+    questions: asks.length,
+    avgConfidence: asks.length ? asks.reduce((s, e) => s + (e.confidence ?? 0), 0) / asks.length : 0,
+    lowConfidence,
+    topGuides: [...opens.entries()]
+      .map(([id, n]) => ({ guide: guides.find((g) => g.id === id)!, opens: n }))
+      .filter((x) => x.guide)
+      .sort((a, b) => b.opens - a.opens)
+      .slice(0, 5),
+    perDay: [...days.entries()].sort().slice(-14).map(([day, count]) => ({ day, count })),
+  }
+}

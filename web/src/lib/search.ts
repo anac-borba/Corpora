@@ -1,0 +1,84 @@
+import type { Guide, SearchHit } from '../types'
+import { queryTerms, tokenize } from './text'
+
+// Busca BM25 por campos (BM25F simplificado). Roda inteira no navegador,
+// sem servidor e sem custo, e é determinística: dá para testar e medir.
+
+type Field = 'title' | 'keywords' | 'summary' | 'body'
+
+const WEIGHTS: Record<Field, number> = { title: 3, keywords: 2.5, summary: 1.5, body: 1 }
+const K1 = 1.2
+const B = 0.75
+
+interface Doc {
+  guide: Guide
+  tf: Map<string, number>
+  length: number
+}
+
+export class SearchIndex {
+  private docs: Doc[]
+  private df = new Map<string, number>()
+  private avgLength: number
+
+  constructor(guides: Guide[]) {
+    this.docs = guides.map((guide) => {
+      const tf = new Map<string, number>()
+      let length = 0
+      const fields: Record<Field, string> = {
+        title: guide.title,
+        keywords: guide.keywords.join(' '),
+        summary: guide.summary,
+        body: guide.body,
+      }
+      for (const field of Object.keys(fields) as Field[]) {
+        for (const term of tokenize(fields[field])) {
+          tf.set(term, (tf.get(term) ?? 0) + WEIGHTS[field])
+          length += WEIGHTS[field]
+        }
+      }
+      for (const term of tf.keys()) this.df.set(term, (this.df.get(term) ?? 0) + 1)
+      return { guide, tf, length }
+    })
+    this.avgLength = this.docs.reduce((s, d) => s + d.length, 0) / Math.max(this.docs.length, 1)
+  }
+
+  private idf(term: string): number {
+    const n = this.docs.length
+    const df = this.df.get(term) ?? 0
+    return Math.log(1 + (n - df + 0.5) / (df + 0.5))
+  }
+
+  search(query: string, limit = 5): SearchHit[] {
+    const terms = queryTerms(query)
+    if (!terms.length) return []
+    const hits: SearchHit[] = []
+    for (const doc of this.docs) {
+      let score = 0
+      const matched: string[] = []
+      for (const term of terms) {
+        const f = doc.tf.get(term)
+        if (!f) continue
+        matched.push(term)
+        const norm = f * (K1 + 1) / (f + K1 * (1 - B + B * (doc.length / this.avgLength)))
+        score += this.idf(term) * norm
+      }
+      // Bônus quando vários termos da pergunta aparecem juntos no mesmo guia.
+      if (matched.length >= 3) score *= 1 + 0.05 * matched.length
+      if (score > 0) hits.push({ guide: doc.guide, score, matched })
+    }
+    return hits.sort((a, b) => b.score - a.score).slice(0, limit)
+  }
+}
+
+/**
+ * Confiança de 0 a 1 a partir dos resultados: alta quando o primeiro guia
+ * cobre boa parte da pergunta e se destaca do segundo.
+ */
+export function confidence(query: string, hits: SearchHit[]): number {
+  if (!hits.length) return 0
+  const terms = queryTerms(query)
+  const coverage = hits[0].matched.length / Math.max(terms.length, 1)
+  const margin = hits.length > 1 ? 1 - hits[1].score / hits[0].score : 1
+  return Math.max(0, Math.min(1, 0.65 * coverage + 0.35 * margin))
+}
