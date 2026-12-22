@@ -1,7 +1,7 @@
 # Estudo de caso: Sabi
 
 **Base de conhecimento com busca e IA para analistas de suporte.**
-Ana Clara Alcantara · Engenharia de Computação · 2026
+Ana Clara Alcântara · Engenharia de Computação · 2026
 
 ## Contexto
 

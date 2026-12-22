@@ -118,7 +118,7 @@ export function AboutView() {
       <div className="card">
         <h3>Feito por</h3>
         <p>
-          Ana Clara Alcantara, estudante de Engenharia de Computação e analista de suporte técnico. Código em{' '}
+          Ana Clara Alcântara, estudante de Engenharia de Computação e analista de suporte técnico. Código em{' '}
           <a href="https://github.com/anac-borba/Sabi">github.com/anac-borba/Sabi</a>.
         </p>
       </div>
