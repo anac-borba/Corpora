@@ -56,16 +56,19 @@ export class SearchIndex {
     for (const doc of this.docs) {
       let score = 0
       const matched: string[] = []
+      const contributions: { term: string; score: number }[] = []
       for (const term of terms) {
         const f = doc.tf.get(term)
         if (!f) continue
         matched.push(term)
         const norm = f * (K1 + 1) / (f + K1 * (1 - B + B * (doc.length / this.avgLength)))
-        score += this.idf(term) * norm
+        const c = this.idf(term) * norm
+        contributions.push({ term, score: c })
+        score += c
       }
       // Bônus quando vários termos da pergunta aparecem juntos no mesmo guia.
       if (matched.length >= 3) score *= 1 + 0.05 * matched.length
-      if (score > 0) hits.push({ guide: doc.guide, score, matched })
+      if (score > 0) hits.push({ guide: doc.guide, score, matched, contributions: contributions.sort((a, b) => b.score - a.score) })
     }
     return hits.sort((a, b) => b.score - a.score).slice(0, limit)
   }

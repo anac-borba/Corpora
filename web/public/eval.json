@@ -1,0 +1,20 @@
+{
+ "cases": 24,
+ "generatedAt": "2026-12-22T14:00:31.354Z",
+ "results": [
+  {
+   "name": "BM25 + sinônimos",
+   "top1": 0.9583333333333334,
+   "top3": 1,
+   "mrr": 0.9791666666666666,
+   "misses": [
+    {
+     "q": "ontem o relatório estava com o questionário respondido e hoje sumiu",
+     "expected": "tar-questionario-sumiu",
+     "got": "tar-questionario-equipamento",
+     "pos": 2
+    }
+   ]
+  }
+ ]
+}

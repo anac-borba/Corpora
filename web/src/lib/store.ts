@@ -11,6 +11,7 @@ export interface UsageEvent {
 
 export interface Settings {
   provider: 'local' | 'gemini'
+  semantic: boolean
   geminiKey: string
   geminiModel: string
   studyThreshold: number
@@ -19,6 +20,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   provider: 'local',
+  semantic: false,
   geminiKey: '',
   geminiModel: 'gemini-2.0-flash',
   studyThreshold: 0.45,

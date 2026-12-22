@@ -1,11 +1,13 @@
 # Avaliação da busca
 
-Casos: **24** · Top-1: **87.5%** · Top-3: **100.0%** · MRR: **0.938**
+Casos: **24** · gerado em 2026-12-22
 
-## Onde errou
+| Versão | Top-1 | Top-3 | MRR |
+|---|---|---|---|
+| BM25 + sinônimos | 95.8% | 100.0% | 0.979 |
+
+## Onde errou: BM25 + sinônimos
 
 | Pergunta | Esperado | Veio primeiro | Posição |
 |---|---|---|---|
-| não consigo mudar o valor dos produtos na fatura, está bloqueado | fin-fatura-itens-travados | est-modalidades | 2 |
 | ontem o relatório estava com o questionário respondido e hoje sumiu | tar-questionario-sumiu | tar-questionario-equipamento | 2 |
-| como responder o cliente para ter nota boa na avaliação | atd-resposta-boa | nfe-duplicidade | 2 |

@@ -31,6 +31,10 @@ export interface SearchHit {
   score: number
   /** Termos da pergunta que bateram no guia, para explicar o resultado. */
   matched: string[]
+  /** Quanto cada termo somou na pontuação BM25 (para o painel de explicação). */
+  contributions: { term: string; score: number }[]
+  /** Similaridade de sentido (0 a 1), quando a busca semântica está ligada. */
+  semantic?: number
 }
 
 export interface Answer {
@@ -39,4 +43,5 @@ export interface Answer {
   /** 0 a 1: quão bem os guias cobrem a pergunta. */
   confidence: number
   provider: 'local' | 'gemini'
+  mode: 'bm25' | 'hibrida'
 }

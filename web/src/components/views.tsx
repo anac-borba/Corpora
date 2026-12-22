@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { categories } from '../data/guides'
 import { answer } from '../lib/ai'
 import { anonymize } from '../lib/anonymize'
+import { queryTerms, tokenize } from '../lib/text'
 import { computeMetrics } from '../lib/metrics'
 import type { SearchIndex } from '../lib/search'
 import { store, type Settings } from '../lib/store'
@@ -23,23 +24,35 @@ function greeting(): string {
   return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'
 }
 
-export function Home({ index, settings }: { index: SearchIndex; settings: Settings }) {
+const EXAMPLES = [
+  'O técnico não consegue abrir a OS nova, diz que tem tarefa em andamento',
+  'Rejeição: duplicidade de NF-e com diferença na chave de acesso',
+  'Nosso bot fica respondendo o robô do cliente sem parar',
+  'O estoque ficou negativo mas o técnico ainda tem peças',
+]
+
+export function Home({ index, settings, guides }: { index: SearchIndex; settings: Settings; guides: Guide[] }) {
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState<number | null>(null)
   const [result, setResult] = useState<Answer | null>(null)
   const [asked, setAsked] = useState('')
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    const query = q.trim()
+  const ask = async (text: string) => {
+    const query = text.trim()
     if (!query || busy) return
     setBusy(true)
-    const res = await answer(query, index, settings)
-    store.log({ type: 'ask', query: anonymize(query).text, confidence: res.confidence, guideId: res.sources[0]?.guide.id })
     setAsked(query)
+    const res = await answer(query, index, settings, { guides, onModelProgress: (p) => setProgress(p < 100 ? p : null) })
+    setProgress(null)
+    store.log({ type: 'ask', query: anonymize(query).text, confidence: res.confidence, guideId: res.sources[0]?.guide.id })
     setResult(res)
     setQ('')
     setBusy(false)
+  }
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    ask(q)
   }
 
   return (
@@ -59,14 +72,33 @@ export function Home({ index, settings }: { index: SearchIndex; settings: Settin
           aria-label="Pergunta"
         />
         <div className="composer-foot">
-          <span className="muted small">{settings.provider === 'gemini' && settings.geminiKey ? 'IA: Gemini (grátis)' : 'IA: local, offline'}</span>
+          <span className="muted small">
+            {settings.semantic ? 'Busca híbrida' : 'Busca por palavras'} ·{' '}
+            {settings.provider === 'gemini' && settings.geminiKey ? 'IA: Gemini' : 'IA: local, offline'}
+          </span>
           <button className="send" type="submit" disabled={busy || !q.trim()} aria-label="Enviar">
             {busy ? '…' : '↑'}
           </button>
         </div>
       </form>
 
-      {result && (
+      {!result && !busy && (
+        <div className="examples" aria-label="Perguntas de exemplo">
+          {EXAMPLES.map((ex) => (
+            <button key={ex} type="button" className="example" onClick={() => ask(ex)}>
+              {ex}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {busy && (
+        <div className="card thinking">
+          {progress !== null ? `Baixando o modelo de IA (só na primeira vez)… ${Math.round(progress)}%` : 'Procurando nos guias…'}
+        </div>
+      )}
+
+      {result && !busy && (
         <article className="card answer">
           <p className="muted small">Você perguntou: {asked}</p>
           <Markdown source={result.text} />
@@ -87,9 +119,59 @@ export function Home({ index, settings }: { index: SearchIndex; settings: Settin
               ))}
             </div>
           )}
+          <Explain query={asked} answer={result} />
         </article>
       )}
     </section>
+  )
+}
+
+function Explain({ query, answer: res }: { query: string; answer: Answer }) {
+  const base = tokenize(query)
+  const terms = queryTerms(query)
+  const synonyms = terms.filter((t) => !base.includes(t))
+  const max = Math.max(1e-9, ...res.sources.map((h) => h.score))
+  return (
+    <details className="explain">
+      <summary>Por que essa resposta?</summary>
+      <div className="explain-body">
+        <p className="small">
+          <b>1. O que entendi da pergunta.</b> Tirei acentos, plurais e palavras vazias:
+        </p>
+        <div className="tokens">
+          {base.map((t) => <span key={t} className="tok">{t}</span>)}
+          {synonyms.map((t) => <span key={t} className="tok syn" title="sinônimo do domínio">+ {t}</span>)}
+        </div>
+        <p className="small">
+          <b>2. Como pontuei os guias.</b>{' '}
+          {res.mode === 'hibrida'
+            ? 'Busca híbrida: juntei a posição de cada guia na busca por palavras (BM25) e na busca por sentido (embeddings) com Reciprocal Rank Fusion.'
+            : 'BM25: termos raros e repetidos no título e nas palavras-chave valem mais.'}
+        </p>
+        {res.sources.map((h) => (
+          <div key={h.guide.id} className="xrow">
+            <div className="xhead">
+              <span>{h.guide.title}</span>
+              <span className="muted small">
+                {res.mode === 'hibrida' ? `RRF ${h.score.toFixed(4)}` : `BM25 ${h.score.toFixed(2)}`}
+                {h.semantic !== undefined && ` · sentido ${(h.semantic * 100).toFixed(0)}%`}
+              </span>
+            </div>
+            <div className="xbar"><i style={{ width: `${(h.score / max) * 100}%` }} /></div>
+            {h.contributions.length > 0 && (
+              <div className="tokens">
+                {h.contributions.slice(0, 6).map((c) => (
+                  <span key={c.term} className="tok">{c.term} <b>+{c.score.toFixed(2)}</b></span>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+        <p className="small">
+          <b>3. Confiança {Math.round(res.confidence * 100)}%.</b> Calculada pela parte da pergunta que o 1º guia cobre e pela distância dele para o 2º. Abaixo do limite, a pergunta vai para “Para estudar”.
+        </p>
+      </div>
+    </details>
   )
 }
 
@@ -235,6 +317,13 @@ export function SettingsView({ settings, onChange }: { settings: Settings; onCha
             <option value="local">Local (offline, só com os guias)</option>
             <option value="gemini">Gemini (camada gratuita do Google)</option>
           </select>
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={settings.semantic} onChange={(e) => set('semantic', e.target.checked)} />
+          <span>
+            Busca semântica (híbrida)
+            <small className="muted"> Entende o sentido da frase, não só as palavras. Baixa um modelo de IA de ~120 MB uma vez e roda no seu navegador, sem custo.</small>
+          </span>
         </label>
         {settings.provider === 'gemini' && (
           <>

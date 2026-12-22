@@ -39,10 +39,17 @@ jobs:
         run: npm run typecheck
       - name: Testes
         run: npm test
-      - name: Avaliação da busca
-        run: npm run eval && cat eval/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Avaliação da busca (BM25 e híbrida com embeddings)
+        run: EMBED=1 npm run eval && cat eval/report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Build
         run: npm run build
+      - name: Lighthouse (desempenho e acessibilidade)
+        continue-on-error: true
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          staticDistDir: web/dist
+          uploadArtifacts: true
+          temporaryPublicStorage: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist

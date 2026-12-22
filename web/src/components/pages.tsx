@@ -1,0 +1,120 @@
+import { useEffect, useState } from 'react'
+
+interface EvalResult {
+  name: string
+  top1: number
+  top3: number
+  mrr: number
+  misses: { q: string; expected: string; got: string; pos: number }[]
+}
+interface EvalData {
+  cases: number
+  generatedAt: string
+  results: EvalResult[]
+}
+
+const pct = (x: number) => `${(x * 100).toFixed(1)}%`
+
+export function EvalView() {
+  const [data, setData] = useState<EvalData | null | undefined>(undefined)
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}eval.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setData)
+      .catch(() => setData(null))
+  }, [])
+
+  return (
+    <section className="page">
+      <h1 className="title">Avaliação da busca</h1>
+      <p className="muted">
+        Cada commit roda a busca contra perguntas reais de clientes (reescritas e sem dados pessoais) e mede se o guia
+        certo aparece. Estes números são gerados automaticamente no CI, não escritos à mão.
+      </p>
+      {data === undefined && <p className="muted">Carregando…</p>}
+      {data === null && <p className="muted">Resultado ainda não gerado. Rode <code>npm run eval</code>.</p>}
+      {data && (
+        <>
+          <div className="kpis">
+            <div className="card kpi"><span>Perguntas avaliadas</span><b>{data.cases}</b></div>
+            <div className="card kpi"><span>Melhor Top-1</span><b>{pct(Math.max(...data.results.map((r) => r.top1)))}</b></div>
+            <div className="card kpi"><span>Melhor Top-3</span><b>{pct(Math.max(...data.results.map((r) => r.top3)))}</b></div>
+          </div>
+          <div className="card">
+            <h3>Comparação</h3>
+            {(['top1', 'top3', 'mrr'] as const).map((m) => (
+              <div key={m} className="cmp">
+                <span className="cmp-l">{m === 'top1' ? 'Acerto em 1º (Top-1)' : m === 'top3' ? 'Entre os 3 primeiros (Top-3)' : 'MRR'}</span>
+                {data.results.map((r, i) => (
+                  <div key={r.name} className="cmp-row">
+                    <span className="muted small">{r.name}</span>
+                    <span className="cmp-bar"><i className={i ? 'alt' : ''} style={{ width: `${r[m] * 100}%` }} /></span>
+                    <b>{m === 'mrr' ? r[m].toFixed(3) : pct(r[m])}</b>
+                  </div>
+                ))}
+              </div>
+            ))}
+            <p className="muted small">Gerado em {new Date(data.generatedAt).toLocaleString('pt-BR')}.</p>
+          </div>
+          {data.results.map((r) => (
+            <div key={r.name} className="card">
+              <h3>Onde errou: {r.name}</h3>
+              {r.misses.length ? (
+                <table className="tbl">
+                  <thead><tr><th>Pergunta</th><th>Esperado</th><th>Veio primeiro</th><th>Posição</th></tr></thead>
+                  <tbody>
+                    {r.misses.map((x) => (
+                      <tr key={x.q}><td>{x.q}</td><td><code>{x.expected}</code></td><td><code>{x.got}</code></td><td>{x.pos < 0 ? '—' : x.pos}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="muted">Acertou todas em 1º lugar.</p>
+              )}
+            </div>
+          ))}
+        </>
+      )}
+    </section>
+  )
+}
+
+export function AboutView() {
+  return (
+    <section className="page about">
+      <h1 className="title">Sobre o Sabi</h1>
+      <div className="card">
+        <h3>O problema</h3>
+        <p>
+          No suporte de um SaaS de gestão de equipes de campo, as respostas estavam espalhadas entre Discord, planilhas e
+          a memória dos analistas mais experientes. Cada caso novo começava do zero, e quem estava chegando dependia de
+          perguntar para alguém.
+        </p>
+      </div>
+      <div className="card">
+        <h3>O que o Sabi faz</h3>
+        <ul>
+          <li>A analista cola a mensagem do cliente e recebe o guia certo, em passos, com a confiança da resposta.</li>
+          <li>O que ele não sabe vira “Para estudar”: a base cresce com os próprios atendimentos.</li>
+          <li>Dados pessoais (CPF, CNPJ, telefone, senhas) saem do texto antes de qualquer coisa.</li>
+        </ul>
+      </div>
+      <div className="card">
+        <h3>Como funciona</h3>
+        <ul>
+          <li><b>Busca BM25 por campos</b> com português normalizado e sinônimos do domínio.</li>
+          <li><b>Busca híbrida opcional</b>: embeddings (multilingual-e5-small) rodando no navegador, fundidos ao BM25 por Reciprocal Rank Fusion.</li>
+          <li><b>Avaliação automática</b> no CI com Top-1, Top-3 e MRR, publicada na aba Avaliação.</li>
+          <li><b>Zero custo</b>: GitHub Pages, GitHub Actions e IA opcional na camada gratuita.</li>
+        </ul>
+      </div>
+      <div className="card">
+        <h3>Feito por</h3>
+        <p>
+          Ana Clara Alcantara, estudante de Engenharia de Computação e analista de suporte técnico. Código em{' '}
+          <a href="https://github.com/anac-borba/Sabi">github.com/anac-borba/Sabi</a>.
+        </p>
+      </div>
+    </section>
+  )
+}

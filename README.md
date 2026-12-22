@@ -6,31 +6,44 @@
 
 Nasceu do meu dia a dia como estagiária de suporte técnico num SaaS de gestão de equipes de campo: as respostas estavam espalhadas entre Discord, planilhas e a cabeça dos analistas mais experientes.
 
-**Demo:** https://anac-borba.github.io/Sabi/ (dados fictícios)
+<p align="center">
+  <a href="https://anac-borba.github.io/Sabi/"><b>▶ Testar a demo</b></a> · instalável como app · funciona offline · dados fictícios
+</p>
 
-| Início | Guia | Métricas |
+![Demonstração do Sabi](docs/demo.gif)
+
+| Por que essa resposta? | Avaliação da IA | Guia em passos |
 |---|---|---|
-| ![Início](docs/inicio.png) | ![Guia](docs/guia.png) | ![Métricas](docs/metricas.png) |
+| ![Explicação](docs/explicacao.png) | ![Avaliação](docs/avaliacao.png) | ![Guia](docs/guia.png) |
 
 ## O que ele faz
 
+- **Perguntas de exemplo** na tela inicial: um clique e a resposta aparece.
+- **Painel "Por que essa resposta?"**: mostra o que o Sabi entendeu da pergunta, os sinônimos que usou, quanto cada palavra somou na nota de cada guia e como chegou na confiança.
+- **Busca híbrida opcional**: um modelo de embeddings (multilingual-e5-small) roda no próprio navegador e entende o sentido da frase; o resultado é fundido ao BM25 por Reciprocal Rank Fusion.
 - **Busca BM25 por campos**, com normalização de português (acentos, plurais, `check-in`), sinônimos do domínio ("robô" → chatbot, "máquina" → equipamento) e explicação de quais termos bateram.
 - **Resposta com fontes e confiança**: cita os guias usados e calcula a confiança pela cobertura da pergunta e pela distância entre o 1º e o 2º resultado.
 - **Duas formas de responder, ambas grátis**: local (offline, só com os guias) ou com a camada gratuita do Gemini, usando a chave da própria pessoa. Se a IA falhar, cai para a local.
 - **Anonimização antes de tudo**: CPF, CNPJ, e-mail, telefone, chave de acesso de nota e senhas saem do texto antes de ser salvo ou enviado.
 - **Passo a passo interativo**: qualquer lista com 3 ou mais passos vira um cartão navegável (teclado e leitor de tela incluídos).
 - **Métricas de uso**: perguntas por dia, confiança média, guias mais abertos e lacunas da base.
+- **Instalável e offline (PWA)**: vira app no celular ou no computador e continua funcionando sem internet.
 
 ## Como sei que a busca funciona
 
-`web/eval/` tem perguntas reais de clientes (reescritas e anonimizadas) com o guia esperado. O script mede **Top-1**, **Top-3** e **MRR** e roda no CI a cada commit. Se o Top-3 cair abaixo de 90%, o build falha.
+`web/eval/` tem perguntas reais de clientes (reescritas e anonimizadas) com o guia esperado. O script mede **Top-1**, **Top-3** e **MRR** a cada commit, compara a busca por palavras com a híbrida e publica o resultado na aba **Avaliação da IA** da demo. Se o Top-3 cair abaixo de 90%, o build falha.
+
+Evolução da busca por palavras, medida na mesma avaliação:
 
 | Versão | Top-1 | Top-3 | MRR |
 |---|---|---|---|
 | BM25 + normalização | 83,3% | 100% | 0,910 |
 | + sinônimos do domínio | 87,5% | 100% | 0,938 |
+| + palavras vazias do português falado | 95,8% | 100% | 0,979 |
 
-O relatório completo, com os casos em que ela errou, fica em [`web/eval/report.md`](web/eval/report.md).
+Os números da busca híbrida são gerados no CI (o modelo é baixado lá) e ficam na aba **Avaliação da IA**. O relatório com os casos em que ela errou fica em [`web/eval/report.md`](web/eval/report.md) e no resumo de cada execução do Actions. O Lighthouse (desempenho e acessibilidade) também roda a cada commit.
+
+> Os casos de avaliação também foram usados para ajustar sinônimos e palavras vazias, então os números medem a busca nesse domínio, não generalização. O próximo passo é separar um conjunto de teste que não é usado para ajuste.
 
 ## Arquitetura
 
@@ -39,7 +52,9 @@ flowchart LR
   Q[Mensagem do cliente] --> A[Anonimização]
   A --> T[Tokenização PT-BR + sinônimos]
   T --> S[Índice BM25F]
-  S --> C{Provedor}
+  Q --> E[Embeddings e5 no navegador]
+  S & E --> F[Fusão RRF]
+  F --> C{Provedor}
   C -->|local| L[Resposta com os guias]
   C -->|Gemini grátis| G[LLM com os guias como contexto]
   G -. erro .-> L
@@ -51,6 +66,7 @@ flowchart LR
 web/                 App React + TypeScript + Vite
   src/lib/text.ts      normalização, stemming, sinônimos
   src/lib/search.ts    índice BM25F e confiança
+  src/lib/semantic.ts  embeddings, similaridade e fusão RRF
   src/lib/anonymize.ts remoção de dados pessoais
   src/lib/ai.ts        provedores de resposta (local / Gemini)
   src/lib/store.ts     persistência local atrás de uma interface
@@ -61,7 +77,8 @@ desktop/             App de desktop (Electron) para Mac e Windows
 
 ### Decisões
 
-- **BM25 em vez de embeddings, por enquanto.** Roda no navegador, sem servidor e sem custo, é determinístico e dá para testar e medir. Com a avaliação pronta, trocar por busca híbrida vira uma comparação de números, não de opinião.
+- **BM25 primeiro, embeddings como opção.** O BM25 roda em milissegundos, é determinístico e não baixa nada. Os embeddings entram como busca híbrida opcional, porque pesam ~120 MB; a avaliação diz se vale a pena, com números.
+- **Vetores dos guias calculados no build.** No navegador só a pergunta vira vetor, então a busca semântica responde rápido depois do primeiro carregamento.
 - **Markdown renderizado como elementos React**, sem `innerHTML`: o conteúdo dos guias nunca vira código na página.
 - **Persistência atrás de uma interface** (`store.ts`): hoje é `localStorage`; trocar por um banco não mexe nas telas.
 - **Zero custo**: GitHub Pages para hospedar, GitHub Actions para CI e IA opcional na camada gratuita.
@@ -77,9 +94,11 @@ npm run check    # lint + tipos + testes + avaliação
 
 ## Próximos passos
 
-- Busca híbrida (BM25 + embeddings no navegador) comparada na mesma avaliação
+- Conjunto de teste separado do de ajuste, para medir generalização
 - Editor de guias e importação em lote
 - Sincronização entre dispositivos
+
+Leia o [estudo de caso](docs/estudo-de-caso.md) para a história completa do projeto.
 
 ## Licença
 

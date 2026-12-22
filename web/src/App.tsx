@@ -3,6 +3,7 @@ import { categories, guides } from './data/guides'
 import { SearchIndex } from './lib/search'
 import { store, type Settings } from './lib/store'
 import { Glyph, GuideList, GuideView, Home, MetricsView, SettingsView } from './components/views'
+import { AboutView, EvalView } from './components/pages'
 
 function useHash(): string {
   const [hash, setHash] = useState(() => location.hash.slice(1))
@@ -37,7 +38,9 @@ export default function App() {
   const nav = [
     { href: '#', label: 'Início', ic: '家', on: !route },
     { href: '#guias', label: 'Todos os guias', ic: '书', on: route === 'guias' },
+    { href: '#avaliacao', label: 'Avaliação da IA', ic: '评', on: route === 'avaliacao' },
     { href: '#metricas', label: 'Métricas', ic: '数', on: route === 'metricas' },
+    { href: '#sobre', label: 'Sobre o projeto', ic: '光', on: route === 'sobre' },
     { href: '#config', label: 'Configurações', ic: '设', on: route === 'config' },
   ]
 
@@ -46,8 +49,10 @@ export default function App() {
   else if (route === 'a') view = <GuideList key={param} guides={guides} index={index} category={param} />
   else if (route === 'guias') view = <GuideList guides={guides} index={index} />
   else if (route === 'metricas') view = <MetricsView guides={guides} settings={settings} />
+  else if (route === 'avaliacao') view = <EvalView />
+  else if (route === 'sobre') view = <AboutView />
   else if (route === 'config') view = <SettingsView settings={settings} onChange={saveSettings} />
-  else view = <Home index={index} settings={settings} />
+  else view = <Home index={index} settings={settings} guides={guides} />
 
   return (
     <div className="shell">
