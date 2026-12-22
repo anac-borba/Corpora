@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { categories, guides } from './data/guides'
+import { categories } from './data/guides'
+import { listGuides } from './lib/guidesRepo'
+import { Editor, GuideTools, Palette } from './components/editor'
 import { SearchIndex } from './lib/search'
 import { store, type Settings } from './lib/store'
 import { Glyph, GuideList, GuideView, Home, MetricsView, SettingsView } from './components/views'
@@ -18,7 +20,9 @@ function useHash(): string {
 export default function App() {
   const hash = useHash()
   const [settings, setSettings] = useState<Settings>(() => store.settings())
-  const index = useMemo(() => new SearchIndex(guides), [])
+  const [guides, setGuides] = useState(() => listGuides())
+  const refresh = () => setGuides(listGuides())
+  const index = useMemo(() => new SearchIndex(guides), [guides])
   const [route, param] = hash.split('/')
 
   useEffect(() => {
@@ -49,9 +53,16 @@ export default function App() {
   else if (route === 'a') view = <GuideList key={param} guides={guides} index={index} category={param} />
   else if (route === 'guias') view = <GuideList guides={guides} index={index} />
   else if (route === 'metricas') view = <MetricsView guides={guides} settings={settings} />
+  else if (route === 'editar') view = <Editor key={param} guide={guides.find((g) => g.id === param)} onSaved={refresh} />
+  else if (route === 'novo') view = <Editor key="novo" onSaved={refresh} />
   else if (route === 'avaliacao') view = <EvalView />
   else if (route === 'sobre') view = <AboutView />
-  else if (route === 'config') view = <SettingsView settings={settings} onChange={saveSettings} />
+  else if (route === 'config') view = (
+      <>
+        <SettingsView settings={settings} onChange={saveSettings} />
+        <section className="page"><GuideTools onChanged={refresh} /></section>
+      </>
+    )
   else view = <Home index={index} settings={settings} guides={guides} />
 
   return (
@@ -60,6 +71,9 @@ export default function App() {
         <a className="brand" href="#">
           <span className="logo">光</span> Sabi
         </a>
+        <button type="button" className="kbar" onClick={() => dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}>
+          Buscar… <kbd>Ctrl K</kbd>
+        </button>
         <nav>
           {nav.map((n) => (
             <a key={n.href} href={n.href} className={n.on ? 'nv on' : 'nv'}>
@@ -80,6 +94,7 @@ export default function App() {
         </nav>
       </aside>
       <main className="main">{view}</main>
+      <Palette index={index} />
     </div>
   )
 }

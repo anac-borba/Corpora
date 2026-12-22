@@ -20,7 +20,9 @@ Comecei com uma página simples para guardar guias. Ela virou uma ferramenta que
 1. **Guias por área**, escritos a partir dos atendimentos reais, com o caminho exato das telas.
 2. **Busca que entende o jeito que o cliente escreve**: "o app não deixa abrir outra OS" encontra o guia de tarefa em andamento.
 3. **Resposta em passos, com fontes e confiança**, para eu saber quando confiar e quando investigar mais.
-4. **"Para estudar"**: o que a busca não cobre bem vira uma lista de lacunas, e cada lacuna resolvida vira um guia novo.
+4. **Rascunho de resposta ao cliente**, pronto para revisar e copiar.
+5. **👍 / 👎** em cada resposta, alimentando a lista de lacunas.
+6. **"Para estudar"**: o que a busca não cobre bem vira uma lista de lacunas, e cada lacuna resolvida vira um guia novo.
 
 Depois transformei a ferramenta num projeto aberto, com dados fictícios, para mostrar a engenharia por trás.
 
@@ -36,7 +38,7 @@ Depois transformei a ferramenta num projeto aberto, com dados fictícios, para m
 
 ## Resultados
 
-- **Busca por palavras:** o acerto em 1º lugar subiu de 83,3% para 95,8% com sinônimos do domínio e palavras vazias do português falado, sempre com 100% de acerto entre os 3 primeiros.
+- **Busca por palavras:** no conjunto de ajuste, o acerto em 1º lugar subiu de 83,3% para 95,8%. No conjunto de **teste**, com perguntas nunca usadas para ajuste, ficou em 80,8% em 1º e 96,2% entre os 3 primeiros. A diferença mostra onde a busca por palavras para e por que a híbrida existe.
 - **Busca híbrida:** os números são gerados no CI e publicados na aba "Avaliação da IA" da demo.
 - **No dia a dia:** a base que uso no trabalho tem mais de 370 guias escritos a partir de atendimentos reais.
 
@@ -50,6 +52,5 @@ Depois transformei a ferramenta num projeto aberto, com dados fictícios, para m
 
 ## Próximos passos
 
-- Separar um conjunto de teste que não é usado para ajuste, para medir generalização de verdade.
-- Editor de guias e importação em lote.
+- Aumentar o conjunto de teste com mais perguntas reais anonimizadas.
 - Sincronização entre dispositivos.

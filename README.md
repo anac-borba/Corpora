@@ -1,6 +1,8 @@
 # Sabi 光
 
 [![web](https://github.com/anac-borba/Sabi/actions/workflows/web.yml/badge.svg)](https://github.com/anac-borba/Sabi/actions/workflows/web.yml)
+![testes](https://anac-borba.github.io/Sabi/badges/tests.svg)
+![cobertura](https://anac-borba.github.io/Sabi/badges/coverage.svg)
 
 **Base de conhecimento com busca e IA para analistas de suporte.** A analista cola a mensagem do cliente e o Sabi encontra o guia certo, monta a resposta em passos e mostra o quanto confia nela. O que ele não sabe vira uma lista "Para estudar", para a base crescer com os atendimentos.
 
@@ -19,6 +21,10 @@ Nasceu do meu dia a dia como estagiária de suporte técnico num SaaS de gestão
 ## O que ele faz
 
 - **Perguntas de exemplo** na tela inicial: um clique e a resposta aparece.
+- **Rascunho de resposta ao cliente**: a mensagem pronta, no tom do atendimento (cumprimento, causa, passos e confirmação), para revisar e copiar.
+- **👍 / 👎 em cada resposta**: o que é marcado como errado vai para "Para estudar", e as métricas mostram a aprovação real de uso.
+- **Editor de guias** com prévia, importação e exportação em arquivo.
+- **Busca rápida (Ctrl/⌘ + K)** por guias e telas, de qualquer lugar do app.
 - **Painel "Por que essa resposta?"**: mostra o que o Sabi entendeu da pergunta, os sinônimos que usou, quanto cada palavra somou na nota de cada guia e como chegou na confiança.
 - **Busca híbrida opcional**: um modelo de embeddings (multilingual-e5-small) roda no próprio navegador e entende o sentido da frase; o resultado é fundido ao BM25 por Reciprocal Rank Fusion.
 - **Busca BM25 por campos**, com normalização de português (acentos, plurais, `check-in`), sinônimos do domínio ("robô" → chatbot, "máquina" → equipamento) e explicação de quais termos bateram.
@@ -33,17 +39,25 @@ Nasceu do meu dia a dia como estagiária de suporte técnico num SaaS de gestão
 
 `web/eval/` tem perguntas reais de clientes (reescritas e anonimizadas) com o guia esperado. O script mede **Top-1**, **Top-3** e **MRR** a cada commit, compara a busca por palavras com a híbrida e publica o resultado na aba **Avaliação da IA** da demo. Se o Top-3 cair abaixo de 90%, o build falha.
 
-Evolução da busca por palavras, medida na mesma avaliação:
+As 50 perguntas são divididas em dois conjuntos:
 
-| Versão | Top-1 | Top-3 | MRR |
+- **Ajuste (24):** usadas para escolher sinônimos e palavras vazias.
+- **Teste (26):** escritas antes de rodar a busca e **nunca usadas para ajustar nada**. Medem como ela se sai com perguntas novas.
+
+| Busca por palavras (BM25) | Top-1 | Top-3 | MRR |
 |---|---|---|---|
-| BM25 + normalização | 83,3% | 100% | 0,910 |
-| + sinônimos do domínio | 87,5% | 100% | 0,938 |
-| + palavras vazias do português falado | 95,8% | 100% | 0,979 |
+| Conjunto de **teste** | 80,8% | 96,2% | 0,879 |
+| Conjunto de ajuste | 95,8% | 100% | 0,979 |
 
-Os números da busca híbrida são gerados no CI (o modelo é baixado lá) e ficam na aba **Avaliação da IA**. O relatório com os casos em que ela errou fica em [`web/eval/report.md`](web/eval/report.md) e no resumo de cada execução do Actions. O Lighthouse (desempenho e acessibilidade) também roda a cada commit.
+A diferença entre os dois conjuntos é esperada e é exatamente o que a divisão serve para mostrar. Os erros no teste são de vocabulário ("formulário" no lugar de "questionário", "clonar" no lugar de "duplicar"), o tipo de caso que a busca híbrida com embeddings resolve. Os números da híbrida são gerados no CI e ficam na aba **Avaliação da IA**.
 
-> Os casos de avaliação também foram usados para ajustar sinônimos e palavras vazias, então os números medem a busca nesse domínio, não generalização. O próximo passo é separar um conjunto de teste que não é usado para ajuste.
+Evolução no conjunto de ajuste: 83,3% → 87,5% (sinônimos) → 95,8% (palavras vazias do português falado).
+
+## Qualidade
+
+- **39 testes de unidade** com 94% de cobertura da camada de lógica (busca, anonimização, respostas, rascunho, editor, métricas).
+- **Testes de ponta a ponta com Playwright** em desktop e celular: um navegador de verdade clica nas perguntas de exemplo, gera rascunho, cria um guia e usa o Ctrl+K a cada commit.
+- **Lint, checagem de tipos, avaliação da busca e Lighthouse** no CI. Em pull requests, o app buildado fica disponível para baixar como prévia.
 
 ## Arquitetura
 
@@ -94,9 +108,9 @@ npm run check    # lint + tipos + testes + avaliação
 
 ## Próximos passos
 
-- Conjunto de teste separado do de ajuste, para medir generalização
-- Editor de guias e importação em lote
+- Aumentar o conjunto de teste com mais perguntas reais anonimizadas
 - Sincronização entre dispositivos
+- Prévia com link por pull request (exige conta gratuita em Netlify ou Cloudflare Pages)
 
 Leia o [estudo de caso](docs/estudo-de-caso.md) para a história completa do projeto.
 

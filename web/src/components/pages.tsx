@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 
 interface EvalResult {
   name: string
+  split: 'tune' | 'test'
+  n: number
   top1: number
   top3: number
   mrr: number
@@ -23,6 +25,7 @@ export function EvalView() {
       .then(setData)
       .catch(() => setData(null))
   }, [])
+  const test = data?.results.filter((r) => r.split === 'test')
 
   return (
     <section className="page">
@@ -33,22 +36,26 @@ export function EvalView() {
       </p>
       {data === undefined && <p className="muted">Carregando…</p>}
       {data === null && <p className="muted">Resultado ainda não gerado. Rode <code>npm run eval</code>.</p>}
-      {data && (
+      {data && test && (
         <>
           <div className="kpis">
             <div className="card kpi"><span>Perguntas avaliadas</span><b>{data.cases}</b></div>
-            <div className="card kpi"><span>Melhor Top-1</span><b>{pct(Math.max(...data.results.map((r) => r.top1)))}</b></div>
-            <div className="card kpi"><span>Melhor Top-3</span><b>{pct(Math.max(...data.results.map((r) => r.top3)))}</b></div>
+            <div className="card kpi"><span>Top-1 no teste</span><b>{pct(Math.max(...test.map((r) => r.top1)))}</b></div>
+            <div className="card kpi"><span>Top-3 no teste</span><b>{pct(Math.max(...test.map((r) => r.top3)))}</b></div>
           </div>
+          <p className="muted small">
+            <b>Teste</b>: perguntas que nunca foram usadas para ajustar a busca, então medem como ela se sai com perguntas novas.
+            <b> Ajuste</b>: perguntas usadas para escolher sinônimos e palavras vazias.
+          </p>
           <div className="card">
             <h3>Comparação</h3>
             {(['top1', 'top3', 'mrr'] as const).map((m) => (
               <div key={m} className="cmp">
                 <span className="cmp-l">{m === 'top1' ? 'Acerto em 1º (Top-1)' : m === 'top3' ? 'Entre os 3 primeiros (Top-3)' : 'MRR'}</span>
-                {data.results.map((r, i) => (
-                  <div key={r.name} className="cmp-row">
-                    <span className="muted small">{r.name}</span>
-                    <span className="cmp-bar"><i className={i ? 'alt' : ''} style={{ width: `${r[m] * 100}%` }} /></span>
+                {data.results.map((r) => (
+                  <div key={r.name + r.split} className="cmp-row">
+                    <span className="muted small">{r.name} · {r.split === 'test' ? `Teste (${r.n})` : `Ajuste (${r.n})`}</span>
+                    <span className="cmp-bar"><i className={r.name.startsWith('Híbrida') ? 'alt' : r.split === 'tune' ? 'dim' : ''} style={{ width: `${r[m] * 100}%` }} /></span>
                     <b>{m === 'mrr' ? r[m].toFixed(3) : pct(r[m])}</b>
                   </div>
                 ))}
@@ -57,8 +64,8 @@ export function EvalView() {
             <p className="muted small">Gerado em {new Date(data.generatedAt).toLocaleString('pt-BR')}.</p>
           </div>
           {data.results.map((r) => (
-            <div key={r.name} className="card">
-              <h3>Onde errou: {r.name}</h3>
+            <div key={r.name + r.split} className="card">
+              <h3>Onde errou: {r.name} · {r.split === 'test' ? 'teste' : 'ajuste'}</h3>
               {r.misses.length ? (
                 <table className="tbl">
                   <thead><tr><th>Pergunta</th><th>Esperado</th><th>Veio primeiro</th><th>Posição</th></tr></thead>

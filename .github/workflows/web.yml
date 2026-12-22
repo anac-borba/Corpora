@@ -37,12 +37,28 @@ jobs:
         run: npm run lint
       - name: Tipos
         run: npm run typecheck
-      - name: Testes
-        run: npm test
+      - name: Testes de unidade e cobertura
+        run: npm run coverage
       - name: Avaliação da busca (BM25 e híbrida com embeddings)
         run: EMBED=1 npm run eval && cat eval/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Selos de testes e cobertura
+        run: npm run badges
       - name: Build
         run: npm run build
+      - name: Testes de ponta a ponta (Playwright, desktop e celular)
+        run: npx playwright install --with-deps chromium && npm run e2e
+      - name: Relatório do Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: web/playwright-report
+      - name: Prévia do pull request
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: previa-do-app
+          path: web/dist
       - name: Lighthouse (desempenho e acessibilidade)
         continue-on-error: true
         uses: treosh/lighthouse-ci-action@v12

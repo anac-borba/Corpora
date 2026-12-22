@@ -11,17 +11,18 @@ import { guides } from '../src/data/guides'
 import { SearchIndex } from '../src/lib/search'
 import { hybridSearch, MODEL, passageText, queryText, type GuideEmbeddings } from '../src/lib/semantic'
 
-interface Case { q: string; expected: string }
-interface Result { name: string; top1: number; top3: number; mrr: number; misses: { q: string; expected: string; got: string; pos: number }[] }
+interface Case { q: string; expected: string; split: 'tune' | 'test' }
+interface Result { name: string; split: 'tune' | 'test'; n: number; top1: number; top3: number; mrr: number; misses: { q: string; expected: string; got: string; pos: number }[] }
 
 const MIN_TOP3 = 0.9
 const cases = JSON.parse(readFileSync(new URL('./cases.json', import.meta.url), 'utf8')) as Case[]
 const index = new SearchIndex(guides)
 
-function evaluate(name: string, rank: (q: string) => string[]): Result {
+function evaluate(name: string, split: Case['split'], rank: (q: string) => string[]): Result {
   let top1 = 0, top3 = 0, rr = 0
   const misses: Result['misses'] = []
-  for (const c of cases) {
+  const subset = cases.filter((c) => c.split === split)
+  for (const c of subset) {
     const ids = rank(c.q)
     const pos = ids.indexOf(c.expected)
     if (pos === 0) top1++
@@ -29,11 +30,12 @@ function evaluate(name: string, rank: (q: string) => string[]): Result {
     if (pos >= 0) rr += 1 / (pos + 1)
     if (pos !== 0) misses.push({ q: c.q, expected: c.expected, got: ids[0] ?? '—', pos: pos < 0 ? -1 : pos + 1 })
   }
-  const n = cases.length
-  return { name, top1: top1 / n, top3: top3 / n, mrr: rr / n, misses }
+  const n = subset.length
+  return { name, split, n, top1: top1 / n, top3: top3 / n, mrr: rr / n, misses }
 }
 
-const results: Result[] = [evaluate('BM25 + sinônimos', (q) => index.search(q, 10).map((h) => h.guide.id))]
+const bm25 = (q: string) => index.search(q, 10).map((h) => h.guide.id)
+const results: Result[] = [evaluate('BM25 + sinônimos', 'test', bm25), evaluate('BM25 + sinônimos', 'tune', bm25)]
 
 if (process.env.EMBED) {
   try {
@@ -48,7 +50,9 @@ if (process.env.EMBED) {
     writeFileSync(new URL('../public/embeddings.json', import.meta.url), JSON.stringify(embeddings))
     const qvecs = await embed(cases.map((c) => queryText(c.q)))
     const byQ = new Map(cases.map((c, i) => [c.q, qvecs[i]]))
-    results.push(evaluate('Híbrida (BM25 + embeddings)', (q) => hybridSearch(q, byQ.get(q)!, index, guides, embeddings, 10).map((h) => h.guide.id)))
+    const hyb = (q: string) => hybridSearch(q, byQ.get(q)!, index, guides, embeddings, 10).map((h) => h.guide.id)
+    results.splice(1, 0, evaluate('Híbrida (BM25 + embeddings)', 'test', hyb))
+    results.push(evaluate('Híbrida (BM25 + embeddings)', 'tune', hyb))
   } catch (e) {
     console.warn('Modelo de embeddings indisponível; avaliando só o BM25.', e instanceof Error ? e.message : e)
   }
@@ -60,12 +64,14 @@ const report = [
   '',
   `Casos: **${cases.length}** · gerado em ${new Date().toISOString().slice(0, 10)}`,
   '',
-  '| Versão | Top-1 | Top-3 | MRR |',
-  '|---|---|---|---|',
-  ...results.map((r) => `| ${r.name} | ${pct(r.top1)} | ${pct(r.top3)} | ${r.mrr.toFixed(3)} |`),
+  '**Teste** = perguntas nunca usadas para ajustar a busca (medem generalização). **Ajuste** = perguntas usadas para escolher sinônimos e palavras vazias.',
+  '',
+  '| Versão | Conjunto | Top-1 | Top-3 | MRR |',
+  '|---|---|---|---|---|',
+  ...results.map((r) => `| ${r.name} | ${r.split === 'test' ? 'Teste' : 'Ajuste'} (${r.n}) | ${pct(r.top1)} | ${pct(r.top3)} | ${r.mrr.toFixed(3)} |`),
   '',
   ...results.flatMap((r) => [
-    `## Onde errou: ${r.name}`,
+    `## Onde errou: ${r.name} · ${r.split === 'test' ? 'teste' : 'ajuste'}`,
     '',
     r.misses.length
       ? '| Pergunta | Esperado | Veio primeiro | Posição |\n|---|---|---|---|\n' +
@@ -83,6 +89,7 @@ writeFileSync(
 console.log(report)
 
 if (results[0].top3 < MIN_TOP3) {
+  // O mínimo vale para o conjunto de teste da busca padrão.
   console.error(`Top-3 abaixo do mínimo de ${MIN_TOP3 * 100}%`)
   process.exit(1)
 }

@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { categories } from '../data/guides'
 import { answer } from '../lib/ai'
+import { draftReply } from '../lib/draft'
 import { anonymize } from '../lib/anonymize'
 import { queryTerms, tokenize } from '../lib/text'
 import { computeMetrics } from '../lib/metrics'
@@ -37,6 +38,7 @@ export function Home({ index, settings, guides }: { index: SearchIndex; settings
   const [progress, setProgress] = useState<number | null>(null)
   const [result, setResult] = useState<Answer | null>(null)
   const [asked, setAsked] = useState('')
+  const [vote, setVote] = useState<'up' | 'down' | null>(null)
 
   const ask = async (text: string) => {
     const query = text.trim()
@@ -47,6 +49,7 @@ export function Home({ index, settings, guides }: { index: SearchIndex; settings
     setProgress(null)
     store.log({ type: 'ask', query: anonymize(query).text, confidence: res.confidence, guideId: res.sources[0]?.guide.id })
     setResult(res)
+    setVote(null)
     setQ('')
     setBusy(false)
   }
@@ -119,10 +122,70 @@ export function Home({ index, settings, guides }: { index: SearchIndex; settings
               ))}
             </div>
           )}
+          {result.sources[0] && <Draft message={asked} guide={result.sources[0].guide} settings={settings} />}
+          <div className="vote">
+            <span className="muted small">A resposta ajudou?</span>
+            {(['up', 'down'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                className={vote === v ? 'btn on' : 'btn'}
+                aria-pressed={vote === v}
+                aria-label={v === 'up' ? 'Ajudou' : 'Não ajudou'}
+                onClick={() => {
+                  setVote(v)
+                  store.log({ type: 'feedback', query: anonymize(asked).text, value: v, guideId: result.sources[0]?.guide.id })
+                }}
+              >
+                {v === 'up' ? '👍' : '👎'}
+              </button>
+            ))}
+            {vote === 'down' && <span className="muted small">Anotado em “Para estudar”.</span>}
+          </div>
           <Explain query={asked} answer={result} />
         </article>
       )}
     </section>
+  )
+}
+
+function Draft({ message, guide, settings }: { message: string; guide: Guide; settings: Settings }) {
+  const [text, setText] = useState('')
+  const [copied, setCopied] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const make = async () => {
+    setLoading(true)
+    setText(await draftReply(message, guide, settings))
+    setLoading(false)
+  }
+  if (!text)
+    return (
+      <button type="button" className="btn draft-btn" onClick={make} disabled={loading}>
+        {loading ? 'Escrevendo…' : '✉ Gerar resposta para o cliente'}
+      </button>
+    )
+  return (
+    <div className="draft">
+      <div className="draft-head">
+        <b className="small">Rascunho para o cliente</b>
+        <button
+          type="button"
+          className="btn"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(text)
+              setCopied(true)
+            } catch {
+              setCopied(false)
+            }
+          }}
+        >
+          {copied ? 'Copiado ✓' : 'Copiar'}
+        </button>
+      </div>
+      <textarea className="note" value={text} onChange={(e) => setText(e.target.value)} rows={9} aria-label="Rascunho" />
+      <p className="muted small">Revise antes de enviar. Dados pessoais da mensagem não saem do seu navegador.</p>
+    </div>
   )
 }
 
@@ -216,7 +279,10 @@ export function GuideView({ guide }: { guide?: Guide }) {
   return (
     <section className="page">
       <a className="back" href={`#a/${guide.category}`}>‹ {cat?.name}</a>
-      <h1 className="title">{guide.title}</h1>
+      <div className="title-row">
+        <h1 className="title">{guide.title}</h1>
+        <a className="btn" href={`#editar/${guide.id}`}>Editar</a>
+      </div>
       <p className="muted small">Atualizado em {new Date(guide.updatedAt + 'T12:00').toLocaleDateString('pt-BR')}</p>
       <div className="summary">{guide.summary}</div>
       <article className="card">
@@ -264,6 +330,7 @@ export function MetricsView({ guides, settings }: { guides: Guide[]; settings: S
       <div className="kpis">
         <div className="card kpi"><span>Perguntas</span><b>{m.questions}</b></div>
         <div className="card kpi"><span>Confiança média</span><b>{Math.round(m.avgConfidence * 100)}%</b></div>
+        <div className="card kpi"><span>Aprovação 👍</span><b>{m.feedback.up + m.feedback.down ? `${Math.round((m.feedback.up / (m.feedback.up + m.feedback.down)) * 100)}%` : '—'}</b></div>
         <div className="card kpi"><span>Para estudar</span><b>{m.lowConfidence.length}</b></div>
       </div>
       <div className="card">
@@ -283,11 +350,11 @@ export function MetricsView({ guides, settings }: { guides: Guide[]; settings: S
       </div>
       <div className="card">
         <h3>Para estudar</h3>
-        <p className="muted small">Perguntas com confiança abaixo de {Math.round(settings.studyThreshold * 100)}%: lacunas que viram guias novos.</p>
+        <p className="muted small">Perguntas com confiança abaixo de {Math.round(settings.studyThreshold * 100)}% ou marcadas com 👎: lacunas que viram guias novos.</p>
         {m.lowConfidence.map((x) => (
           <div key={x.query} className="study">
             <span>{x.query}</span>
-            <span className="muted small">{Math.round(x.confidence * 100)}%</span>
+            <span className="muted small">{x.reason === 'marcada como errada' ? '👎' : `${Math.round(x.confidence * 100)}%`}</span>
             <button className="btn" type="button" onClick={() => { store.resolveStudy(x.query); setTick(tick + 1) }}>Resolvido</button>
           </div>
         ))}

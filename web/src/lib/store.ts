@@ -2,11 +2,12 @@
 // para dar para trocar por um banco depois sem mexer nas telas.
 
 export interface UsageEvent {
-  type: 'ask' | 'open'
+  type: 'ask' | 'open' | 'feedback'
   at: string
   guideId?: string
   query?: string
   confidence?: number
+  value?: 'up' | 'down'
 }
 
 export interface Settings {
