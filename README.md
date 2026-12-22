@@ -3,6 +3,9 @@
 [![web](https://github.com/anac-borba/Sabi/actions/workflows/web.yml/badge.svg)](https://github.com/anac-borba/Sabi/actions/workflows/web.yml)
 ![testes](https://anac-borba.github.io/Sabi/badges/tests.svg)
 ![cobertura](https://anac-borba.github.io/Sabi/badges/coverage.svg)
+[![CodeQL](https://github.com/anac-borba/Sabi/actions/workflows/codeql.yml/badge.svg)](https://github.com/anac-borba/Sabi/actions/workflows/codeql.yml)
+![WCAG 2.1 AA](https://img.shields.io/badge/acessibilidade-WCAG%202.1%20AA-2e7d32)
+![licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-555)
 
 **Base de conhecimento com busca e IA para analistas de suporte.** A analista cola a mensagem do cliente e o Sabi encontra o guia certo, monta a resposta em passos e mostra o quanto confia nela. O que ele não sabe vira uma lista "Para estudar", para a base crescer com os atendimentos.
 
@@ -55,7 +58,7 @@ Evolução no conjunto de ajuste: 83,3% → 87,5% (sinônimos) → 95,8% (palavr
 
 ## Qualidade
 
-- **39 testes de unidade** com 94% de cobertura da camada de lógica (busca, anonimização, respostas, rascunho, editor, métricas).
+- **47 testes de unidade** cobrindo busca, anonimização, respostas, rascunho, editor, métricas, validação de dados e tela de erro (~86% das linhas da camada de lógica; o selo mostra o número atual).
 - **Testes de ponta a ponta com Playwright** em desktop e celular: um navegador de verdade clica nas perguntas de exemplo, gera rascunho, cria um guia e usa o Ctrl+K a cada commit.
 - **Lint, checagem de tipos, avaliação da busca e Lighthouse** no CI. Em pull requests, o app buildado fica disponível para baixar como prévia.
 
@@ -105,6 +108,19 @@ npm install
 npm run dev      # http://localhost:5173
 npm run check    # lint + tipos + testes + avaliação
 ```
+
+## Robustez
+
+- **Tela de erro amigável**: se uma parte do app quebrar, só ela cai; guias e anotações continuam salvos.
+- **Dados validados** com zod: o que vem do navegador ou de um arquivo importado é conferido, e item inválido é descartado sem derrubar o resto. Há migração entre versões do armazenamento.
+- **Funciona offline**, com aviso explicando o que continua disponível.
+- **IA em segundo plano**: o modelo de embeddings roda num Web Worker, sem travar a tela.
+- **Content-Security-Policy**: o app só executa código próprio e só fala com o modelo e o Gemini.
+- **Acessibilidade testada** a cada push com axe (WCAG 2.1 AA), no desktop e no celular.
+- **Orçamento de tamanho**: o CI falha se o código inicial passar de 130 kB (gzip).
+- **Segurança automática**: CodeQL analisa o código e o Dependabot mantém as dependências em dia.
+
+Veja o [histórico de versões](CHANGELOG.md) e o [guia de contribuição](CONTRIBUTING.md).
 
 ## Próximos passos
 

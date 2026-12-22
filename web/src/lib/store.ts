@@ -1,3 +1,5 @@
+import { EventSchema, SettingsSchema, validItems } from './schema'
+
 // Persistência local (localStorage). Mantida atrás de uma interface pequena
 // para dar para trocar por um banco depois sem mexer nas telas.
 
@@ -49,21 +51,29 @@ function write(key: string, value: unknown): void {
 }
 
 export const store = {
-  settings: (): Settings => ({ ...DEFAULT_SETTINGS, ...read<Partial<Settings>>('settings', {}) }),
+  settings: (): Settings => SettingsSchema.parse({ ...DEFAULT_SETTINGS, ...read<Record<string, unknown>>('settings', {}) }),
   saveSettings: (s: Settings) => write('settings', s),
 
-  events: (): UsageEvent[] => read<UsageEvent[]>('events', []),
+  events: (): UsageEvent[] => validItems(EventSchema, read<unknown>('events', [])),
   log(event: Omit<UsageEvent, 'at'>) {
     const events = [...store.events(), { ...event, at: new Date().toISOString() }]
     write('events', events.slice(-MAX_EVENTS))
   },
 
-  notes: (): Record<string, string> => read('notes', {}),
+  notes: (): Record<string, string> => {
+    const n = read<unknown>('notes', {})
+    return n && typeof n === 'object' && !Array.isArray(n)
+      ? Object.fromEntries(Object.entries(n).filter(([, v]) => typeof v === 'string')) as Record<string, string>
+      : {}
+  },
   saveNote(guideId: string, text: string) {
     write('notes', { ...store.notes(), [guideId]: text })
   },
 
-  resolvedStudy: (): string[] => read('resolved', []),
+  resolvedStudy: (): string[] => {
+    const r = read<unknown>('resolved', [])
+    return Array.isArray(r) ? r.filter((x): x is string => typeof x === 'string') : []
+  },
   resolveStudy(query: string) {
     write('resolved', [...new Set([...store.resolvedStudy(), query])])
   },

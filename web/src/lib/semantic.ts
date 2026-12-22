@@ -78,23 +78,35 @@ export function hybridSearch(
 
 let browserEmbedder: Promise<Embedder> | null = null
 
-/** Carrega o modelo no navegador só quando a busca semântica é usada. */
+/** Embeddings num Web Worker; carrega o modelo só quando a busca semântica é usada. */
 export function getBrowserEmbedder(onProgress?: (pct: number) => void): Promise<Embedder> {
-  browserEmbedder ??= (async () => {
-    const { pipeline } = await import('@huggingface/transformers')
-    const extractor = await pipeline('feature-extraction', MODEL, {
-      dtype: 'q8',
-      progress_callback: (p: { status?: string; progress?: number }) => {
-        if (p.status === 'progress' && typeof p.progress === 'number') onProgress?.(p.progress)
-      },
-    })
-    return {
-      async embed(texts: string[]) {
-        const out = await extractor(texts, { pooling: 'mean', normalize: true })
-        return out.tolist() as number[][]
-      },
+  browserEmbedder ??= new Promise<Embedder>((resolve, reject) => {
+    if (typeof Worker === 'undefined') return reject(new Error('Navegador sem suporte a Web Worker'))
+    const worker = new Worker(new URL('./embed.worker.ts', import.meta.url), { type: 'module' })
+    const pending = new Map<number, { ok: (v: number[][]) => void; fail: (e: Error) => void }>()
+    let next = 0
+    worker.onmessage = (e: MessageEvent) => {
+      const msg = e.data as { type: string; id?: number; progress?: number; vectors?: number[][]; message?: string }
+      if (msg.type === 'progress') onProgress?.(msg.progress ?? 0)
+      const p = msg.id !== undefined ? pending.get(msg.id) : undefined
+      if (!p) return
+      pending.delete(msg.id!)
+      if (msg.type === 'result') p.ok(msg.vectors ?? [])
+      else p.fail(new Error(msg.message ?? 'Falha no modelo'))
     }
-  })()
+    worker.onerror = (e) => {
+      for (const p of pending.values()) p.fail(new Error(e.message))
+      pending.clear()
+    }
+    resolve({
+      embed: (texts) =>
+        new Promise((ok, fail) => {
+          const id = next++
+          pending.set(id, { ok, fail })
+          worker.postMessage({ id, texts })
+        }),
+    })
+  })
   browserEmbedder.catch(() => (browserEmbedder = null))
   return browserEmbedder
 }

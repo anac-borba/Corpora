@@ -1,5 +1,6 @@
 import { categories, guides as seed } from '../data/guides'
 import type { CategoryId, Guide } from '../types'
+import { GuideSchema, validItems } from './schema'
 
 // Os guias de exemplo vêm do código; o que a pessoa cria, edita ou apaga fica
 // guardado por cima, no navegador. Exportar/importar permite levar a base junto.
@@ -14,8 +15,10 @@ const KEY = 'sabi.guides'
 function readOverlay(): Overlay {
   try {
     const raw = localStorage.getItem(KEY)
-    const o = raw ? (JSON.parse(raw) as Partial<Overlay>) : {}
-    return { saved: o.saved ?? {}, deleted: o.deleted ?? [] }
+    const o = raw ? (JSON.parse(raw) as { saved?: unknown; deleted?: unknown }) : {}
+    const saved = validItems(GuideSchema, Object.values((o.saved as object) ?? {})) as Guide[]
+    const deleted = Array.isArray(o.deleted) ? o.deleted.filter((d): d is string => typeof d === 'string') : []
+    return { saved: Object.fromEntries(saved.map((g) => [g.id, g])), deleted }
   } catch {
     return { saved: {}, deleted: [] }
   }
@@ -58,7 +61,7 @@ export function validateGuide(g: Partial<Guide>): string[] {
 export function saveGuide(input: Omit<Guide, 'id' | 'updatedAt'> & { id?: string }): Guide {
   const o = readOverlay()
   const existing = new Set(listGuides().map((g) => g.id))
-  let id = input.id || slugify(input.title) || `guia-${Date.now()}`
+  let id = (input.id && /^[a-z0-9-]+$/.test(input.id) ? input.id : '') || slugify(input.title) || `guia-${Date.now()}`
   if (!input.id) {
     const base = id
     for (let i = 2; existing.has(id); i++) id = `${base}-${i}`
@@ -87,11 +90,18 @@ export function exportGuides(): string {
 
 /** Importa um arquivo exportado pelo Sabi. Retorna quantos guias entraram. */
 export function importGuides(text: string): number {
-  const data = JSON.parse(text) as { format?: string; guides?: Partial<Guide>[] }
-  if (data.format !== 'sabi-guias' || !Array.isArray(data.guides)) throw new Error('Arquivo não é uma exportação do Sabi.')
+  let data: { format?: string; guides?: Partial<Guide>[] }
+  try {
+    data = JSON.parse(text)
+  } catch {
+    throw new Error('O arquivo não é um JSON válido.')
+  }
+  if (data?.format !== 'sabi-guias' || !Array.isArray(data.guides)) throw new Error('Arquivo não é uma exportação do Sabi.')
+  if (data.guides.length > 2000) throw new Error('Arquivo grande demais (máximo de 2000 guias).')
   let n = 0
   for (const g of data.guides) {
     if (validateGuide(g).length) continue
+    if (!GuideSchema.omit({ id: true, updatedAt: true }).safeParse({ ...g, keywords: g.keywords ?? [] }).success) continue
     saveGuide({
       id: g.id,
       title: g.title!,

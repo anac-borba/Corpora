@@ -6,6 +6,7 @@ import { SearchIndex } from './lib/search'
 import { store, type Settings } from './lib/store'
 import { Glyph, GuideList, GuideView, Home, MetricsView, SettingsView } from './components/views'
 import { AboutView, EvalView } from './components/pages'
+import { ErrorBoundary, OfflineBanner } from './components/robust'
 
 function useHash(): string {
   const [hash, setHash] = useState(() => location.hash.slice(1))
@@ -93,7 +94,10 @@ export default function App() {
           ))}
         </nav>
       </aside>
-      <main className="main">{view}</main>
+      <main className="main">
+        <OfflineBanner />
+        <ErrorBoundary key={hash}>{view}</ErrorBoundary>
+      </main>
       <Palette index={index} />
     </div>
   )

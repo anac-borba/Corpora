@@ -45,7 +45,9 @@ jobs:
         run: npm run badges
       - name: Build
         run: npm run build
-      - name: Testes de ponta a ponta (Playwright, desktop e celular)
+      - name: Orçamento de tamanho
+        run: npm run size | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Testes de ponta a ponta (Playwright + acessibilidade, desktop e celular)
         run: npx playwright install --with-deps chromium && npm run e2e
       - name: Relatório do Playwright
         if: failure()

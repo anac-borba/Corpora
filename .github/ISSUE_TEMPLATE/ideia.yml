@@ -1,0 +1,14 @@
+name: Ideia ou melhoria
+description: Sugira algo novo para o Sabi.
+labels: [melhoria]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Que problema isso resolve?
+    validations:
+      required: true
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Como você imagina
