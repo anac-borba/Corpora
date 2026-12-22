@@ -1,9 +1,8 @@
 # Gera os instaladores do Mac (.dmg) e do Windows (.exe) e publica em Releases.
 # Rode em Actions > release > Run workflow, ou envie uma tag vX.Y.Z.
 #
-# O nome do repositório termina em ponto ("skunk."), e o Windows não aceita
-# pasta com ponto no fim. Por isso o código é clonado em RUNNER_TEMP/app
-# em vez de usar actions/checkout na pasta padrão.
+# O código é clonado em RUNNER_TEMP/app (herança de quando o repositório
+# terminava em ponto, que o Windows não aceita como nome de pasta).
 name: release
 
 on:

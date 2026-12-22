@@ -1,8 +1,8 @@
 {
-  "name": "skunk",
-  "productName": "skunk",
-  "version": "1.0.0",
-  "description": "skunk. — base de conhecimento do suporte, num app próprio",
+  "name": "sabi",
+  "productName": "Sabi",
+  "version": "1.1.0",
+  "description": "Sabi — base de conhecimento do suporte, num app próprio",
   "main": "main.js",
   "author": "anac-borba",
   "license": "MIT",
@@ -18,20 +18,50 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.anacborba.skunk",
-    "productName": "skunk",
-    "directories": { "buildResources": "build", "output": "dist" },
-    "files": ["main.js", "config.json", "build/icon.png"],
+    "appId": "com.anacborba.sabi",
+    "productName": "Sabi",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "config.json",
+      "build/icon.png"
+    ],
     "mac": {
-      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png",
       "category": "public.app-category.productivity"
     },
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.ico"
     },
-    "nsis": { "oneClick": true, "perMachine": false, "shortcutName": "skunk" },
-    "publish": { "provider": "github", "owner": "anac-borba", "repo": "skunk." }
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Sabi"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "anac-borba",
+      "repo": "Sabi"
+    }
   }
 }

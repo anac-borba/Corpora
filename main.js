@@ -1,4 +1,4 @@
-// skunk. — app de desktop que abre o skunk (publicado no claude.ai) numa janela própria.
+// Sabi — app de desktop que abre o Sabi (publicado no claude.ai) numa janela própria.
 // O conteúdo vive no claude.ai: guias, IA e dados se atualizam sozinhos.
 const { app, BrowserWindow, Menu, shell, session } = require("electron");
 const path = require("path");
@@ -6,7 +6,7 @@ const fs = require("fs");
 
 const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, "config.json"), "utf8"));
 
-// Sites que podem abrir DENTRO do app (o skunk e o login do claude.ai).
+// Sites que podem abrir DENTRO do app (o Sabi e o login do claude.ai).
 // Qualquer outro link (chamado do CloudChat, Auvo etc.) abre no navegador padrão.
 const INTERNAL = [
   /(^|\.)claude\.ai$/,
@@ -22,7 +22,7 @@ const isInternal = (u) => {
 
 // User agent de Chrome comum: evita que o login do Google recuse a janela.
 const UA = () =>
-  session.defaultSession.getUserAgent().replace(/\sElectron\/\S+/, "").replace(/\sskunk\.?\/\S+/, "");
+  session.defaultSession.getUserAgent().replace(/\sElectron\/\S+/, "").replace(/\s(skunk\.?|Sabi)\/\S+/i, "");
 
 let win;
 function createWindow() {
@@ -36,7 +36,7 @@ function createWindow() {
     icon: path.join(__dirname, "build", "icon.png"),
     autoHideMenuBar: true,
     webPreferences: {
-      partition: "persist:skunk", // mantém o login entre aberturas
+      partition: "persist:sabi", // mantém o login entre aberturas
       contextIsolation: true,
       sandbox: true,
     },
@@ -51,7 +51,7 @@ function createWindow() {
   // Links que abririam nova janela: internos (ex.: login do Google) ficam no app, o resto vai pro navegador.
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (isInternal(url)) {
-      return { action: "allow", overrideBrowserWindowOptions: { autoHideMenuBar: true, webPreferences: { partition: "persist:skunk" } } };
+      return { action: "allow", overrideBrowserWindowOptions: { autoHideMenuBar: true, webPreferences: { partition: "persist:sabi" } } };
     }
     shell.openExternal(url);
     return { action: "deny" };
@@ -64,10 +64,10 @@ function createWindow() {
 function buildMenu() {
   const isMac = process.platform === "darwin";
   const template = [
-    ...(isMac ? [{ label: "skunk.", submenu: [{ role: "about", label: "Sobre o skunk." }, { type: "separator" }, { role: "hide", label: "Ocultar" }, { role: "quit", label: "Sair" }] }] : []),
+    ...(isMac ? [{ label: "Sabi", submenu: [{ role: "about", label: "Sobre o Sabi" }, { type: "separator" }, { role: "hide", label: "Ocultar" }, { role: "quit", label: "Sair" }] }] : []),
     { label: "Editar", submenu: [{ role: "undo", label: "Desfazer" }, { role: "redo", label: "Refazer" }, { type: "separator" }, { role: "cut", label: "Recortar" }, { role: "copy", label: "Copiar" }, { role: "paste", label: "Colar" }, { role: "selectAll", label: "Selecionar tudo" }] },
     { label: "Ver", submenu: [
-      { label: "Início do skunk", accelerator: "CmdOrCtrl+Shift+H", click: () => win && win.loadURL(cfg.url) },
+      { label: "Início do Sabi", accelerator: "CmdOrCtrl+Shift+H", click: () => win && win.loadURL(cfg.url) },
       { role: "reload", label: "Recarregar" },
       { type: "separator" },
       { role: "zoomIn", label: "Aumentar" }, { role: "zoomOut", label: "Diminuir" }, { role: "resetZoom", label: "Tamanho normal" },
@@ -79,7 +79,7 @@ function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
-// Só uma janela do skunk por vez.
+// Só uma janela do Sabi por vez.
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
