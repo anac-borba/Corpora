@@ -49,12 +49,17 @@ As 50 perguntas são divididas em dois conjuntos:
 - **Ajuste (24):** usadas para escolher sinônimos e palavras vazias.
 - **Teste (26):** escritas antes de rodar a busca e **nunca usadas para ajustar nada**. Medem como ela se sai com perguntas novas.
 
-| Busca por palavras (BM25) | Top-1 | Top-3 | MRR |
-|---|---|---|---|
-| Conjunto de **teste** | 80,8% | 96,2% | 0,879 |
-| Conjunto de ajuste | 95,8% | 100% | 0,979 |
+Conjunto de **teste** (26 perguntas novas):
 
-A diferença entre os dois conjuntos é esperada e é exatamente o que a divisão serve para mostrar. Os erros no teste são de vocabulário ("formulário" no lugar de "questionário", "clonar" no lugar de "duplicar"), o tipo de caso que a busca híbrida com embeddings resolve. Os números da híbrida são gerados no CI e ficam na aba **Avaliação da IA**.
+| Busca | Top-1 | Top-3 | MRR |
+|---|---|---|---|
+| Por palavras (BM25 + sinônimos) | 80,8% | 96,2% | 0,879 |
+| Só por significado (embeddings) | **88,5%** | 96,2% | **0,922** |
+| Híbrida (as duas juntas) | 80,8% | **100%** | 0,897 |
+
+No conjunto de ajuste, as três ficam entre 91,7% e 95,8% no Top-1 e acertam 100% no Top-3.
+
+A diferença entre os conjuntos é esperada e é o que a divisão serve para mostrar. Os erros do BM25 no teste são de vocabulário ("formulário" no lugar de "questionário", "clonar" no lugar de "duplicar"). A busca por significado resolve vários deles e acerta mais de primeira; a híbrida é a única que coloca o guia certo entre os três primeiros em todas as perguntas, que é o que importa para quem atende, porque o app mostra os três. Com 26 perguntas, uma pergunta vale 3,8 pontos, então as diferenças são indicativas, não definitivas. Números gerados no CI em 23/12/2026, também na aba **Avaliação da IA**.
 
 Evolução no conjunto de ajuste: 83,3% → 87,5% (sinônimos) → 95,8% (palavras vazias do português falado).
 

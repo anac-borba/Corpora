@@ -27,12 +27,17 @@ It started from my day-to-day as a support intern at a field-service SaaS: answe
 
 `web/eval/` has 50 customer questions (rewritten and anonymized) with the expected guide, split into two sets: **tuning (24)**, used to choose synonyms and stop words, and **test (26)**, written before running the search and never used to tune anything.
 
-| BM25 keyword search | Top-1 | Top-3 | MRR |
-|---|---|---|---|
-| **Test** set | 80.8% | 96.2% | 0.879 |
-| Tuning set | 95.8% | 100% | 0.979 |
+**Test** set (26 new questions):
 
-The gap between sets is expected and is exactly what the split is for. The test errors are vocabulary mismatches ("form" instead of "questionnaire").
+| Search | Top-1 | Top-3 | MRR |
+|---|---|---|---|
+| Keywords (BM25 + synonyms) | 80.8% | 96.2% | 0.879 |
+| Meaning only (embeddings) | **88.5%** | 96.2% | **0.922** |
+| Hybrid (both) | 80.8% | **100%** | 0.897 |
+
+On the tuning set, all three score between 91.7% and 95.8% Top-1 and 100% Top-3.
+
+The gap between sets is expected and is what the split is for. BM25's test errors are vocabulary mismatches ("form" instead of "questionnaire"). Semantic search fixes several of them and is right first more often; hybrid is the only one that puts the right guide in the top three for every question, which is what matters for the analyst, since the app shows three. With 26 questions, one question is worth 3.8 points, so the differences are indicative, not final. Numbers generated in CI on 2026-12-23.
 
 ## Quality
 
