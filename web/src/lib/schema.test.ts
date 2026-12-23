@@ -7,33 +7,39 @@ beforeEach(() => localStorage.clear())
 
 describe('validação de dados', () => {
   it('configuração inválida volta para o padrão campo a campo', () => {
-    localStorage.setItem('sabi.settings', JSON.stringify({ provider: 'hacker', studyThreshold: 9, theme: 'dark' }))
+    localStorage.setItem('vellum.settings', JSON.stringify({ provider: 'hacker', studyThreshold: 9, theme: 'dark' }))
     const s = store.settings()
     expect(s.provider).toBe('local')
     expect(s.studyThreshold).toBe(0.45)
     expect(s.theme).toBe('dark')
   })
   it('evento inválido é descartado sem apagar os válidos', () => {
-    localStorage.setItem('sabi.events', JSON.stringify([{ type: 'ask', at: 'x', query: 'ok' }, { type: 'apagar-tudo' }, 42]))
+    localStorage.setItem('vellum.events', JSON.stringify([{ type: 'ask', at: 'x', query: 'ok' }, { type: 'apagar-tudo' }, 42]))
     expect(store.events()).toHaveLength(1)
   })
   it('guia salvo corrompido não aparece e não quebra a lista', () => {
     resetGuides()
-    localStorage.setItem('sabi.guides', JSON.stringify({ saved: { x: { id: 'x', title: '' } }, deleted: 'nada' }))
+    localStorage.setItem('vellum.guides', JSON.stringify({ saved: { x: { id: 'x', title: '' } }, deleted: 'nada' }))
     expect(listGuides().length).toBeGreaterThan(10)
     expect(listGuides().some((g) => g.id === 'x')).toBe(false)
   })
   it('importação recusa arquivo inválido com mensagem clara', () => {
     expect(() => importGuides('não é json')).toThrow('O arquivo não é um JSON válido.')
-    expect(() => importGuides(JSON.stringify({ format: 'outro' }))).toThrow('Arquivo não é uma exportação do Sabi.')
+    expect(() => importGuides(JSON.stringify({ format: 'outro' }))).toThrow('Arquivo não é uma exportação do Vellum.')
   })
   it('id de guia só aceita letras minúsculas, números e hífen', () => {
     expect(GuideSchema.shape.id.safeParse('<script>').success).toBe(false)
   })
-  it('migra configurações da versão 1', () => {
-    localStorage.setItem('sabi.settings', JSON.stringify({ theme: 'light' }))
+  it('traz os dados salvos com o nome antigo (Sabi)', () => {
+    localStorage.setItem('sabi.notes', JSON.stringify({ a: 'oi' }))
     migrateStorage()
-    expect(JSON.parse(localStorage.getItem('sabi.settings')!)).toEqual({ semantic: false, theme: 'light' })
-    expect(localStorage.getItem('sabi.version')).toBe(String(STORAGE_VERSION))
+    expect(localStorage.getItem('sabi.notes')).toBeNull()
+    expect(store.notes()).toEqual({ a: 'oi' })
+  })
+  it('migra configurações da versão 1', () => {
+    localStorage.setItem('vellum.settings', JSON.stringify({ theme: 'light' }))
+    migrateStorage()
+    expect(JSON.parse(localStorage.getItem('vellum.settings')!)).toEqual({ semantic: false, theme: 'light' })
+    expect(localStorage.getItem('vellum.version')).toBe(String(STORAGE_VERSION))
   })
 })

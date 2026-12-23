@@ -77,7 +77,7 @@ describe('armazenamento local', () => {
     expect(store.resolvedStudy()).toEqual(['x'])
   })
   it('não quebra com dado corrompido', () => {
-    localStorage.setItem('sabi.events', '{quebrado')
+    localStorage.setItem('vellum.events', '{quebrado')
     expect(store.events()).toEqual([])
   })
 })

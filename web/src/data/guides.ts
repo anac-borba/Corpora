@@ -1,7 +1,7 @@
 import type { Category, Guide } from '../types'
 
 // Dados de exemplo, fictícios. Nenhum cliente real, nenhum dado interno de empresa.
-// O Sabi em produção carrega os guias do banco; estes servem para a demo pública,
+// O Vellum em produção carrega os guias do banco; estes servem para a demo pública,
 // para os testes e para a avaliação automática da busca.
 
 export const categories: Category[] = [

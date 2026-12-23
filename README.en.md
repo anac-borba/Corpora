@@ -1,23 +1,23 @@
-# Sabi 光
+# Vellum 光
 
-[![web](https://github.com/anac-borba/Sabi/actions/workflows/web.yml/badge.svg)](https://github.com/anac-borba/Sabi/actions/workflows/web.yml)
-[![CodeQL](https://github.com/anac-borba/Sabi/actions/workflows/codeql.yml/badge.svg)](https://github.com/anac-borba/Sabi/actions/workflows/codeql.yml)
+[![web](https://github.com/anac-borba/Vellum/actions/workflows/web.yml/badge.svg)](https://github.com/anac-borba/Vellum/actions/workflows/web.yml)
+[![CodeQL](https://github.com/anac-borba/Vellum/actions/workflows/codeql.yml/badge.svg)](https://github.com/anac-borba/Vellum/actions/workflows/codeql.yml)
 ![WCAG 2.1 AA](https://img.shields.io/badge/accessibility-WCAG%202.1%20AA-2e7d32)
 
 *Leia em português: [README.md](README.md)*
 
-**A knowledge base with search and AI for support analysts.** The analyst pastes the customer's message and Sabi finds the right guide, builds the answer in steps and shows how confident it is. What it does not know goes to a "To study" list.
+**A knowledge base with search and AI for support analysts.** The analyst pastes the customer's message and Vellum finds the right guide, builds the answer in steps and shows how confident it is. What it does not know goes to a "To study" list.
 
 It started from my day-to-day as a support intern at a field-service SaaS: answers were scattered across Discord, spreadsheets and the heads of the most experienced analysts.
 
-**[Try the demo](https://anac-borba.github.io/Sabi/)** · installable as an app · works offline · fictional data
+**[Try the demo](https://anac-borba.github.io/Vellum/)** · installable as an app · works offline · fictional data
 
-![Sabi demo](docs/demo.gif)
+![Vellum demo](docs/demo.gif)
 
 ## What it does
 
 - **Reply draft** in a support tone (greeting, cause, steps, confirmation), ready to review and copy.
-- **"Why this answer?" panel:** shows what Sabi understood, the synonyms used, how much each word added to each guide's score and how confidence was computed.
+- **"Why this answer?" panel:** shows what Vellum understood, the synonyms used, how much each word added to each guide's score and how confidence was computed.
 - **Hybrid search:** BM25 by fields with Portuguese normalization and domain synonyms, plus optional embeddings (multilingual-e5-small) running in the browser, merged with Reciprocal Rank Fusion.
 - **Answers with sources and confidence**, from local guides only (offline) or with the free Gemini tier using the user's own key, falling back to local if the AI fails.
 - **Anonymization first:** tax IDs, emails, phone numbers, invoice keys and passwords are removed before anything is saved or sent.

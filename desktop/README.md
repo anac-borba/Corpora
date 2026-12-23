@@ -1,27 +1,27 @@
-# Sabi — app de desktop
+# Vellum — app de desktop
 
-App de desktop (Mac e Windows) do **Sabi**, a base de conhecimento do suporte, com guias por área, balão de IA, mensagens padrão, retornos e análise de tom.
+App de desktop (Mac e Windows) do **Vellum**, a base de conhecimento do suporte, com guias por área, balão de IA, mensagens padrão, retornos e análise de tom.
 
-O app é uma janela própria, com o ícone 光, que abre o Sabi publicado no claude.ai. Guias, IA e dados continuam morando lá, então **tudo se atualiza sozinho**: não precisa reinstalar quando o Sabi muda.
+O app é uma janela própria, com o ícone 光, que abre o Vellum publicado no claude.ai. Guias, IA e dados continuam morando lá, então **tudo se atualiza sozinho**: não precisa reinstalar quando o Vellum muda.
 
 ## Instalar
 
 1. Vá em **Releases** (coluna da direita do repositório) e baixe:
-   - Mac: `Sabi-x.y.z-arm64.dmg` (Apple Silicon, M1–M4) ou `-x64.dmg` (Intel)
-   - Windows: `Sabi-Setup-x.y.z.exe`
+   - Mac: `Vellum-x.y.z-arm64.dmg` (Apple Silicon, M1–M4) ou `-x64.dmg` (Intel)
+   - Windows: `Vellum-Setup-x.y.z.exe`
 2. Na primeira abertura, faça login no claude.ai dentro do app. O login fica salvo.
 
-**Mac:** o app não é assinado pela Apple, então na primeira vez clique com o botão direito no Sabi > **Abrir** > **Abrir**. Se aparecer "está danificado", rode no Terminal:
+**Mac:** o app não é assinado pela Apple, então na primeira vez clique com o botão direito no Vellum > **Abrir** > **Abrir**. Se aparecer "está danificado", rode no Terminal:
 
 ```bash
-xattr -cr "/Applications/Sabi.app"
+xattr -cr "/Applications/Vellum.app"
 ```
 
 **Windows:** se o SmartScreen avisar, clique em **Mais informações > Executar assim mesmo**.
 
 ### Sem instalar nada (PC do trabalho bloqueado)
 
-Abra o link do Sabi no Chrome ou Edge, logada no claude.ai, e use:
+Abra o link do Vellum no Chrome ou Edge, logada no claude.ai, e use:
 - Chrome: menu ⋮ > **Transmitir, salvar e compartilhar > Instalar página como app**
 - Edge: menu ⋯ > **Apps > Instalar este site como um app**
 
@@ -36,7 +36,7 @@ npm run dist:win   # gera o .exe em dist/
 
 ## Publicar uma versão nova do app
 
-Só é preciso quando mudar algo **do app** (ícone, nome, endereço em `config.json`), não do conteúdo do Sabi:
+Só é preciso quando mudar algo **do app** (ícone, nome, endereço em `config.json`), não do conteúdo do Vellum:
 
 ```bash
 # suba o "version" no package.json, depois:
@@ -51,7 +51,7 @@ O GitHub Actions gera os instaladores e publica em Releases em uns 10 minutos.
 
 | Arquivo | O que é |
 |---|---|
-| `config.json` | Endereço do Sabi e título da janela |
+| `config.json` | Endereço do Vellum e título da janela |
 | `main.js` | A janela: login persistente, links externos abrem no navegador |
 | `build/icon.*` | Ícone do gambá |
 | `.github/workflows/release.yml` | Gera os instaladores de Mac e Windows |

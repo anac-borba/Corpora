@@ -10,7 +10,7 @@ interface Overlay {
   deleted: string[]
 }
 
-const KEY = 'sabi.guides'
+const KEY = 'vellum.guides'
 
 function readOverlay(): Overlay {
   try {
@@ -85,10 +85,10 @@ export function resetGuides() {
 }
 
 export function exportGuides(): string {
-  return JSON.stringify({ format: 'sabi-guias', version: 1, guides: listGuides() }, null, 2)
+  return JSON.stringify({ format: 'vellum-guias', version: 1, guides: listGuides() }, null, 2)
 }
 
-/** Importa um arquivo exportado pelo Sabi. Retorna quantos guias entraram. */
+/** Importa um arquivo exportado pelo Vellum. Retorna quantos guias entraram. */
 export function importGuides(text: string): number {
   let data: { format?: string; guides?: Partial<Guide>[] }
   try {
@@ -96,7 +96,7 @@ export function importGuides(text: string): number {
   } catch {
     throw new Error('O arquivo não é um JSON válido.')
   }
-  if (data?.format !== 'sabi-guias' || !Array.isArray(data.guides)) throw new Error('Arquivo não é uma exportação do Sabi.')
+  if (!['vellum-guias', 'sabi-guias'].includes(data?.format ?? '') || !Array.isArray(data.guides)) throw new Error('Arquivo não é uma exportação do Vellum.')
   if (data.guides.length > 2000) throw new Error('Arquivo grande demais (máximo de 2000 guias).')
   let n = 0
   for (const g of data.guides) {

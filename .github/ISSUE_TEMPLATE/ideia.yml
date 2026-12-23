@@ -1,5 +1,5 @@
 name: Ideia ou melhoria
-description: Sugira algo novo para o Sabi.
+description: Sugira algo novo para o Vellum.
 labels: [melhoria]
 body:
   - type: textarea

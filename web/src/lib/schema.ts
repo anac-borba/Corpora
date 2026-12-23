@@ -51,16 +51,25 @@ export function validItems<T>(schema: z.ZodType<T>, input: unknown): T[] {
  */
 export function migrateStorage(storage: Storage = localStorage): void {
   try {
-    const current = Number(storage.getItem('sabi.version') ?? '1')
-    if (current >= STORAGE_VERSION) return
-    if (current < 2) {
-      const raw = storage.getItem('sabi.settings')
-      if (raw) {
-        const s = JSON.parse(raw) as Record<string, unknown>
-        storage.setItem('sabi.settings', JSON.stringify({ semantic: false, ...s }))
+    // O app se chamava Sabi: traz os dados salvos com o nome antigo.
+    for (let i = storage.length - 1; i >= 0; i--) {
+      const key = storage.key(i)
+      if (key?.startsWith('sabi.')) {
+        const novo = 'vellum.' + key.slice(5)
+        if (storage.getItem(novo) === null) storage.setItem(novo, storage.getItem(key) ?? '')
+        storage.removeItem(key)
       }
     }
-    storage.setItem('sabi.version', String(STORAGE_VERSION))
+    const current = Number(storage.getItem('vellum.version') ?? '1')
+    if (current >= STORAGE_VERSION) return
+    if (current < 2) {
+      const raw = storage.getItem('vellum.settings')
+      if (raw) {
+        const s = JSON.parse(raw) as Record<string, unknown>
+        storage.setItem('vellum.settings', JSON.stringify({ semantic: false, ...s }))
+      }
+    }
+    storage.setItem('vellum.version', String(STORAGE_VERSION))
   } catch {
     // Sem acesso ao armazenamento: o app segue sem migrar.
   }

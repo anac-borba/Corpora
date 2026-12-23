@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'Sabi',
-        short_name: 'Sabi',
+        name: 'Vellum',
+        short_name: 'Vellum',
         description: 'Base de conhecimento com busca e IA para analistas de suporte.',
         lang: 'pt-BR',
         theme_color: '#14151d',
@@ -26,7 +26,7 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,json}'], maximumFileSizeToCacheInBytes: 6 * 1024 * 1024 },
     }),
   ],
-  // Caminhos relativos: funciona no GitHub Pages (/Sabi/) e aberto localmente.
+  // Caminhos relativos: funciona no GitHub Pages (/Vellum/) e aberto localmente.
   base: './',
   test: {
     environment: 'jsdom',

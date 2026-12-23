@@ -30,7 +30,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
 }
 
-const PREFIX = 'sabi.'
+const PREFIX = 'vellum.'
 const MAX_EVENTS = 500
 
 function read<T>(key: string, fallback: T): T {

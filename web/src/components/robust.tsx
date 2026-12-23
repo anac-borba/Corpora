@@ -10,9 +10,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     try {
-      const log = JSON.parse(localStorage.getItem('sabi.errors') ?? '[]') as unknown[]
+      const log = JSON.parse(localStorage.getItem('vellum.errors') ?? '[]') as unknown[]
       log.push({ at: new Date().toISOString(), message: error.message, stack: info.componentStack?.slice(0, 1000) })
-      localStorage.setItem('sabi.errors', JSON.stringify(log.slice(-20)))
+      localStorage.setItem('vellum.errors', JSON.stringify(log.slice(-20)))
     } catch {
       // sem armazenamento: só mostra a tela de erro
     }

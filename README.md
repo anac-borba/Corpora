@@ -1,23 +1,23 @@
-# Sabi 光
+# Vellum 光
 
-[![web](https://github.com/anac-borba/Sabi/actions/workflows/web.yml/badge.svg)](https://github.com/anac-borba/Sabi/actions/workflows/web.yml)
-![testes](https://anac-borba.github.io/Sabi/badges/tests.svg)
-![cobertura](https://anac-borba.github.io/Sabi/badges/coverage.svg)
-[![CodeQL](https://github.com/anac-borba/Sabi/actions/workflows/codeql.yml/badge.svg)](https://github.com/anac-borba/Sabi/actions/workflows/codeql.yml)
+[![web](https://github.com/anac-borba/Vellum/actions/workflows/web.yml/badge.svg)](https://github.com/anac-borba/Vellum/actions/workflows/web.yml)
+![testes](https://anac-borba.github.io/Vellum/badges/tests.svg)
+![cobertura](https://anac-borba.github.io/Vellum/badges/coverage.svg)
+[![CodeQL](https://github.com/anac-borba/Vellum/actions/workflows/codeql.yml/badge.svg)](https://github.com/anac-borba/Vellum/actions/workflows/codeql.yml)
 ![WCAG 2.1 AA](https://img.shields.io/badge/acessibilidade-WCAG%202.1%20AA-2e7d32)
 ![licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-555)
 
 *Read in English: [README.en.md](README.en.md)*
 
-**Base de conhecimento com busca e IA para analistas de suporte.** A analista cola a mensagem do cliente e o Sabi encontra o guia certo, monta a resposta em passos e mostra o quanto confia nela. O que ele não sabe vira uma lista "Para estudar", para a base crescer com os atendimentos.
+**Base de conhecimento com busca e IA para analistas de suporte.** A analista cola a mensagem do cliente e o Vellum encontra o guia certo, monta a resposta em passos e mostra o quanto confia nela. O que ele não sabe vira uma lista "Para estudar", para a base crescer com os atendimentos.
 
 Nasceu do meu dia a dia como estagiária de suporte técnico num SaaS de gestão de equipes de campo: as respostas estavam espalhadas entre Discord, planilhas e a cabeça dos analistas mais experientes.
 
 <p align="center">
-  <a href="https://anac-borba.github.io/Sabi/"><b>▶ Testar a demo</b></a> · instalável como app · funciona offline · dados fictícios
+  <a href="https://anac-borba.github.io/Vellum/"><b>▶ Testar a demo</b></a> · instalável como app · funciona offline · dados fictícios
 </p>
 
-![Demonstração do Sabi](docs/demo.gif)
+![Demonstração do Vellum](docs/demo.gif)
 
 | Por que essa resposta? | Avaliação da IA | Guia em passos |
 |---|---|---|
@@ -30,7 +30,7 @@ Nasceu do meu dia a dia como estagiária de suporte técnico num SaaS de gestão
 - **👍 / 👎 em cada resposta**: o que é marcado como errado vai para "Para estudar", e as métricas mostram a aprovação real de uso.
 - **Editor de guias** com prévia, importação e exportação em arquivo.
 - **Busca rápida (Ctrl/⌘ + K)** por guias e telas, de qualquer lugar do app.
-- **Painel "Por que essa resposta?"**: mostra o que o Sabi entendeu da pergunta, os sinônimos que usou, quanto cada palavra somou na nota de cada guia e como chegou na confiança.
+- **Painel "Por que essa resposta?"**: mostra o que o Vellum entendeu da pergunta, os sinônimos que usou, quanto cada palavra somou na nota de cada guia e como chegou na confiança.
 - **Busca híbrida opcional**: um modelo de embeddings (multilingual-e5-small) roda no próprio navegador e entende o sentido da frase; o resultado é fundido ao BM25 por Reciprocal Rank Fusion.
 - **Busca BM25 por campos**, com normalização de português (acentos, plurais, `check-in`), sinônimos do domínio ("robô" → chatbot, "máquina" → equipamento) e explicação de quais termos bateram.
 - **Resposta com fontes e confiança**: cita os guias usados e calcula a confiança pela cobertura da pergunta e pela distância entre o 1º e o 2º resultado.

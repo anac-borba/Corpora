@@ -2,6 +2,10 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.3.0] - 2026-12-22
+### Alterado
+- Projeto renomeado de Sabi para **Vellum**. Dados salvos com o nome antigo são migrados automaticamente.
+
 ## [2.2.0] - 2026-12-22
 ### Adicionado
 - Tela de erro amigável: se uma parte do app quebrar, o resto continua e nada salvo se perde.

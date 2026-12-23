@@ -1,4 +1,4 @@
-# Estudo de caso: Sabi
+# Estudo de caso: Vellum
 
 **Base de conhecimento com busca e IA para analistas de suporte.**
 Ana Clara Alcântara · Engenharia de Computação · 2026

@@ -89,7 +89,7 @@ export function EvalView() {
 export function AboutView() {
   return (
     <section className="page about">
-      <h1 className="title">Sobre o Sabi</h1>
+      <h1 className="title">Sobre o Vellum</h1>
       <div className="card">
         <h3>O problema</h3>
         <p>
@@ -99,7 +99,7 @@ export function AboutView() {
         </p>
       </div>
       <div className="card">
-        <h3>O que o Sabi faz</h3>
+        <h3>O que o Vellum faz</h3>
         <ul>
           <li>A analista cola a mensagem do cliente e recebe o guia certo, em passos, com a confiança da resposta.</li>
           <li>O que ele não sabe vira “Para estudar”: a base cresce com os próprios atendimentos.</li>
@@ -119,7 +119,7 @@ export function AboutView() {
         <h3>Feito por</h3>
         <p>
           Ana Clara Alcântara, estudante de Engenharia de Computação e analista de suporte técnico. Código em{' '}
-          <a href="https://github.com/anac-borba/Sabi">github.com/anac-borba/Sabi</a>.
+          <a href="https://github.com/anac-borba/Vellum">github.com/anac-borba/Vellum</a>.
         </p>
       </div>
     </section>

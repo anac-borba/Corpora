@@ -1,8 +1,8 @@
 {
-  "name": "sabi",
-  "productName": "Sabi",
-  "version": "1.1.0",
-  "description": "Sabi — base de conhecimento do suporte, num app próprio",
+  "name": "vellum",
+  "productName": "Vellum",
+  "version": "1.2.0",
+  "description": "Vellum — base de conhecimento do suporte, num app próprio",
   "main": "main.js",
   "author": "anac-borba",
   "license": "MIT",
@@ -18,8 +18,8 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.anacborba.sabi",
-    "productName": "Sabi",
+    "appId": "com.anacborba.vellum",
+    "productName": "Vellum",
     "directories": {
       "buildResources": "build",
       "output": "dist"
@@ -56,12 +56,12 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "shortcutName": "Sabi"
+      "shortcutName": "Vellum"
     },
     "publish": {
       "provider": "github",
       "owner": "anac-borba",
-      "repo": "Sabi"
+      "repo": "Vellum"
     }
   }
 }
