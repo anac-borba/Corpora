@@ -199,3 +199,11 @@ kbd { font-family: inherit; font-size: 11px; border: 1px solid var(--border); bo
 .crash h1 { margin: 0; font-size: 24px; }
 .crash p { margin: 0; }
 .offline { max-width: 760px; margin: 0 auto 16px; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--text); font-size: 13.5px; }
+
+/* Barra de rolagem fina e discreta (Windows e Mac) */
+html, body, * { scrollbar-width: thin; scrollbar-color: rgba(140, 140, 140, 0.35) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background-color: rgba(140, 140, 140, 0.35); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(140, 140, 140, 0.6); }
+::-webkit-scrollbar-button, ::-webkit-scrollbar-corner { display: none; background: transparent; }
