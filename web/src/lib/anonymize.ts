@@ -1,6 +1,3 @@
-// Remove dados pessoais e segredos de um texto de atendimento antes de
-// guardar, logar ou mandar para uma IA externa.
-
 const RULES: { name: string; re: RegExp; replace: string }[] = [
   { name: 'senha', re: /\b(senha|password|pin)\s*[:=é]?\s*\S+/gi, replace: '$1 [removida]' },
   { name: 'email', re: /[\w.+-]+@[\w-]+\.[\w.-]+/g, replace: '[e-mail]' },
@@ -21,7 +18,6 @@ export function anonymize(input: string): AnonymizeResult {
   for (const rule of RULES) {
     text = text.replace(rule.re, (...args) => {
       removed[rule.name] = (removed[rule.name] ?? 0) + 1
-      // Reaplica o grupo $1 quando a regra usa (ex.: "senha [removida]").
       return rule.replace.replace('$1', String(args[1] ?? ''))
     })
   }

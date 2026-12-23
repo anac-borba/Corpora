@@ -14,7 +14,6 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
       log.push({ at: new Date().toISOString(), message: error.message, stack: info.componentStack?.slice(0, 1000) })
       localStorage.setItem('vellum.errors', JSON.stringify(log.slice(-20)))
     } catch {
-      // sem armazenamento: só mostra a tela de erro
     }
   }
 

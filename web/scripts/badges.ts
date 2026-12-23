@@ -1,5 +1,3 @@
-// Gera selos (SVG) de cobertura e de testes a partir do resultado do Vitest.
-// Ficam em public/badges/ e vão para o GitHub Pages junto com o app.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const cov = JSON.parse(readFileSync('coverage/coverage-summary.json', 'utf8')) as { total: { lines: { pct: number } } }

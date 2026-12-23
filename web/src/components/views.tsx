@@ -319,7 +319,6 @@ export function MetricsView({ guides, settings }: { guides: Guide[]; settings: S
   const [tick, setTick] = useState(0)
   const m = useMemo(
     () => computeMetrics(store.events(), guides, settings.studyThreshold, store.resolvedStudy()),
-    // tick força recalcular depois de marcar um item como resolvido
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [guides, settings.studyThreshold, tick],
   )

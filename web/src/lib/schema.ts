@@ -1,9 +1,6 @@
 import { z } from 'zod'
 import { categories } from '../data/guides'
 
-// Tudo que entra no app vindo de fora do código (navegador, arquivo importado,
-// rede) passa por estes esquemas. Dado inválido é descartado, não derruba o app.
-
 export const STORAGE_VERSION = 2
 
 const categoryIds = categories.map((c) => c.id) as [string, ...string[]]
@@ -51,7 +48,6 @@ export function validItems<T>(schema: z.ZodType<T>, input: unknown): T[] {
  */
 export function migrateStorage(storage: Storage = localStorage): void {
   try {
-    // O app se chamava Sabi: traz os dados salvos com o nome antigo.
     for (let i = storage.length - 1; i >= 0; i--) {
       const key = storage.key(i)
       if (key?.startsWith('sabi.')) {
@@ -71,6 +67,5 @@ export function migrateStorage(storage: Storage = localStorage): void {
     }
     storage.setItem('vellum.version', String(STORAGE_VERSION))
   } catch {
-    // Sem acesso ao armazenamento: o app segue sem migrar.
   }
 }

@@ -1,9 +1,6 @@
 import type { ReactNode } from 'react'
 import { Stepper } from './Stepper'
 
-// Markdown leve renderizado como elementos React (sem innerHTML, então sem XSS).
-// Listas numeradas com 3+ itens viram o passo a passo animado.
-
 function inline(text: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>

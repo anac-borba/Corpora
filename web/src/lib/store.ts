@@ -1,8 +1,5 @@
 import { EventSchema, SettingsSchema, validItems } from './schema'
 
-// Persistência local (localStorage). Mantida atrás de uma interface pequena
-// para dar para trocar por um banco depois sem mexer nas telas.
-
 export interface UsageEvent {
   type: 'ask' | 'open' | 'feedback'
   at: string
@@ -46,7 +43,6 @@ function write(key: string, value: unknown): void {
   try {
     localStorage.setItem(PREFIX + key, JSON.stringify(value))
   } catch {
-    // Armazenamento cheio ou bloqueado: o app continua funcionando sem salvar.
   }
 }
 

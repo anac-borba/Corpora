@@ -2,9 +2,6 @@ import type { Guide } from '../types'
 import { anonymize } from './anonymize'
 import type { Settings } from './store'
 
-// Rascunho da mensagem para o cliente, no tom do atendimento:
-// cumprimento, causa em linguagem simples, passos e confirmação no final.
-
 function steps(body: string): string[] {
   return body
     .split('\n')
@@ -64,7 +61,6 @@ export async function draftReply(message: string, guide: Guide, settings: Settin
       const text = await geminiDraft(message, guide, settings)
       if (text) return text
     } catch {
-      // cai para o modelo de texto
     }
   }
   return templateDraft(message, guide)

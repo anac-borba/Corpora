@@ -1,9 +1,6 @@
 import type { Guide, SearchHit } from '../types'
 import { queryTerms, tokenize } from './text'
 
-// Busca BM25 por campos (BM25F simplificado). Roda inteira no navegador,
-// sem servidor e sem custo, e é determinística: dá para testar e medir.
-
 type Field = 'title' | 'keywords' | 'summary' | 'body'
 
 const WEIGHTS: Record<Field, number> = { title: 3, keywords: 2.5, summary: 1.5, body: 1 }
@@ -66,7 +63,6 @@ export class SearchIndex {
         contributions.push({ term, score: c })
         score += c
       }
-      // Bônus quando vários termos da pergunta aparecem juntos no mesmo guia.
       if (matched.length >= 3) score *= 1 + 0.05 * matched.length
       if (score > 0) hits.push({ guide: doc.guide, score, matched, contributions: contributions.sort((a, b) => b.score - a.score) })
     }

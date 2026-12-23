@@ -1,13 +1,9 @@
-// Vellum — app de desktop que abre o Vellum (publicado no claude.ai) numa janela própria.
-// O conteúdo vive no claude.ai: guias, IA e dados se atualizam sozinhos.
 const { app, BrowserWindow, Menu, shell, session } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
 const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, "config.json"), "utf8"));
 
-// Sites que podem abrir DENTRO do app (o Vellum e o login do claude.ai).
-// Qualquer outro link (chamado do CloudChat, Auvo etc.) abre no navegador padrão.
 const INTERNAL = [
   /(^|\.)claude\.ai$/,
   /(^|\.)claudeusercontent\.com$/,
@@ -20,7 +16,6 @@ const isInternal = (u) => {
   catch { return false; }
 };
 
-// User agent de Chrome comum: evita que o login do Google recuse a janela.
 const UA = () =>
   session.defaultSession.getUserAgent().replace(/\sElectron\/\S+/, "").replace(/\s(skunk\.?|Vellum)\/\S+/i, "");
 
@@ -36,7 +31,7 @@ function createWindow() {
     icon: path.join(__dirname, "build", "icon.png"),
     autoHideMenuBar: true,
     webPreferences: {
-      partition: "persist:vellum", // mantém o login entre aberturas
+      partition: "persist:vellum",
       contextIsolation: true,
       sandbox: true,
     },
@@ -45,10 +40,8 @@ function createWindow() {
   win.webContents.setUserAgent(UA());
   win.loadURL(cfg.url);
 
-  // Não deixa a página trocar o título da janela.
   win.on("page-title-updated", (e) => { e.preventDefault(); win.setTitle(cfg.title); });
 
-  // Links que abririam nova janela: internos (ex.: login do Google) ficam no app, o resto vai pro navegador.
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (isInternal(url)) {
       return { action: "allow", overrideBrowserWindowOptions: { autoHideMenuBar: true, webPreferences: { partition: "persist:vellum" } } };
@@ -79,7 +72,6 @@ function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
-// Só uma janela do Vellum por vez.
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {

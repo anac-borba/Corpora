@@ -5,11 +5,6 @@ import { getBrowserEmbedder, hybridSearch, loadGuideEmbeddings, queryText } from
 import type { Guide } from '../types'
 import type { Settings } from './store'
 
-// Duas formas de responder, as duas sem custo:
-// - local: monta a resposta só com os guias encontrados (funciona offline);
-// - gemini: usa a camada gratuita da API do Google com a chave da própria pessoa.
-// Nos dois casos a pergunta é anonimizada antes e a resposta cita os guias.
-
 const SYSTEM = `Você é o Vellum, assistente de uma analista de suporte de um SaaS de gestão de equipes de campo.
 Responda em português do Brasil, curto, em passos numerados quando houver procedimento.
 Use APENAS os guias fornecidos. Se eles não cobrirem a pergunta, diga isso claramente
@@ -90,7 +85,6 @@ export async function retrieve(query: string, index: SearchIndex, settings: Sett
         return { hits: hybridSearch(query, vector, index, ctx.guides, embeddings, 5), mode: 'hibrida' as const }
       }
     } catch {
-      // Sem internet para baixar o modelo: segue só com BM25.
     }
   }
   return { hits: index.search(query, 5), mode: 'bm25' as const }
@@ -102,7 +96,6 @@ export async function answer(query: string, index: SearchIndex, settings: Settin
     try {
       return await geminiAnswer(query, hits, settings, mode)
     } catch {
-      // Sem internet, chave inválida ou cota estourada: cai para a resposta local.
     }
   }
   return localAnswer(query, hits, mode)

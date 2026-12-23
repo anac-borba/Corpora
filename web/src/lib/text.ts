@@ -1,6 +1,3 @@
-// Normalização de texto em português para a busca: minúsculas, sem acento,
-// sem palavras vazias, com um stemming leve e sinônimos do domínio.
-
 const STOPWORDS = new Set(
   (
     'que com para por uma uns umas dos das nos nas num numa nao sim mas mais tem ter esta esse essa isso ' +

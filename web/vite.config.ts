@@ -5,8 +5,6 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   plugins: [
     react(),
-    // Instalável e offline: o app e os guias ficam em cache; o modelo de IA,
-    // quando usado, fica no cache do próprio navegador.
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
@@ -26,7 +24,6 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,json}'], maximumFileSizeToCacheInBytes: 6 * 1024 * 1024 },
     }),
   ],
-  // Caminhos relativos: funciona no GitHub Pages (/Vellum/) e aberto localmente.
   base: './',
   test: {
     environment: 'jsdom',

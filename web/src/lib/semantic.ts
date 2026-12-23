@@ -1,11 +1,6 @@
 import type { Guide, SearchHit } from '../types'
 import type { SearchIndex } from './search'
 
-// Busca semântica: um modelo pequeno de embeddings (multilingual-e5-small)
-// transforma pergunta e guias em vetores; guias com sentido parecido ficam perto.
-// Os vetores dos guias são gerados no build (public/embeddings.json); no navegador
-// só a pergunta é calculada, com o modelo baixado uma vez e guardado em cache.
-
 export const MODEL = 'Xenova/multilingual-e5-small'
 
 export interface Embedder {

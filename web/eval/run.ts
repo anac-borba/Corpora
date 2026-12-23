@@ -1,11 +1,3 @@
-// Avaliação automática da busca: para cada pergunta real (reescrita e anonimizada),
-// verifica se o guia certo aparece em 1º lugar e entre os 3 primeiros.
-// Compara a busca por palavras (BM25) com a híbrida (BM25 + embeddings) quando o
-// modelo está disponível, e publica o resultado em public/eval.json para o app mostrar.
-//
-// Uso: npm run eval            (só BM25, rápido)
-//      EMBED=1 npm run eval    (gera também os embeddings e avalia a híbrida)
-
 import { readFileSync, writeFileSync } from 'node:fs'
 import { guides } from '../src/data/guides'
 import { SearchIndex } from '../src/lib/search'
@@ -51,7 +43,6 @@ if (process.env.EMBED) {
     const qvecs = await embed(cases.map((c) => queryText(c.q)))
     const byQ = new Map(cases.map((c, i) => [c.q, qvecs[i]]))
     const hyb = (q: string) => hybridSearch(q, byQ.get(q)!, index, guides, embeddings, 10).map((h) => h.guide.id)
-    // Só embeddings, sem BM25: mostra quanto cada metade contribui para a híbrida.
     const sem = (q: string) => semanticRanking(byQ.get(q)!, embeddings).slice(0, 10).map((x) => x.id)
     results.splice(1, 0, evaluate('Híbrida (BM25 + embeddings)', 'test', hyb), evaluate('Só embeddings', 'test', sem))
     results.push(evaluate('Híbrida (BM25 + embeddings)', 'tune', hyb), evaluate('Só embeddings', 'tune', sem))
@@ -91,7 +82,6 @@ writeFileSync(
 console.log(report)
 
 if (results[0].top3 < MIN_TOP3) {
-  // O mínimo vale para o conjunto de teste da busca padrão.
   console.error(`Top-3 abaixo do mínimo de ${MIN_TOP3 * 100}%`)
   process.exit(1)
 }

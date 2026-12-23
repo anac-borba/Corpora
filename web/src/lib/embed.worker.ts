@@ -1,6 +1,4 @@
 /// <reference lib="webworker" />
-// Roda o modelo de embeddings fora da thread da tela: a interface não trava
-// enquanto o modelo baixa (~120 MB na primeira vez) ou calcula vetores.
 import { pipeline, type FeatureExtractionPipeline } from '@huggingface/transformers'
 
 const MODEL = 'Xenova/multilingual-e5-small'

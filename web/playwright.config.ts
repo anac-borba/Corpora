@@ -1,7 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// Testes de ponta a ponta: um navegador de verdade abre o app já buildado e
-// faz o que uma pessoa faria. Rodam no CI a cada commit.
 export default defineConfig({
   testDir: 'e2e',
   timeout: 30_000,

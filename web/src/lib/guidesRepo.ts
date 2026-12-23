@@ -2,9 +2,6 @@ import { categories, guides as seed } from '../data/guides'
 import type { CategoryId, Guide } from '../types'
 import { GuideSchema, validItems } from './schema'
 
-// Os guias de exemplo vêm do código; o que a pessoa cria, edita ou apaga fica
-// guardado por cima, no navegador. Exportar/importar permite levar a base junto.
-
 interface Overlay {
   saved: Record<string, Guide>
   deleted: string[]
@@ -28,7 +25,6 @@ function writeOverlay(o: Overlay) {
   try {
     localStorage.setItem(KEY, JSON.stringify(o))
   } catch {
-    // Sem espaço ou bloqueado: a alteração vale só até recarregar.
   }
 }
 

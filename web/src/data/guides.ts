@@ -1,9 +1,5 @@
 import type { Category, Guide } from '../types'
 
-// Dados de exemplo, fictícios. Nenhum cliente real, nenhum dado interno de empresa.
-// O Vellum em produção carrega os guias do banco; estes servem para a demo pública,
-// para os testes e para a avaliação automática da busca.
-
 export const categories: Category[] = [
   { id: 'nf', name: 'Notas fiscais', glyph: '票', color: '#A4503A' },
   { id: 'financeiro', name: 'Financeiro', glyph: '财', color: '#3F7A5E' },

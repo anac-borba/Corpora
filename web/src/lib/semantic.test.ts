@@ -17,7 +17,6 @@ describe('busca semântica', () => {
   })
 
   it('híbrida sobe o guia que a busca por sentido aponta', () => {
-    // Vetores de brinquedo: a pergunta "aponta" para o guia de fotos pretas.
     const vectors: GuideEmbeddings['vectors'] = {}
     for (const g of guides) vectors[g.id] = g.id === 'app-fotos-pretas' ? [1, 0] : [0, 1]
     const index = new SearchIndex(guides)

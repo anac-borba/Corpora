@@ -1,10 +1,8 @@
-// Orçamento de tamanho: o CI falha se o código da tela inicial crescer demais.
-// O modelo de IA (worker + wasm) fica de fora: só baixa quando a busca semântica é ligada.
 import { readdirSync, statSync, readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
 
-const BUDGET_KB = { js: 130, css: 6 } // gzip
+const BUDGET_KB = { js: 130, css: 6 }
 const dir = 'dist/assets'
 const totals = { js: 0, css: 0 }
 for (const f of readdirSync(dir)) {

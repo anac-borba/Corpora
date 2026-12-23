@@ -1,7 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-// Acessibilidade automática (WCAG 2.1 AA) nas telas principais.
 const pages = [
   { name: 'início com resposta', path: './', ask: true },
   { name: 'guia', path: './#g/nfe-duplicidade' },
