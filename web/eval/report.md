@@ -1,6 +1,6 @@
 # Avaliação da busca
 
-Casos: **50** · gerado em 2026-12-22
+Casos: **50** · gerado em 2026-12-23
 
 **Teste** = perguntas nunca usadas para ajustar a busca (medem generalização). **Ajuste** = perguntas usadas para escolher sinônimos e palavras vazias.
 

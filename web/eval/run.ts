@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { guides } from '../src/data/guides'
 import { SearchIndex } from '../src/lib/search'
-import { hybridSearch, MODEL, passageText, queryText, type GuideEmbeddings } from '../src/lib/semantic'
+import { hybridSearch, MODEL, passageText, queryText, semanticRanking, type GuideEmbeddings } from '../src/lib/semantic'
 
 interface Case { q: string; expected: string; split: 'tune' | 'test' }
 interface Result { name: string; split: 'tune' | 'test'; n: number; top1: number; top3: number; mrr: number; misses: { q: string; expected: string; got: string; pos: number }[] }
@@ -51,8 +51,10 @@ if (process.env.EMBED) {
     const qvecs = await embed(cases.map((c) => queryText(c.q)))
     const byQ = new Map(cases.map((c, i) => [c.q, qvecs[i]]))
     const hyb = (q: string) => hybridSearch(q, byQ.get(q)!, index, guides, embeddings, 10).map((h) => h.guide.id)
-    results.splice(1, 0, evaluate('Híbrida (BM25 + embeddings)', 'test', hyb))
-    results.push(evaluate('Híbrida (BM25 + embeddings)', 'tune', hyb))
+    // Só embeddings, sem BM25: mostra quanto cada metade contribui para a híbrida.
+    const sem = (q: string) => semanticRanking(byQ.get(q)!, embeddings).slice(0, 10).map((x) => x.id)
+    results.splice(1, 0, evaluate('Híbrida (BM25 + embeddings)', 'test', hyb), evaluate('Só embeddings', 'test', sem))
+    results.push(evaluate('Híbrida (BM25 + embeddings)', 'tune', hyb), evaluate('Só embeddings', 'tune', sem))
   } catch (e) {
     console.warn('Modelo de embeddings indisponível; avaliando só o BM25.', e instanceof Error ? e.message : e)
   }
