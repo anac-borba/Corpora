@@ -70,7 +70,7 @@ export default function App() {
     <div className="shell">
       <aside className="side">
         <a className="brand" href="#">
-          <span className="logo">光</span> Vellum
+          <span className="logo">光</span> Corpora
         </a>
         <button type="button" className="kbar" onClick={() => dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}>
           Buscar… <kbd>Ctrl K</kbd>

@@ -1,5 +1,5 @@
 name: Ideia ou melhoria
-description: Sugira algo novo para o Vellum.
+description: Sugira algo novo para o Corpora.
 labels: [melhoria]
 body:
   - type: textarea

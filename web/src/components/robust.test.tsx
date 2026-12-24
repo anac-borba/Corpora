@@ -11,7 +11,7 @@ describe('robustez', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     render(<ErrorBoundary><Bomba /></ErrorBoundary>)
     expect(screen.getByRole('alert')).toHaveTextContent('Algo deu errado nesta tela.')
-    expect(JSON.parse(localStorage.getItem('vellum.errors')!)[0].message).toBe('quebrou')
+    expect(JSON.parse(localStorage.getItem('corpora.errors')!)[0].message).toBe('quebrou')
   })
   it('avisa quando fica sem internet', () => {
     render(<OfflineBanner />)

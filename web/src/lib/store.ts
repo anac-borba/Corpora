@@ -27,7 +27,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
 }
 
-const PREFIX = 'vellum.'
+const PREFIX = 'corpora.'
 const MAX_EVENTS = 500
 
 function read<T>(key: string, fallback: T): T {

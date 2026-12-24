@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'Vellum',
-        short_name: 'Vellum',
+        name: 'Corpora',
+        short_name: 'Corpora',
         description: 'Base de conhecimento com busca e IA para analistas de suporte.',
         lang: 'pt-BR',
         theme_color: '#14151d',

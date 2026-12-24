@@ -50,22 +50,23 @@ export function migrateStorage(storage: Storage = localStorage): void {
   try {
     for (let i = storage.length - 1; i >= 0; i--) {
       const key = storage.key(i)
-      if (key?.startsWith('sabi.')) {
-        const novo = 'vellum.' + key.slice(5)
+      const antigo = ['sabi.', 'vellum.'].find((prefixo) => key?.startsWith(prefixo))
+      if (key && antigo) {
+        const novo = 'corpora.' + key.slice(antigo.length)
         if (storage.getItem(novo) === null) storage.setItem(novo, storage.getItem(key) ?? '')
         storage.removeItem(key)
       }
     }
-    const current = Number(storage.getItem('vellum.version') ?? '1')
+    const current = Number(storage.getItem('corpora.version') ?? '1')
     if (current >= STORAGE_VERSION) return
     if (current < 2) {
-      const raw = storage.getItem('vellum.settings')
+      const raw = storage.getItem('corpora.settings')
       if (raw) {
         const s = JSON.parse(raw) as Record<string, unknown>
-        storage.setItem('vellum.settings', JSON.stringify({ semantic: false, ...s }))
+        storage.setItem('corpora.settings', JSON.stringify({ semantic: false, ...s }))
       }
     }
-    storage.setItem('vellum.version', String(STORAGE_VERSION))
+    storage.setItem('corpora.version', String(STORAGE_VERSION))
   } catch {
   }
 }

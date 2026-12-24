@@ -17,7 +17,7 @@ const isInternal = (u) => {
 };
 
 const UA = () =>
-  session.defaultSession.getUserAgent().replace(/\sElectron\/\S+/, "").replace(/\s(skunk\.?|Vellum)\/\S+/i, "");
+  session.defaultSession.getUserAgent().replace(/\sElectron\/\S+/, "").replace(/\s(skunk\.?|Corpora)\/\S+/i, "");
 
 let win;
 function createWindow() {
@@ -57,10 +57,10 @@ function createWindow() {
 function buildMenu() {
   const isMac = process.platform === "darwin";
   const template = [
-    ...(isMac ? [{ label: "Vellum", submenu: [{ role: "about", label: "Sobre o Vellum" }, { type: "separator" }, { role: "hide", label: "Ocultar" }, { role: "quit", label: "Sair" }] }] : []),
+    ...(isMac ? [{ label: "Corpora", submenu: [{ role: "about", label: "Sobre o Corpora" }, { type: "separator" }, { role: "hide", label: "Ocultar" }, { role: "quit", label: "Sair" }] }] : []),
     { label: "Editar", submenu: [{ role: "undo", label: "Desfazer" }, { role: "redo", label: "Refazer" }, { type: "separator" }, { role: "cut", label: "Recortar" }, { role: "copy", label: "Copiar" }, { role: "paste", label: "Colar" }, { role: "selectAll", label: "Selecionar tudo" }] },
     { label: "Ver", submenu: [
-      { label: "Início do Vellum", accelerator: "CmdOrCtrl+Shift+H", click: () => win && win.loadURL(cfg.url) },
+      { label: "Início do Corpora", accelerator: "CmdOrCtrl+Shift+H", click: () => win && win.loadURL(cfg.url) },
       { role: "reload", label: "Recarregar" },
       { type: "separator" },
       { role: "zoomIn", label: "Aumentar" }, { role: "zoomOut", label: "Diminuir" }, { role: "resetZoom", label: "Tamanho normal" },

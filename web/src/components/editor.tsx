@@ -79,7 +79,7 @@ export function GuideTools({ onChanged }: { onChanged: () => void }) {
   const input = useRef<HTMLInputElement>(null)
   const download = () => {
     const url = URL.createObjectURL(new Blob([exportGuides()], { type: 'application/json' }))
-    const a = Object.assign(document.createElement('a'), { href: url, download: 'vellum-guias.json' })
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'corpora-guias.json' })
     a.click()
     URL.revokeObjectURL(url)
   }

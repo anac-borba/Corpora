@@ -2,6 +2,9 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.4.0] - 2026-12-23
+- Projeto renomeado de Vellum para **Corpora**. Dados salvos com os nomes antigos (Sabi e Vellum) são migrados automaticamente.
+
 ## [2.3.0] - 2026-12-22
 ### Alterado
 - Projeto renomeado de Sabi para **Vellum**. Dados salvos com o nome antigo são migrados automaticamente.
