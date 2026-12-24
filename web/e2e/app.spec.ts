@@ -49,3 +49,9 @@ test('aba de avaliação mostra os números do conjunto de teste', async ({ page
   await expect(page.getByText('Perguntas avaliadas')).toBeVisible()
   await expect(page.getByText(/Teste \(\d+\)/).first()).toBeVisible()
 })
+
+test('a estante da capa abre os guias da área', async ({ page }) => {
+  await page.getByRole('navigation', { name: 'Guias por área' }).getByRole('link', { name: 'Estoque' }).click()
+  await expect(page).toHaveURL(/#a\/estoque/)
+  await expect(page.getByText('Estoque da empresa negativo com peças no técnico')).toBeVisible()
+})

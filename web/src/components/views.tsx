@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState, type CSSProperties, type FormEvent } from 'react'
 import { categories } from '../data/guides'
 import { answer } from '../lib/ai'
 import { draftReply } from '../lib/draft'
@@ -32,6 +32,30 @@ const EXAMPLES = [
   'O estoque ficou negativo mas o técnico ainda tem peças',
 ]
 
+const SPINE_HEIGHTS = [208, 176, 222, 236, 168, 192, 214, 184]
+
+function Shelf({ guides }: { guides: Guide[] }) {
+  return (
+    <nav className="shelf" aria-label="Guias por área">
+      {categories.map((c, i) => {
+        const n = guides.filter((g) => g.category === c.id).length
+        return (
+          <a
+            key={c.id}
+            href={`#a/${c.id}`}
+            className="spine"
+            title={`${c.name}: ${n} ${n === 1 ? 'guia' : 'guias'}`}
+            style={{ '--c': c.color, height: SPINE_HEIGHTS[i % SPINE_HEIGHTS.length], flexGrow: 3 + Math.min(n, 8) } as CSSProperties}
+          >
+            <span className="spine-name">{c.name}</span>
+            <span className="spine-glyph" aria-hidden="true">{c.glyph}</span>
+          </a>
+        )
+      })}
+    </nav>
+  )
+}
+
 export function Home({ index, settings, guides }: { index: SearchIndex; settings: Settings; guides: Guide[] }) {
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
@@ -60,9 +84,15 @@ export function Home({ index, settings, guides }: { index: SearchIndex; settings
 
   return (
     <section className="home">
-      <h1 className="hello">
-        <span className="hello-ic">光</span> {greeting()}
-      </h1>
+      <header className={result || busy ? 'cover small-cover' : 'cover'}>
+        <div className="cover-in">
+          <div className="cover-text">
+            <p>{greeting()}</p>
+            <h1>O que o cliente perguntou?</h1>
+          </div>
+          {!result && !busy && <Shelf guides={guides} />}
+        </div>
+      </header>
       <form className="composer" onSubmit={submit}>
         <textarea
           value={q}
@@ -86,7 +116,8 @@ export function Home({ index, settings, guides }: { index: SearchIndex; settings
       </form>
 
       {!result && !busy && (
-        <div className="examples" aria-label="Perguntas de exemplo">
+        <div className="examples" role="group" aria-label="Perguntas de exemplo">
+          <p className="muted small">Experimente uma destas perguntas</p>
           {EXAMPLES.map((ex) => (
             <button key={ex} type="button" className="example" onClick={() => ask(ex)}>
               {ex}

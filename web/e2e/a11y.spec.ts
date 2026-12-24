@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 const pages = [
+  { name: 'capa', path: './' },
   { name: 'início com resposta', path: './', ask: true },
   { name: 'guia', path: './#g/nfe-duplicidade' },
   { name: 'avaliação', path: './#avaliacao' },
