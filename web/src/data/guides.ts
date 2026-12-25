@@ -4,10 +4,10 @@ export const categories: Category[] = [
   { id: 'nf', name: 'Notas fiscais', glyph: '票', color: '#A4503A' },
   { id: 'financeiro', name: 'Financeiro', glyph: '财', color: '#3F7A5E' },
   { id: 'app', name: 'App e sincronização', glyph: '机', color: '#7E4766' },
-  { id: 'tarefas', name: 'Tarefas e questionários', glyph: '务', color: '#3D5687' },
+  { id: 'tarefas', name: 'Agenda e fichas', glyph: '约', color: '#3D5687' },
   { id: 'permissoes', name: 'Permissões', glyph: '权', color: '#5A5C70' },
   { id: 'estoque', name: 'Estoque', glyph: '库', color: '#8A6A2E' },
-  { id: 'chat', name: 'Chat e chatbot', glyph: '聊', color: '#B0675F' },
+  { id: 'chat', name: 'Conversas', glyph: '聊', color: '#B0675F' },
   { id: 'atendimento', name: 'Atendimento', glyph: '客', color: '#4D6B73' },
 ]
 
@@ -17,271 +17,285 @@ export const guides: Guide[] = [
     title: 'NF-e recusada por duplicidade de número',
     category: 'nf',
     summary:
-      'A Sefaz recusa quando o número sequencial já foi usado, por exemplo por notas emitidas em outro sistema. Ajustar o sequencial para o último número + 1 na mesma série.',
+      'A Sefaz recusa quando o número já foi usado na mesma série. Ajustar a numeração para o último número + 1.',
     body: `## O que acontece
-Rejeição "Duplicidade de NF-e, com diferença na chave de acesso" ao transmitir nota de produto.
+Rejeição "Duplicidade de NF-e, com diferença na chave de acesso" ao emitir a nota de um produto.
 
 ## Por que acontece
-A numeração é única por CNPJ e série. Se a contabilidade emitiu notas por outro emissor, o sistema não fica sabendo e tenta reusar um número.
+A numeração é única por CNPJ e série. Uma nota emitida fora do Vereda ocupa um número que o sistema não conhece.
 
 ## Como resolver
-1. Pegar com a contabilidade o número e a série da última NF-e emitida.
-2. Ir em **Configurações gerais > Nota fiscal > NF-e**.
-3. Conferir se a série é a mesma e colocar o último número + 1 no sequencial.
-4. Salvar e transmitir a nota de novo.
+1. Pedir à contabilidade o número e a série da última nota emitida.
+2. Abrir **Fiscal > Numeração**.
+3. Conferir a série e informar o último número + 1.
+4. Emitir a nota de novo.
 
 ## Dica
-A chave de acesso da rejeição traz série e número da nota que já existe: posições 23 a 25 são a série, 26 a 34 o número.`,
-    keywords: ['duplicidade', 'numeração', 'sequencial', 'sefaz', 'rejeição', 'chave de acesso', 'série'],
+Na chave de acesso, as posições 23 a 25 são a série e as posições 26 a 34 são o número.`,
+    keywords: ['duplicidade', 'numeração', 'sefaz', 'rejeição', 'chave de acesso', 'série'],
     updatedAt: '2026-12-18',
   },
   {
-    id: 'nfse-serie-rps',
-    title: 'NFS-e: série do RPS/DPS fora da faixa',
+    id: 'nfse-cpf-tutor',
+    title: 'NFS-e recusada por CPF ou CNPJ do tomador',
     category: 'nf',
-    summary: 'A prefeitura reserva as séries 00001 a 10000. Usar uma série entre 10001 e 49999.',
+    summary:
+      'A prefeitura confere o documento do tutor. Corrigir o cadastro e emitir de novo.',
     body: `## Como resolver
-1. Abrir **Configurações gerais > Nota fiscal > Códigos de serviço**.
-2. Editar o código e trocar a **Série do RPS** para um valor entre 10001 e 49999.
-3. Emitir uma nota de teste com valor pequeno.`,
-    keywords: ['rps', 'dps', 'série', 'nfse', 'prefeitura', 'nota de serviço'],
+1. Abrir **Tutores** e procurar o cadastro.
+2. Corrigir o CPF ou o CNPJ e salvar.
+3. Em **Fiscal > Recusadas**, clicar em **Emitir de novo**.`,
+    keywords: ['nfse', 'tomador', 'cpf', 'cnpj', 'documento inválido', 'prefeitura', 'nota de serviço'],
     updatedAt: '2026-11-27',
   },
   {
-    id: 'nfse-lc116',
-    title: 'NFS-e: código da LC116 precisa de 6 dígitos',
+    id: 'nfse-codigo-servico',
+    title: 'NFS-e sem código de serviço',
     category: 'nf',
-    summary: 'O item da lista de serviço deve ter 6 dígitos, como 010101. Corrigir no código de serviço.',
+    summary:
+      'Cada serviço da clínica precisa de um código da lista de serviços. Quem confirma o código é a contabilidade.',
     body: `## Como resolver
-1. Abrir o código de serviço usado na nota.
-2. Preencher a **LC116** com 6 dígitos, sem pontos (ex.: 140101).
-3. Salvar e reenviar a nota.`,
-    keywords: ['lc116', 'código de serviço', 'item da lista', 'ctribnac', 'nfse'],
+1. Pedir à contabilidade o código de cada serviço.
+2. Abrir **Fiscal > Serviços** e preencher o campo **Código**.
+3. Emitir uma nota de valor baixo para testar.`,
+    keywords: ['código de serviço', 'lista de serviços', 'nfse', 'banho', 'consulta', 'imposto'],
     updatedAt: '2026-11-27',
   },
   {
     id: 'nfe-cfop-773',
     title: 'Erro 773: operação interna com destinatário de outro estado',
     category: 'nf',
-    summary: 'CFOP começando com 5 é dentro do estado; com 6, fora. Quem define o CFOP certo é a contabilidade do cliente.',
+    summary:
+      'CFOP que começa com 5 vale dentro do estado; com 6, para outro estado. Quem define o certo é a contabilidade.',
     body: `## Como resolver
-1. Ver a UF do destinatário.
-2. Usar natureza de operação com CFOP 6.xxx para outro estado.
-3. Confirmar o CFOP com a contabilidade antes de emitir.`,
-    keywords: ['cfop', '773', 'natureza de operação', 'interestadual', 'uf'],
+1. Ver o estado do endereço do tutor.
+2. Trocar o CFOP da venda por um que comece com 6.
+3. Confirmar com a contabilidade antes de emitir.`,
+    keywords: ['cfop', '773', 'interestadual', 'outro estado', 'uf'],
     updatedAt: '2026-11-27',
   },
   {
     id: 'fin-boleto-juros',
     title: 'Boleto vencido sai com juros e multa',
     category: 'financeiro',
-    summary: 'O boleto vencido é recalculado com a regra de atraso da forma de pagamento.',
+    summary:
+      'Ao gerar a segunda via, o valor é recalculado com a regra de atraso da clínica.',
     body: `## Por que acontece
-A forma de pagamento tem juros e multa a partir de X dias. Ao gerar de novo, o valor é atualizado.
+A clínica pode cobrar juros e multa depois do vencimento. A segunda via já sai com o valor atualizado.
 
 ## Como resolver
-1. Se a regra está errada: **Cadastros > Formas de pagamento** e editar juros e multa.
+1. Para mudar a regra, abrir **Caixa > Regras de atraso**.
 2. Cancelar o boleto antigo.
-3. Gerar o documento de cobrança de novo.`,
-    keywords: ['boleto', 'juros', 'multa', 'vencido', 'forma de pagamento', 'cobrança'],
+3. Gerar a segunda via.`,
+    keywords: ['boleto', 'juros', 'multa', 'vencido', 'segunda via', 'cobrança'],
     updatedAt: '2026-11-27',
   },
   {
-    id: 'fin-fatura-itens-travados',
-    title: 'Não consigo editar os itens da fatura',
+    id: 'fin-estorno-cartao',
+    title: 'Devolver um pagamento feito no cartão',
     category: 'financeiro',
-    summary: 'Os itens travam quando algum recebimento já foi pago ou já tem boleto/Pix gerado.',
+    summary:
+      'O estorno é pedido no Vereda, mas o prazo para aparecer na fatura é da operadora do cartão.',
     body: `## Como resolver
-1. Abrir a fatura e ver as parcelas.
-2. Cancelar o documento de cobrança da parcela que ainda não foi paga.
-3. Editar os itens e gerar a cobrança de novo.`,
-    keywords: ['fatura', 'itens', 'travado', 'editar', 'recebimento', 'parcela'],
-    updatedAt: '2026-11-27',
+1. Abrir **Caixa > Recebimentos** e escolher o pagamento.
+2. Clicar em **Estornar** e informar o motivo.
+3. Enviar o comprovante ao tutor.
+
+## Atenção
+Estorno parcial só funciona no crédito à vista.`,
+    keywords: ['estorno', 'cartão', 'devolver', 'reembolso', 'cancelar pagamento', 'operadora'],
+    updatedAt: '2026-12-18',
   },
   {
-    id: 'app-tarefa-em-andamento',
-    title: 'App não deixa abrir nova OS: tarefa em andamento',
+    id: 'app-notificacoes',
+    title: 'App não avisa sobre novos agendamentos',
     category: 'app',
-    summary: 'Existe outra tarefa com check-in sem check-out. Finalizar a antiga ou liberar o check-out com pendências.',
-    body: `## O que acontece
-Aviso "Você precisa finalizar a(s) tarefa(s) em andamento" ao criar ou abrir OS.
-
-## Como resolver
-1. Pedir ao técnico **Menu > Configurações > Enviar dados ao suporte**, para não perder o que ficou só no celular.
-2. Abrir a tarefa antiga e fazer o check-out.
-3. Se travar por pendências, o administrador libera a permissão **Check-out manual com pendências** ou finaliza pelo Web.`,
-    keywords: ['tarefa em andamento', 'check-out', 'checkout', 'nova os', 'bloqueio', 'finalizar'],
+    summary:
+      'Quase sempre é a permissão de notificações do celular ou o modo de economia de bateria.',
+    body: `## Como resolver
+1. Pedir para a pessoa abrir os ajustes do celular e permitir as notificações do Vereda.
+2. Tirar o app da economia de bateria.
+3. No app, abrir **Perfil > Avisos** e tocar em **Enviar teste**.`,
+    keywords: ['notificação', 'aviso', 'alerta', 'push', 'celular', 'bateria'],
     updatedAt: '2026-12-18',
   },
   {
     id: 'app-sincronizacao',
-    title: 'Dados do app não aparecem no Web',
+    title: 'Atendimento feito sem internet não aparece no computador',
     category: 'app',
-    summary: 'Normalmente é sincronização pendente ou app desatualizado. Sincronizar, conferir a versão e enviar dados ao suporte.',
+    summary:
+      'O app guarda o que foi feito offline e envia quando a conexão volta. Abrir o app com internet e aguardar o envio.',
     body: `## Como resolver
-1. No app, **Menu > ícone de sincronização > Sincronizar**.
-2. Conferir a versão do app e atualizar se estiver antiga.
-3. Se ainda faltar, **Menu > Configurações > Enviar dados ao suporte** e investigar.
+1. Conectar o celular ao wi-fi e abrir o app.
+2. Conferir em **Perfil > Pendências** se ainda há itens para enviar.
+3. Atualizar a página no computador.
 
 ## Atenção
-Formatar ou limpar o celular antes de sincronizar perde os dados.`,
-    keywords: ['sincronização', 'sincronizar', 'sync', 'não aparece', 'versão', 'offline'],
+Desinstalar o app antes do envio apaga o que estava guardado.`,
+    keywords: ['sincronização', 'offline', 'sem internet', 'não aparece', 'pendências', 'envio'],
     updatedAt: '2026-11-27',
   },
   {
-    id: 'app-fotos-pretas',
-    title: 'Fotos pretas no iPhone',
+    id: 'app-exame-pesado',
+    title: 'Imagem de exame não carrega no app',
     category: 'app',
-    summary: 'Ativar a câmera nativa nas configurações de performance do app.',
+    summary:
+      'Arquivos acima de 20 MB não são aceitos. Reduzir o arquivo ou enviar pelo computador.',
     body: `## Como resolver
-1. Atualizar o app.
-2. **Configurações > Performance > Usar câmera nativa**.
-3. Tirar uma foto de teste.`,
-    keywords: ['foto', 'preta', 'iphone', 'ios', 'câmera'],
+1. Conferir o tamanho do arquivo.
+2. Se passar de 20 MB, exportar a imagem em qualidade menor.
+3. Arquivos maiores podem ser enviados pelo computador, em **Prontuário > Exames**.`,
+    keywords: ['exame', 'imagem', 'raio-x', 'arquivo', 'tamanho', 'carregar'],
     updatedAt: '2026-11-27',
   },
   {
-    id: 'tar-questionario-equipamento',
-    title: 'Checklist por equipamento numa única OS',
+    id: 'age-horario-duplo',
+    title: 'Dois pacientes no mesmo horário',
     category: 'tarefas',
-    summary: 'Marcar "Habilitar resposta para equipamento" no questionário. A tarefa define o questionário; o equipamento não.',
-    body: `## Como configurar
-1. **Cadastros > Questionários** e marcar **Habilitar resposta para equipamento**.
-2. Cadastrar cada máquina como equipamento, associada ao cliente.
-3. Na tarefa, escolher o questionário e adicionar os equipamentos.
-4. Para vir automático, usar o **Questionário padrão** do tipo de tarefa.
+    summary:
+      'A agenda permite encaixe quando a opção está ligada. Desligar o encaixe impede novos conflitos.',
+    body: `## Como resolver
+1. Remarcar um dos pacientes, arrastando o horário na agenda.
+2. Abrir **Agenda > Regras** e desligar **Permitir encaixe**.
+3. Se só um profissional aceita encaixe, ligar a opção apenas no perfil dele.`,
+    keywords: ['agenda', 'horário', 'conflito', 'encaixe', 'duplicado', 'remarcar'],
+    updatedAt: '2026-12-18',
+  },
+  {
+    id: 'age-vacina-lembrete',
+    title: 'Lembrete de vacina não foi criado',
+    category: 'tarefas',
+    summary:
+      'O lembrete nasce do protocolo da vacina. Sem protocolo, a ficha não calcula a próxima dose.',
+    body: `## Como resolver
+1. Abrir a ficha do paciente e ver a aba **Vacinas**.
+2. Escolher o **Protocolo** da vacina aplicada.
+3. Salvar e conferir a data da próxima dose.`,
+    keywords: ['vacina', 'lembrete', 'próxima dose', 'protocolo', 'reforço', 'ficha'],
+    updatedAt: '2026-12-18',
+  },
+  {
+    id: 'age-retorno-gratis',
+    title: 'Marcar retorno sem cobrar nova consulta',
+    category: 'tarefas',
+    summary:
+      'Usar o tipo Retorno, que fica ligado à consulta original e não gera cobrança dentro do prazo.',
+    body: `## Como fazer
+1. Abrir a consulta original.
+2. Clicar em **Marcar retorno** e escolher a data.
+3. Conferir se o valor ficou zerado.
 
-## Assinatura
-Fica no tipo de tarefa (**Colher assinatura**, **Exigir nome do assinante**), uma vez por OS.`,
-    keywords: ['questionário', 'checklist', 'equipamento', 'vários equipamentos', 'assinatura', 'tipo de tarefa'],
-    updatedAt: '2026-12-18',
-  },
-  {
-    id: 'tar-questionario-sumiu',
-    title: 'Respostas do questionário sumiram da OS',
-    category: 'tarefas',
-    summary: 'Ver o log de eventos da tarefa: edição pela Web não salva descarta as respostas.',
-    body: `## Como investigar
-1. Abrir os detalhes da tarefa > **Consulta interna > Log de eventos**.
-2. Procurar eventos de resposta excluída e quem fez.
-3. Tentar **Recuperação de dados > Questionário**.
-4. Se não houver registro, consultar a equipe antes de abrir chamado.`,
-    keywords: ['questionário', 'sumiu', 'respostas', 'log de eventos', 'recuperar', 'histórico'],
-    updatedAt: '2026-12-18',
-  },
-  {
-    id: 'tar-duplicar-com-respostas',
-    title: 'Duplicar tarefa com respostas e fotos',
-    category: 'tarefas',
-    summary: 'Duplicar copia só a estrutura. Para registrar algo passado, criar tarefa com data antiga e finalizar pelo Web.',
-    body: `## Alternativa
-1. Criar uma tarefa com a data do atendimento.
-2. Preencher pelo Web.
-3. Finalizar em **Mais informações > Editar > Finalizar**.`,
-    keywords: ['duplicar', 'copiar tarefa', 'respostas', 'fotos'],
+## Prazo
+O padrão é de 15 dias. Para mudar, abrir **Agenda > Regras**.`,
+    keywords: ['retorno', 'consulta', 'cobrança', 'gratuito', 'prazo', 'revisão'],
     updatedAt: '2026-11-27',
   },
   {
-    id: 'perm-gestor-usuario',
-    title: 'Diferença entre usuário, gestor e administrador',
+    id: 'perm-perfis',
+    title: 'Diferença entre recepção, veterinário e administrador',
     category: 'permissoes',
-    summary: 'Usuário vê só a própria agenda; gestor vê a equipe; administrador acessa tudo, inclusive o financeiro.',
+    summary:
+      'Recepção cuida da agenda e do caixa do dia; veterinário acessa prontuários; administrador vê tudo.',
     body: `## Perfis
-- **Usuário:** só as próprias tarefas.
-- **Gestor:** agenda e localização da equipe.
-- **Administrador:** configurações, integrações e financeiro.
+- **Recepção:** agenda, tutores e caixa do dia.
+- **Veterinário:** agenda própria e prontuários.
+- **Administrador:** relatórios, equipe, fiscal e todo o caixa.
 
 ## Dica
-Permissões são individuais: **Cadastros > Colaboradores > aba Configurações**.`,
-    keywords: ['perfil', 'gestor', 'administrador', 'usuário', 'permissão', 'acesso'],
+Dá para criar um perfil próprio em **Equipe > Perfis**.`,
+    keywords: ['perfil', 'recepção', 'veterinário', 'administrador', 'permissão', 'acesso'],
     updatedAt: '2026-11-27',
   },
   {
     id: 'perm-nova-senha',
-    title: 'Técnico esqueceu a senha',
+    title: 'Pessoa da equipe esqueceu a senha',
     category: 'permissoes',
-    summary: 'Só o administrador gera nova senha. Nunca use senha enviada no chat.',
+    summary:
+      'Cada pessoa troca a própria senha pelo link enviado por e-mail. Nunca pedir senha pelo chat.',
     body: `## Como resolver
-1. **Controle > Usuários** e abrir o cadastro do técnico.
-2. Clicar em **Gerar nova senha** e passar por um canal seguro.
-3. Se o cliente mandou senha no chat, orientar a troca.`,
-    keywords: ['senha', 'esqueci', 'login', 'nova senha', 'acesso'],
+1. Na tela de entrada, clicar em **Esqueci minha senha**.
+2. Abrir o link recebido por e-mail em até 30 minutos.
+3. Se o e-mail estiver errado, o administrador corrige em **Equipe**.`,
+    keywords: ['senha', 'esqueci', 'login', 'entrar', 'link', 'e-mail'],
     updatedAt: '2026-11-27',
   },
   {
-    id: 'est-modalidades',
-    title: 'Quando o estoque dá baixa: tarefa, orçamento ou fatura',
+    id: 'est-lote-vencido',
+    title: 'Produto com lote vencido bloqueia a venda',
     category: 'estoque',
-    summary: 'Tarefa e fatura podem ficar juntas; orçamento só sozinho. Fatura criada a partir de tarefa não baixa de novo.',
-    body: `## Modalidades
-- **Pela tarefa:** baixa ao inserir o produto nos valores da tarefa.
-- **Por orçamento:** baixa conforme o status do orçamento.
-- **Pela fatura:** baixa ao inserir o produto na fatura.
-
-## Combinações
-Tarefa + fatura juntas funcionam. Orçamento é exclusivo. A mudança só vale daqui pra frente.`,
-    keywords: ['estoque', 'baixa', 'movimentação', 'fatura', 'orçamento', 'tarefa'],
+    summary:
+      'O Vereda impede a saída de lote vencido. Dar baixa no lote e usar outro dentro da validade.',
+    body: `## Como resolver
+1. Abrir **Estoque > Lotes** e filtrar por **Vencidos**.
+2. Dar baixa com o motivo **Validade**.
+3. Escolher outro lote na venda.`,
+    keywords: ['lote', 'validade', 'vencido', 'remédio', 'bloqueio', 'baixa'],
     updatedAt: '2026-12-18',
   },
   {
-    id: 'est-colaborador-negativo',
-    title: 'Estoque da empresa negativo com peças no técnico',
+    id: 'est-dose-fracionada',
+    title: 'Baixar do estoque só a dose usada',
     category: 'estoque',
-    summary: 'A fatura baixa do estoque da empresa, não do colaborador. Estoque total = empresa + colaboradores.',
-    body: `## Como resolver
-1. Abrir o produto e ver **Estoque empresa** e **Com colaboradores**.
-2. Conferir a aba **Movimentações**.
-3. Para o estoque do técnico baixar, ativar a movimentação **pela tarefa**.`,
-    keywords: ['estoque', 'negativo', 'colaborador', 'técnico', 'movimentações'],
+    summary:
+      'Produtos fracionados saem em ml ou comprimidos, não em caixas. É preciso informar quanto vem em cada embalagem.',
+    body: `## Como configurar
+1. Abrir o produto e marcar **Vender fracionado**.
+2. Informar a unidade e quanto vem na embalagem.
+3. No atendimento, lançar a quantidade usada.`,
+    keywords: ['dose', 'fracionado', 'ml', 'comprimido', 'quantidade', 'frasco'],
     updatedAt: '2026-12-18',
   },
   {
-    id: 'chat-bot-loop',
-    title: 'Chatbot respondendo outro robô em loop',
+    id: 'chat-fora-horario',
+    title: 'Mensagem automática fora do horário não é enviada',
     category: 'chat',
-    summary: 'A pesquisa de satisfação ao encerrar acorda o bot do contato. Concluir sem pesquisa (em massa ou por inatividade).',
-    body: `## Contorno
-1. Criar a etiqueta **Bot** e marcar os contatos que são robô.
-2. Encerrar essas conversas pela **Conclusão em massa**, que não envia pesquisa.
-3. Ou deixar a **Conclusão automática por inatividade** fechar sozinha (vale para todas as conversas paradas).`,
-    keywords: ['chatbot', 'bot', 'loop', 'pesquisa de satisfação', 'csat', 'robô'],
+    summary:
+      'A resposta automática depende do horário de funcionamento cadastrado e do fuso da clínica.',
+    body: `## Como resolver
+1. Abrir **Conversas > Horários** e conferir os dias e as horas.
+2. Conferir o fuso horário da clínica.
+3. Ligar **Responder fora do horário** e mandar uma mensagem de teste.`,
+    keywords: ['resposta automática', 'robô', 'fora do horário', 'noite', 'fim de semana', 'ausência'],
     updatedAt: '2026-12-18',
   },
   {
-    id: 'chat-whatsapp-desconectado',
-    title: 'Chat parou de enviar e receber mensagens',
+    id: 'chat-conversa-sem-dono',
+    title: 'Conversas paradas sem ninguém responsável',
     category: 'chat',
-    summary: 'O WhatsApp desconectou. Reconectar o canal de atendimento.',
+    summary:
+      'Conversa nova fica na fila até alguém assumir. A distribuição automática resolve quando a equipe esquece.',
     body: `## Como resolver
-1. **Configurações > Canais de atendimento**.
-2. Nos três pontinhos do WhatsApp, clicar em **Reconectar**.
-3. Ler o QR Code com o celular do número.`,
-    keywords: ['whatsapp', 'desconectado', 'não envia', 'não recebe', 'canal', 'reconectar'],
+1. Abrir **Conversas > Fila** e clicar em **Assumir**.
+2. Para distribuir sozinho, ligar **Distribuição automática**.
+3. Marcar quem está disponível em cada turno.`,
+    keywords: ['fila', 'conversa', 'responsável', 'distribuição', 'assumir', 'atendente'],
     updatedAt: '2026-11-27',
   },
   {
     id: 'atd-resposta-boa',
-    title: 'Como escrever uma resposta que melhora a avaliação',
+    title: 'Como escrever uma resposta clara',
     category: 'atendimento',
-    summary: 'Nome do cliente, causa em linguagem simples, passos numerados e confirmação no final.',
+    summary:
+      'Nome da pessoa, causa em linguagem simples, passos numerados e confirmação no final.',
     body: `## Estrutura
-1. Cumprimentar e repetir o problema com as palavras do cliente.
+1. Cumprimentar e repetir o problema com as palavras da pessoa.
 2. Explicar a causa sem jargão.
-3. Dar os passos com o caminho exato das telas.
+3. Dar os passos na ordem em que aparecem na tela.
 4. Perguntar se deu certo antes de encerrar.`,
-    keywords: ['resposta', 'avaliação', 'csat', 'atendimento', 'tom'],
+    keywords: ['resposta', 'avaliação', 'csat', 'atendimento', 'tom', 'clareza'],
     updatedAt: '2026-11-27',
   },
   {
-    id: 'atd-licenca-nova',
-    title: 'Cliente quer mais um usuário (licença)',
+    id: 'atd-copia-dados',
+    title: 'Tutor pede uma cópia dos próprios dados',
     category: 'atendimento',
-    summary: 'Quem libera licença é o comercial. Enquanto isso, só cadastra se houver vaga livre.',
-    body: `## Como orientar
-1. Registrar o pedido com nome, CNPJ e telefone.
-2. Encaminhar ao comercial e informar o prazo.
-3. Sugerir desativar um colaborador que não usa mais, se precisar da vaga já.`,
-    keywords: ['licença', 'usuário', 'colaborador', 'contratar', 'comercial', 'vaga'],
+    summary:
+      'É um direito da LGPD. Confirmar a identidade e gerar o arquivo pelo cadastro do tutor.',
+    body: `## Como resolver
+1. Confirmar a identidade de quem pediu.
+2. Abrir o cadastro em **Tutores** e clicar em **Exportar dados**.
+3. Enviar o arquivo ao e-mail cadastrado.`,
+    keywords: ['lgpd', 'dados pessoais', 'cópia', 'exportar', 'privacidade', 'prontuário'],
     updatedAt: '2026-12-18',
   },
 ]

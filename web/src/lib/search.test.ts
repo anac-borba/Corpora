@@ -24,10 +24,10 @@ describe('texto', () => {
 describe('busca', () => {
   it('acha o guia certo pela mensagem do cliente', () => {
     expect(index.search('Rejeição: Duplicidade de NF-e')[0].guide.id).toBe('nfe-duplicidade')
-    expect(index.search('o app não deixa abrir outra OS')[0].guide.id).toBe('app-tarefa-em-andamento')
+    expect(index.search('marcaram dois pacientes no mesmo horário')[0].guide.id).toBe('age-horario-duplo')
   })
-  it('usa sinônimos: "robô" encontra o guia de chatbot', () => {
-    expect(index.search('robô respondendo sem parar')[0].guide.id).toBe('chat-bot-loop')
+  it('usa sinônimos: "bot" encontra o guia de resposta automática', () => {
+    expect(index.search('o bot não responde à noite')[0].guide.id).toBe('chat-fora-horario')
   })
   it('explica quais termos bateram', () => {
     expect(index.search('boleto vencido com juros')[0].matched).toEqual(expect.arrayContaining(['boleto', 'juro']))

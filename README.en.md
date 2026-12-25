@@ -8,7 +8,7 @@
 
 **A knowledge base with search and AI for support analysts.** The analyst pastes the customer's message and Corpora finds the right guide, builds the answer in steps and shows how confident it is. What it does not know goes to a "To study" list.
 
-It started from my day-to-day as a support intern at a field-service SaaS: answers were scattered across Discord, spreadsheets and the heads of the most experienced analysts.
+The idea came from my support internship at a SaaS company, where answers were scattered across chats, spreadsheets and the heads of the most experienced people. The content here does not come from there: guides and questions belong to **Vereda**, an invented system for veterinary clinics.
 
 **[Try the demo](https://anac-borba.github.io/Corpora/)** · installable as an app · works offline · fictional data
 
@@ -25,19 +25,15 @@ It started from my day-to-day as a support intern at a field-service SaaS: answe
 
 ## How I know the search works
 
-`web/eval/` has 50 customer questions (rewritten and anonymized) with the expected guide, split into two sets: **tuning (24)**, used to choose synonyms and stop words, and **test (26)**, written before running the search and never used to tune anything.
+`web/eval/` has 50 fictional questions, written for this project, with the expected guide, split into two sets: **tuning (24)**, used to choose synonyms and stop words, and **test (26)**, written before running the search, with different words from the guides, and never used to tune anything.
 
 **Test** set (26 new questions):
 
 | Search | Top-1 | Top-3 | MRR |
 |---|---|---|---|
-| Keywords (BM25 + synonyms) | 80.8% | 96.2% | 0.879 |
-| Meaning only (embeddings) | **88.5%** | 96.2% | **0.922** |
-| Hybrid (both) | 80.8% | **100%** | 0.897 |
+| Keywords (BM25 + synonyms) | 69.2% | 80.8% | 0.751 |
 
-On the tuning set, all three score between 91.7% and 95.8% Top-1 and 100% Top-3.
-
-The gap between sets is expected and is what the split is for. BM25's test errors are vocabulary mismatches ("form" instead of "questionnaire"). Semantic search fixes several of them and is right first more often; hybrid is the only one that puts the right guide in the top three for every question, which is what matters for the analyst, since the app shows three. With 26 questions, one question is worth 3.8 points, so the differences are indicative, not final. Numbers generated in CI on 2026-12-23.
+Hybrid search numbers come from CI and are shown in the evaluation tab of the demo.
 
 ## Quality
 

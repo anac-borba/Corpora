@@ -18,9 +18,9 @@ describe('editor de guias', () => {
   })
   it('edita e apaga guias de exemplo', () => {
     const n = listGuides().length
-    saveGuide({ ...base, id: 'app-fotos-pretas', title: 'Editado' })
-    expect(listGuides().find((g) => g.id === 'app-fotos-pretas')?.title).toBe('Editado')
-    deleteGuide('app-fotos-pretas')
+    saveGuide({ ...base, id: 'app-exame-pesado', title: 'Editado' })
+    expect(listGuides().find((g) => g.id === 'app-exame-pesado')?.title).toBe('Editado')
+    deleteGuide('app-exame-pesado')
     expect(listGuides()).toHaveLength(n - 1)
   })
   it('valida campos obrigatórios', () => {

@@ -31,8 +31,8 @@ export function EvalView() {
     <section className="page">
       <h1 className="title">Avaliação da busca</h1>
       <p className="muted">
-        Cada commit roda a busca contra perguntas reais de clientes (reescritas e sem dados pessoais) e mede se o guia
-        certo aparece. Estes números são gerados automaticamente no CI, não escritos à mão.
+        Cada commit roda a busca contra 50 perguntas fictícias, escritas para este projeto, e mede se o guia certo
+        aparece. Estes números são gerados automaticamente no CI, não escritos à mão.
       </p>
       {data === undefined && <p className="muted">Carregando…</p>}
       {data === null && <p className="muted">Resultado ainda não gerado. Rode <code>npm run eval</code>.</p>}
@@ -93,9 +93,9 @@ export function AboutView() {
       <div className="card">
         <h3>O problema</h3>
         <p>
-          No suporte de um SaaS de gestão de equipes de campo, as respostas estavam espalhadas entre Discord, planilhas e
-          a memória dos analistas mais experientes. Cada caso novo começava do zero, e quem estava chegando dependia de
-          perguntar para alguém.
+          No suporte de um SaaS, as respostas costumam ficar espalhadas entre conversas, planilhas e a memória de quem tem
+          mais experiência. Vivi isso como estagiária: cada caso novo começa do zero, e quem está chegando depende de
+          perguntar para alguém. Os guias e as perguntas desta demonstração são de um sistema inventado, o Vereda.
         </p>
       </div>
       <div className="card">

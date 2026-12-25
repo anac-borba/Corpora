@@ -7,8 +7,8 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('pergunta de exemplo responde com guia, passos e confiança', async ({ page }) => {
-  await page.getByRole('button', { name: /tarefa em andamento/ }).click()
-  await expect(page.getByText('App não deixa abrir nova OS: tarefa em andamento').first()).toBeVisible()
+  await page.getByRole('button', { name: /dois cachorros/ }).click()
+  await expect(page.getByText('Dois pacientes no mesmo horário').first()).toBeVisible()
   await expect(page.getByText(/Passo 1 de \d/)).toBeVisible()
   await page.getByRole('button', { name: 'Próximo' }).click()
   await expect(page.getByText(/Passo 2 de \d/)).toBeVisible()
@@ -16,9 +16,9 @@ test('pergunta de exemplo responde com guia, passos e confiança', async ({ page
 })
 
 test('painel "Por que essa resposta?" mostra termos e pontuação', async ({ page }) => {
-  await page.getByRole('button', { name: /robô do cliente/ }).click()
+  await page.getByRole('button', { name: /Nosso robô/ }).click()
   await page.getByText('Por que essa resposta?').click()
-  await expect(page.getByText('+ chatbot')).toBeVisible()
+  await expect(page.getByText('+ bot')).toBeVisible()
   await expect(page.getByText(/BM25 \d/).first()).toBeVisible()
 })
 
@@ -34,10 +34,10 @@ test('gera rascunho de resposta e registra 👎 em "Para estudar"', async ({ pag
 
 test('cria um guia no editor e encontra na busca rápida (Ctrl+K)', async ({ page }) => {
   await page.goto('./#novo')
-  await page.getByLabel('Título', { exact: true }).fill('Impressora térmica não imprime a OS')
+  await page.getByLabel('Título', { exact: true }).fill('Impressora térmica não imprime a etiqueta')
   await page.getByLabel('Resumo', { exact: true }).fill('Configurar a impressora padrão no celular.')
   await page.getByRole('button', { name: 'Salvar' }).click()
-  await expect(page.getByRole('heading', { name: 'Impressora térmica não imprime a OS' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Impressora térmica não imprime a etiqueta' })).toBeVisible()
   await page.keyboard.press('Control+k')
   await page.getByPlaceholder('Buscar guias e telas…').fill('impressora')
   await page.keyboard.press('Enter')

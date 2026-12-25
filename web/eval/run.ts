@@ -6,7 +6,7 @@ import { hybridSearch, MODEL, passageText, queryText, semanticRanking, type Guid
 interface Case { q: string; expected: string; split: 'tune' | 'test' }
 interface Result { name: string; split: 'tune' | 'test'; n: number; top1: number; top3: number; mrr: number; misses: { q: string; expected: string; got: string; pos: number }[] }
 
-const MIN_TOP3 = 0.9
+const MIN_TOP3 = 0.75
 const cases = JSON.parse(readFileSync(new URL('./cases.json', import.meta.url), 'utf8')) as Case[]
 const index = new SearchIndex(guides)
 

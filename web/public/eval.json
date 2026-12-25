@@ -1,44 +1,62 @@
 {
  "cases": 50,
- "generatedAt": "2026-12-23T02:08:00.403Z",
+ "generatedAt": "2026-12-25T18:25:24.600Z",
  "results": [
   {
    "name": "BM25 + sinônimos",
    "split": "test",
    "n": 26,
-   "top1": 0.8076923076923077,
-   "top3": 0.9615384615384616,
-   "mrr": 0.8794871794871795,
+   "top1": 0.6923076923076923,
+   "top3": 0.8076923076923077,
+   "mrr": 0.7512820512820512,
    "misses": [
     {
-     "q": "o relatório que o técnico fez no app não chegou no computador",
-     "expected": "app-sincronizacao",
-     "got": "est-colaborador-negativo",
+     "q": "vendi uma coleira para Minas e a nota deu problema de cfop",
+     "expected": "nfe-cfop-773",
+     "got": "nfe-duplicidade",
      "pos": 3
     },
     {
-     "q": "preciso de um formulário para cada aparelho de ar condicionado dentro da mesma ordem de serviço",
-     "expected": "tar-questionario-equipamento",
-     "got": "nfse-lc116",
+     "q": "fiz a consulta em casa sem sinal e o prontuário não subiu",
+     "expected": "app-sincronizacao",
+     "got": "age-retorno-gratis",
+     "pos": -1
+    },
+    {
+     "q": "a foto do ultrassom fica rodando e não envia",
+     "expected": "app-exame-pesado",
+     "got": "app-sincronizacao",
+     "pos": -1
+    },
+    {
+     "q": "não quero mais que encaixem paciente em cima de outro",
+     "expected": "age-horario-duplo",
+     "got": "nfe-cfop-773",
+     "pos": 2
+    },
+    {
+     "q": "o cachorro volta semana que vem só para tirar os pontos, não pode cobrar de novo",
+     "expected": "age-retorno-gratis",
+     "got": "age-horario-duplo",
      "pos": 5
     },
     {
-     "q": "as respostas do formulário desapareceram da ordem de serviço",
-     "expected": "tar-questionario-sumiu",
-     "got": "nfse-serie-rps",
+     "q": "quem escreve de madrugada fica sem retorno nenhum",
+     "expected": "chat-fora-horario",
+     "got": "age-retorno-gratis",
+     "pos": -1
+    },
+    {
+     "q": "os clientes mandam mensagem e nenhum atendente pega",
+     "expected": "chat-conversa-sem-dono",
+     "got": "chat-fora-horario",
      "pos": 2
     },
     {
-     "q": "dá para clonar uma OS mantendo as fotos que o técnico tirou?",
-     "expected": "tar-duplicar-com-respostas",
-     "got": "est-colaborador-negativo",
-     "pos": 3
-    },
-    {
-     "q": "em que momento o produto sai do estoque?",
-     "expected": "est-modalidades",
-     "got": "est-colaborador-negativo",
-     "pos": 2
+     "q": "um cliente quer saber tudo que guardamos sobre ele",
+     "expected": "atd-copia-dados",
+     "got": "perm-perfis",
+     "pos": -1
     }
    ]
   },
@@ -51,9 +69,9 @@
    "mrr": 0.9791666666666666,
    "misses": [
     {
-     "q": "ontem o relatório estava com o questionário respondido e hoje sumiu",
-     "expected": "tar-questionario-sumiu",
-     "got": "tar-questionario-equipamento",
+     "q": "como faço para o retorno não gerar cobrança",
+     "expected": "age-retorno-gratis",
+     "got": "fin-boleto-juros",
      "pos": 2
     }
    ]

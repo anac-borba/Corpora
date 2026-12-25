@@ -13,7 +13,7 @@ const pages = [
 for (const p of pages) {
   test(`acessibilidade: ${p.name}`, async ({ page }) => {
     await page.goto(p.path)
-    if (p.ask) await page.getByRole('button', { name: /tarefa em andamento/ }).click()
+    if (p.ask) await page.getByRole('button', { name: /dois cachorros/ }).click()
     await page.waitForTimeout(300)
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
     const serious = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')

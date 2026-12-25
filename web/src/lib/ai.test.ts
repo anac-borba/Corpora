@@ -25,12 +25,12 @@ describe('respostas', () => {
     expect(a.text).toMatch(/Não encontrei/)
   })
   it('avisa quando a confiança é baixa', () => {
-    const q = 'senha nota estoque bot'
+    const q = 'senha nota estoque robô'
     expect(localAnswer(q, index.search(q)).text).toMatch(/Não tenho certeza/)
   })
   it('confiança usa a similaridade semântica quando existe', () => {
-    const hits = index.search('fotos pretas').map((h) => ({ ...h, semantic: 0.95 }))
-    expect(hitsConfidence('fotos pretas', hits)).toBe(1)
+    const hits = index.search('exame pesado').map((h) => ({ ...h, semantic: 0.95 }))
+    expect(hitsConfidence('exame pesado', hits)).toBe(1)
   })
   it('se o Gemini falhar, cai para a resposta local', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 429 }))

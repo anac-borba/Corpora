@@ -5,26 +5,26 @@ Ana Clara Alcântara · Engenharia de Computação · 2026
 
 ## Contexto
 
-Trabalho como estagiária de suporte técnico num SaaS de gestão de equipes de campo. O cliente chega pelo chat com problemas de notas fiscais, financeiro, sincronização do app e integrações, e cada caso costuma ter uma regra própria que não está em nenhum manual.
+A ideia veio do meu estágio em suporte técnico num SaaS. O cliente chega pelo chat com problemas de áreas muito diferentes, e a resposta certa nem sempre está escrita em algum lugar.
+
+Este repositório é um projeto pessoal e não usa conteúdo da empresa. Os guias, as perguntas e o sistema que eles descrevem, o Vereda, são inventados.
 
 ## O problema
 
-- As respostas estavam espalhadas entre Discord, planilhas e a memória dos analistas mais experientes.
-- Casos que já tinham sido resolvidos voltavam a ser investigados do zero.
-- Quem estava começando dependia de perguntar para alguém, e isso atrasava o atendimento.
+- As respostas ficam espalhadas entre conversas, planilhas e a memória de quem tem mais experiência.
+- Casos já resolvidos voltam a ser investigados do zero.
+- Quem está começando depende de perguntar para alguém, e isso atrasa o atendimento.
 
 ## O que construí
 
-Comecei com uma página simples para guardar guias. Ela virou uma ferramenta que eu uso todo dia:
+Comecei com uma página simples para guardar guias, que virou esta ferramenta:
 
-1. **Guias por área**, escritos a partir dos atendimentos reais, com o caminho exato das telas.
-2. **Busca que entende o jeito que o cliente escreve**: "o app não deixa abrir outra OS" encontra o guia de tarefa em andamento.
-3. **Resposta em passos, com fontes e confiança**, para eu saber quando confiar e quando investigar mais.
+1. **Guias por área**, com o caminho das telas em passos.
+2. **Busca que entende o jeito que o cliente escreve**: "marcaram dois cachorros no mesmo horário" encontra o guia de conflito na agenda.
+3. **Resposta em passos, com fontes e confiança**, para saber quando confiar e quando investigar mais.
 4. **Rascunho de resposta ao cliente**, pronto para revisar e copiar.
 5. **👍 / 👎** em cada resposta, alimentando a lista de lacunas.
 6. **"Para estudar"**: o que a busca não cobre bem vira uma lista de lacunas, e cada lacuna resolvida vira um guia novo.
-
-Depois transformei a ferramenta num projeto aberto, com dados fictícios, para mostrar a engenharia por trás.
 
 ## Decisões técnicas
 
@@ -38,11 +38,8 @@ Depois transformei a ferramenta num projeto aberto, com dados fictícios, para m
 
 ## Resultados
 
-- **Busca por palavras:** no conjunto de ajuste, o acerto em 1º lugar subiu de 83,3% para 95,8%. No conjunto de **teste**, com perguntas nunca usadas para ajuste, ficou em 80,8% em 1º e 96,2% entre os 3 primeiros. A diferença mostra onde a busca por palavras para e por que a híbrida existe.
+- **Busca por palavras:** 95,8% em 1º lugar no conjunto de ajuste. No conjunto de **teste**, com perguntas nunca usadas para ajuste, 69,2% em 1º e 80,8% entre os 3 primeiros. A diferença mostra onde a busca por palavras para e por que a híbrida existe.
 - **Busca híbrida:** os números são gerados no CI e publicados na aba "Avaliação da IA" da demo.
-- **No dia a dia:** a base que uso no trabalho tem mais de 370 guias escritos a partir de atendimentos reais.
-
-<!-- Preencha com números seus, se tiver: tempo médio para achar a resposta antes e depois, atendimentos por dia, nota de avaliação (CSAT). -->
 
 ## O que aprendi
 
@@ -52,5 +49,5 @@ Depois transformei a ferramenta num projeto aberto, com dados fictícios, para m
 
 ## Próximos passos
 
-- Aumentar o conjunto de teste com mais perguntas reais anonimizadas.
+- Aumentar o conjunto de teste com perguntas escritas por outras pessoas.
 - Sincronização entre dispositivos.

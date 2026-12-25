@@ -2,7 +2,7 @@
 
 App de desktop (Mac e Windows) do **Corpora**, a base de conhecimento do suporte, com guias por área, balão de IA, mensagens padrão, retornos e análise de tom.
 
-O app é uma janela própria, com o ícone 光, que abre o Corpora publicado no claude.ai. Guias, IA e dados continuam morando lá, então **tudo se atualiza sozinho**: não precisa reinstalar quando o Corpora muda.
+O app é uma janela própria, com o ícone 光, que abre a minha cópia particular do Corpora no claude.ai. Ela só abre na minha conta. Para experimentar o projeto, use a [demonstração](https://anac-borba.github.io/Corpora/), que também pode ser instalada como app.
 
 ## Instalar
 
@@ -18,12 +18,6 @@ xattr -cr "/Applications/Corpora.app"
 ```
 
 **Windows:** se o SmartScreen avisar, clique em **Mais informações > Executar assim mesmo**.
-
-### Sem instalar nada (PC do trabalho bloqueado)
-
-Abra o link do Corpora no Chrome ou Edge, logada no claude.ai, e use:
-- Chrome: menu ⋮ > **Transmitir, salvar e compartilhar > Instalar página como app**
-- Edge: menu ⋯ > **Apps > Instalar este site como um app**
 
 ## Desenvolver
 

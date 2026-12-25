@@ -1,252 +1,52 @@
 [
- {
-  "q": "Rejeicao: Duplicidade de NF-e, com diferença na Chave de Acesso",
-  "expected": "nfe-duplicidade",
-  "split": "tune"
- },
- {
-  "q": "a contadora emitiu notas pelo sistema dela e agora a minha nota não sai, diz que o número já existe",
-  "expected": "nfe-duplicidade",
-  "split": "tune"
- },
- {
-  "q": "erro L0022 série do RPS inválida",
-  "expected": "nfse-serie-rps",
-  "split": "tune"
- },
- {
-  "q": "CodigoItemListaServico deve ter 6 dígitos",
-  "expected": "nfse-lc116",
-  "split": "tune"
- },
- {
-  "q": "erro 773 operação interna e UF de destino diferente",
-  "expected": "nfe-cfop-773",
-  "split": "tune"
- },
- {
-  "q": "o boleto venceu e quando gero de novo vem com valor maior",
-  "expected": "fin-boleto-juros",
-  "split": "tune"
- },
- {
-  "q": "não consigo mudar o valor dos produtos na fatura, está bloqueado",
-  "expected": "fin-fatura-itens-travados",
-  "split": "tune"
- },
- {
-  "q": "o técnico não consegue abrir a OS nova, aparece que precisa finalizar tarefa em andamento",
-  "expected": "app-tarefa-em-andamento",
-  "split": "tune"
- },
- {
-  "q": "o que o técnico preencheu no celular não aparece no sistema web",
-  "expected": "app-sincronizacao",
-  "split": "tune"
- },
- {
-  "q": "as fotos estão saindo todas pretas no iphone",
-  "expected": "app-fotos-pretas",
-  "split": "tune"
- },
- {
-  "q": "quero um checklist igual para cada motor do condomínio numa OS só",
-  "expected": "tar-questionario-equipamento",
-  "split": "tune"
- },
- {
-  "q": "ontem o relatório estava com o questionário respondido e hoje sumiu",
-  "expected": "tar-questionario-sumiu",
-  "split": "tune"
- },
- {
-  "q": "como copio uma tarefa já com as respostas e as fotos",
-  "expected": "tar-duplicar-com-respostas",
-  "split": "tune"
- },
- {
-  "q": "qual a diferença de gestor para administrador",
-  "expected": "perm-gestor-usuario",
-  "split": "tune"
- },
- {
-  "q": "meu funcionário esqueceu a senha do aplicativo",
-  "expected": "perm-nova-senha",
-  "split": "tune"
- },
- {
-  "q": "a baixa do estoque acontece na fatura ou na tarefa?",
-  "expected": "est-modalidades",
-  "split": "tune"
- },
- {
-  "q": "estoque ficou negativo mas o técnico ainda tem peças com ele",
-  "expected": "est-colaborador-negativo",
-  "split": "tune"
- },
- {
-  "q": "nosso bot fica conversando com o bot do cliente depois da pesquisa de satisfação",
-  "expected": "chat-bot-loop",
-  "split": "tune"
- },
- {
-  "q": "o whatsapp parou de receber mensagens no chat",
-  "expected": "chat-whatsapp-desconectado",
-  "split": "tune"
- },
- {
-  "q": "como responder o cliente para ter nota boa na avaliação",
-  "expected": "atd-resposta-boa",
-  "split": "tune"
- },
- {
-  "q": "o cliente quer contratar mais um usuário para um técnico novo",
-  "expected": "atd-licenca-nova",
-  "split": "tune"
- },
- {
-  "q": "prefeitura recusou a nota de serviço por causa da série",
-  "expected": "nfse-serie-rps",
-  "split": "tune"
- },
- {
-  "q": "app não sincroniza depois que ficou sem internet",
-  "expected": "app-sincronizacao",
-  "split": "tune"
- },
- {
-  "q": "assinatura do responsável tem que ir em cada máquina?",
-  "expected": "tar-questionario-equipamento",
-  "split": "tune"
- },
- {
-  "q": "a sefaz devolveu a nota de produto dizendo que já existe uma com esse número",
-  "expected": "nfe-duplicidade",
-  "split": "test"
- },
- {
-  "q": "emiti notas no emissor gratuito e agora o sistema repete o número",
-  "expected": "nfe-duplicidade",
-  "split": "test"
- },
- {
-  "q": "a prefeitura reclama da série que estou usando na nfse",
-  "expected": "nfse-serie-rps",
-  "split": "test"
- },
- {
-  "q": "o código de serviço precisa ter seis números, como corrijo",
-  "expected": "nfse-lc116",
-  "split": "test"
- },
- {
-  "q": "vendi para um cliente de outro estado e a nota deu erro de cfop",
-  "expected": "nfe-cfop-773",
-  "split": "test"
- },
- {
-  "q": "cliente pagou atrasado e o boleto novo veio mais caro, por quê?",
-  "expected": "fin-boleto-juros",
-  "split": "test"
- },
- {
-  "q": "quero alterar os itens de uma fatura mas os campos estão travados",
-  "expected": "fin-fatura-itens-travados",
-  "split": "test"
- },
- {
-  "q": "tem uma tarefa aberta desde ontem e o celular não deixa começar outra",
-  "expected": "app-tarefa-em-andamento",
-  "split": "test"
- },
- {
-  "q": "o relatório que o técnico fez no app não chegou no computador",
-  "expected": "app-sincronizacao",
-  "split": "test"
- },
- {
-  "q": "as imagens tiradas pelo iphone ficam escuras",
-  "expected": "app-fotos-pretas",
-  "split": "test"
- },
- {
-  "q": "preciso de um formulário para cada aparelho de ar condicionado dentro da mesma ordem de serviço",
-  "expected": "tar-questionario-equipamento",
-  "split": "test"
- },
- {
-  "q": "as respostas do formulário desapareceram da ordem de serviço",
-  "expected": "tar-questionario-sumiu",
-  "split": "test"
- },
- {
-  "q": "dá para clonar uma OS mantendo as fotos que o técnico tirou?",
-  "expected": "tar-duplicar-com-respostas",
-  "split": "test"
- },
- {
-  "q": "o gestor consegue ver o financeiro ou só o administrador?",
-  "expected": "perm-gestor-usuario",
-  "split": "test"
- },
- {
-  "q": "colaborador não lembra a senha de acesso",
-  "expected": "perm-nova-senha",
-  "split": "test"
- },
- {
-  "q": "em que momento o produto sai do estoque?",
-  "expected": "est-modalidades",
-  "split": "test"
- },
- {
-  "q": "o saldo do produto está negativo na empresa, mas tem unidades com os técnicos",
-  "expected": "est-colaborador-negativo",
-  "split": "test"
- },
- {
-  "q": "depois que finalizo a conversa, a pesquisa faz o chatbot do contato responder e entra em loop",
-  "expected": "chat-bot-loop",
-  "split": "test"
- },
- {
-  "q": "as mensagens do whatsapp não chegam mais no atendimento",
-  "expected": "chat-whatsapp-desconectado",
-  "split": "test"
- },
- {
-  "q": "dicas para escrever respostas melhores para os clientes",
-  "expected": "atd-resposta-boa",
-  "split": "test"
- },
- {
-  "q": "a empresa precisa liberar mais uma licença para um funcionário novo",
-  "expected": "atd-licenca-nova",
-  "split": "test"
- },
- {
-  "q": "erro de série de rps na emissão da nota de serviço",
-  "expected": "nfse-serie-rps",
-  "split": "test"
- },
- {
-  "q": "o aplicativo ficou offline e as tarefas não subiram",
-  "expected": "app-sincronizacao",
-  "split": "test"
- },
- {
-  "q": "onde configuro a assinatura do responsável no fim da OS?",
-  "expected": "tar-questionario-equipamento",
-  "split": "test"
- },
- {
-  "q": "rejeição duplicidade nfe",
-  "expected": "nfe-duplicidade",
-  "split": "test"
- },
- {
-  "q": "técnico não consegue fazer checkout de uma tarefa antiga",
-  "expected": "app-tarefa-em-andamento",
-  "split": "test"
- }
+  {"q": "Rejeicao: Duplicidade de NF-e, com diferença na Chave de Acesso", "expected": "nfe-duplicidade", "split": "tune"},
+  {"q": "a contadora emitiu notas por fora e agora a sefaz diz que o número já existe", "expected": "nfe-duplicidade", "split": "tune"},
+  {"q": "nota de serviço recusada, fala que o documento do tomador é inválido", "expected": "nfse-cpf-tutor", "split": "tune"},
+  {"q": "falta o código da lista de serviços na nfse do banho", "expected": "nfse-codigo-servico", "split": "tune"},
+  {"q": "erro 773 vendendo ração para cliente de outro estado", "expected": "nfe-cfop-773", "split": "tune"},
+  {"q": "boleto vencido veio mais caro na segunda via", "expected": "fin-boleto-juros", "split": "tune"},
+  {"q": "preciso estornar um pagamento no cartão que passou duas vezes", "expected": "fin-estorno-cartao", "split": "tune"},
+  {"q": "cliente quer reembolso da consulta que cancelou", "expected": "fin-estorno-cartao", "split": "tune"},
+  {"q": "não recebo aviso no celular quando marcam consulta", "expected": "app-notificacoes", "split": "tune"},
+  {"q": "atendi numa fazenda sem internet e não aparece no computador", "expected": "app-sincronizacao", "split": "tune"},
+  {"q": "o raio-x não carrega pelo aplicativo", "expected": "app-exame-pesado", "split": "tune"},
+  {"q": "arquivo do exame muito grande dá erro", "expected": "app-exame-pesado", "split": "tune"},
+  {"q": "marcaram dois cachorros no mesmo horário", "expected": "age-horario-duplo", "split": "tune"},
+  {"q": "a ficha não gerou o lembrete do reforço da vacina", "expected": "age-vacina-lembrete", "split": "tune"},
+  {"q": "como faço para o retorno não gerar cobrança", "expected": "age-retorno-gratis", "split": "tune"},
+  {"q": "o que a recepção consegue ver no sistema", "expected": "perm-perfis", "split": "tune"},
+  {"q": "a veterinária esqueceu a senha", "expected": "perm-nova-senha", "split": "tune"},
+  {"q": "não deixa vender o remédio porque o lote está vencido", "expected": "est-lote-vencido", "split": "tune"},
+  {"q": "quero dar baixa só nos ml que usei do frasco", "expected": "est-dose-fracionada", "split": "tune"},
+  {"q": "a resposta automática da noite não está saindo", "expected": "chat-fora-horario", "split": "tune"},
+  {"q": "tem conversa na fila que ninguém assumiu", "expected": "chat-conversa-sem-dono", "split": "tune"},
+  {"q": "como escrever resposta com um tom melhor", "expected": "atd-resposta-boa", "split": "tune"},
+  {"q": "a tutora pediu os dados dela por causa da lgpd", "expected": "atd-copia-dados", "split": "tune"},
+  {"q": "app offline ficou com pendências para enviar", "expected": "app-sincronizacao", "split": "tune"},
+  {"q": "a receita estadual devolveu a nota dizendo que esse número já foi usado", "expected": "nfe-duplicidade", "split": "test"},
+  {"q": "emiti pelo emissor gratuito e agora a numeração bate com uma nota antiga", "expected": "nfe-duplicidade", "split": "test"},
+  {"q": "a prefeitura não aceita a nota porque o cpf da dona do gato está errado", "expected": "nfse-cpf-tutor", "split": "test"},
+  {"q": "digitei o cnpj errado do cliente e a nota de serviço voltou", "expected": "nfse-cpf-tutor", "split": "test"},
+  {"q": "qual código eu coloco para tosa na nota de serviço?", "expected": "nfse-codigo-servico", "split": "test"},
+  {"q": "vendi uma coleira para Minas e a nota deu problema de cfop", "expected": "nfe-cfop-773", "split": "test"},
+  {"q": "o tutor pagou atrasado e reclamou que o valor do boleto aumentou", "expected": "fin-boleto-juros", "split": "test"},
+  {"q": "como tiro a multa de uma cobrança que passou do dia?", "expected": "fin-boleto-juros", "split": "test"},
+  {"q": "passei o valor errado na maquininha e quero devolver o dinheiro", "expected": "fin-estorno-cartao", "split": "test"},
+  {"q": "o celular da doutora não toca quando entra um agendamento", "expected": "app-notificacoes", "split": "test"},
+  {"q": "os alertas do aplicativo pararam de chegar", "expected": "app-notificacoes", "split": "test"},
+  {"q": "fiz a consulta em casa sem sinal e o prontuário não subiu", "expected": "app-sincronizacao", "split": "test"},
+  {"q": "a foto do ultrassom fica rodando e não envia", "expected": "app-exame-pesado", "split": "test"},
+  {"q": "a agenda aceitou dois atendimentos às 10h para a mesma veterinária", "expected": "age-horario-duplo", "split": "test"},
+  {"q": "não quero mais que encaixem paciente em cima de outro", "expected": "age-horario-duplo", "split": "test"},
+  {"q": "o sistema não avisou a data da segunda dose do filhote", "expected": "age-vacina-lembrete", "split": "test"},
+  {"q": "o cachorro volta semana que vem só para tirar os pontos, não pode cobrar de novo", "expected": "age-retorno-gratis", "split": "test"},
+  {"q": "quem trabalha no balcão pode abrir os relatórios?", "expected": "perm-perfis", "split": "test"},
+  {"q": "a funcionária nova não consegue entrar, perdeu o acesso", "expected": "perm-nova-senha", "split": "test"},
+  {"q": "a validade do antibiótico passou e o caixa travou na venda", "expected": "est-lote-vencido", "split": "test"},
+  {"q": "usei meia ampola e o estoque descontou a caixa inteira", "expected": "est-dose-fracionada", "split": "test"},
+  {"q": "quem escreve de madrugada fica sem retorno nenhum", "expected": "chat-fora-horario", "split": "test"},
+  {"q": "os clientes mandam mensagem e nenhum atendente pega", "expected": "chat-conversa-sem-dono", "split": "test"},
+  {"q": "dicas para explicar melhor as coisas para o cliente", "expected": "atd-resposta-boa", "split": "test"},
+  {"q": "um cliente quer saber tudo que guardamos sobre ele", "expected": "atd-copia-dados", "split": "test"},
+  {"q": "rejeição duplicidade nfe", "expected": "nfe-duplicidade", "split": "test"}
 ]

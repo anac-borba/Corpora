@@ -3,8 +3,8 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
-### Adicionado
-- Triagem de chamados em lote, em Python: classifica um CSV por área, com modelo próprio, segunda opinião opcional do Gemini e modelo de implantação na AWS (Lambda e S3).
+### Alterado
+- Guias, perguntas e imagens agora são de um sistema inventado para clínicas veterinárias, o Vereda. O conjunto de teste novo é mais difícil, e os números da avaliação mudaram.
 ### Segurança
 - App de computador 1.4.2: Electron 45 no lugar do 33, que já não recebia correções, e pedidos de câmera, microfone, localização e notificações sempre recusados.
 - Os instaladores saem com uma atestação de origem do GitHub, e as dependências do app ficam fixadas e acompanhadas pelo Dependabot.

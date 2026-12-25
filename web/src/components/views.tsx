@@ -26,10 +26,10 @@ function greeting(): string {
 }
 
 const EXAMPLES = [
-  'O técnico não consegue abrir a OS nova, diz que tem tarefa em andamento',
+  'Marcaram dois cachorros no mesmo horário, como resolvo?',
   'Rejeição: duplicidade de NF-e com diferença na chave de acesso',
-  'Nosso bot fica respondendo o robô do cliente sem parar',
-  'O estoque ficou negativo mas o técnico ainda tem peças',
+  'Nosso robô não responde quem escreve fora do horário',
+  'Não deixa vender o remédio porque o lote está vencido',
 ]
 
 export function Home({ index, settings, guides }: { index: SearchIndex; settings: Settings; guides: Guide[] }) {

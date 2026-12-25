@@ -11,7 +11,7 @@
 
 **Base de conhecimento com busca e IA para analistas de suporte.** A analista cola a mensagem do cliente e o Corpora encontra o guia certo, monta a resposta em passos e mostra o quanto confia nela. O que ele não sabe vira uma lista "Para estudar", para a base crescer com os atendimentos.
 
-Nasceu do meu dia a dia como estagiária de suporte técnico num SaaS de gestão de equipes de campo: as respostas estavam espalhadas entre Discord, planilhas e a cabeça dos analistas mais experientes.
+A ideia nasceu do meu estágio em suporte técnico num SaaS, onde as respostas ficavam espalhadas entre conversas, planilhas e a cabeça de quem tinha mais experiência. O conteúdo deste repositório não vem de lá: os guias e as perguntas são de um sistema inventado para clínicas veterinárias, o **Vereda**.
 
 <p align="center">
   <a href="https://anac-borba.github.io/Corpora/"><b>▶ Testar a demo</b></a> · instalável como app · funciona offline · dados fictícios
@@ -32,7 +32,7 @@ Nasceu do meu dia a dia como estagiária de suporte técnico num SaaS de gestão
 - **Busca rápida (Ctrl/⌘ + K)** por guias e telas, de qualquer lugar do app.
 - **Painel "Por que essa resposta?"**: mostra o que o Corpora entendeu da pergunta, os sinônimos que usou, quanto cada palavra somou na nota de cada guia e como chegou na confiança.
 - **Busca híbrida opcional**: um modelo de embeddings (multilingual-e5-small) roda no próprio navegador e entende o sentido da frase; o resultado é fundido ao BM25 por Reciprocal Rank Fusion.
-- **Busca BM25 por campos**, com normalização de português (acentos, plurais, `check-in`), sinônimos do domínio ("robô" → chatbot, "máquina" → equipamento) e explicação de quais termos bateram.
+- **Busca BM25 por campos**, com normalização de português (acentos, plurais, `check-in`), sinônimos do domínio ("robô" → chatbot, "reembolso" → estorno) e explicação de quais termos bateram.
 - **Resposta com fontes e confiança**: cita os guias usados e calcula a confiança pela cobertura da pergunta e pela distância entre o 1º e o 2º resultado.
 - **Duas formas de responder, ambas grátis**: local (offline, só com os guias) ou com a camada gratuita do Gemini, usando a chave da própria pessoa. Se a IA falhar, cai para a local e diz o motivo.
 - **Aviso de erro sem dados**: se a versão web quebrar, ela manda ao meu [monitor de erros](https://github.com/anac-borba/monitor-de-erros) só o tipo do erro, a mensagem sem os trechos entre aspas e o ponto do código. Perguntas, guias e cliques não vão.
@@ -43,26 +43,20 @@ Nasceu do meu dia a dia como estagiária de suporte técnico num SaaS de gestão
 
 ## Como sei que a busca funciona
 
-`web/eval/` tem perguntas reais de clientes (reescritas e anonimizadas) com o guia esperado. O script mede **Top-1**, **Top-3** e **MRR** a cada commit, compara a busca por palavras com a híbrida e publica o resultado na aba **Avaliação da IA** da demo. Se o Top-3 cair abaixo de 90%, o build falha.
+`web/eval/` tem 50 perguntas fictícias, escritas para este projeto, com o guia esperado. O script mede **Top-1**, **Top-3** e **MRR** a cada commit, compara a busca por palavras com a híbrida e publica o resultado na aba **Avaliação da IA** da demo. Se o Top-3 da busca por palavras cair abaixo de 75%, o build falha.
 
-As 50 perguntas são divididas em dois conjuntos:
+As perguntas são divididas em dois conjuntos:
 
 - **Ajuste (24):** usadas para escolher sinônimos e palavras vazias.
-- **Teste (26):** escritas antes de rodar a busca e **nunca usadas para ajustar nada**. Medem como ela se sai com perguntas novas.
+- **Teste (26):** escritas antes de rodar a busca, com palavras diferentes das que estão nos guias, e **nunca usadas para ajustar nada**.
 
 Conjunto de **teste** (26 perguntas novas):
 
 | Busca | Top-1 | Top-3 | MRR |
 |---|---|---|---|
-| Por palavras (BM25 + sinônimos) | 80,8% | 96,2% | 0,879 |
-| Só por significado (embeddings) | **88,5%** | 96,2% | **0,922** |
-| Híbrida (as duas juntas) | 80,8% | **100%** | 0,897 |
+| Por palavras (BM25 + sinônimos) | 69,2% | 80,8% | 0,751 |
 
-No conjunto de ajuste, as três ficam entre 91,7% e 95,8% no Top-1 e acertam 100% no Top-3.
-
-A diferença entre os conjuntos é esperada e é o que a divisão serve para mostrar. Os erros do BM25 no teste são de vocabulário ("formulário" no lugar de "questionário", "clonar" no lugar de "duplicar"). A busca por significado resolve vários deles e acerta mais de primeira; a híbrida é a única que coloca o guia certo entre os três primeiros em todas as perguntas, que é o que importa para quem atende, porque o app mostra os três. Com 26 perguntas, uma pergunta vale 3,8 pontos, então as diferenças são indicativas, não definitivas. Números gerados no CI em 23/12/2026, também na aba **Avaliação da IA**.
-
-Evolução no conjunto de ajuste: 83,3% → 87,5% (sinônimos) → 95,8% (palavras vazias do português falado).
+Os números da busca híbrida saem do CI e aparecem na aba **Avaliação da IA**.
 
 ## Qualidade
 
@@ -97,7 +91,6 @@ web/                 App React + TypeScript + Vite
   src/lib/store.ts     persistência local atrás de uma interface
   src/components/      telas, Markdown seguro e passo a passo
   eval/                casos de avaliação e script de métricas
-triagem/             Classificador em Python e função AWS Lambda
 desktop/             App de desktop (Electron) para Mac e Windows
 ```
 
@@ -108,10 +101,6 @@ desktop/             App de desktop (Electron) para Mac e Windows
 - **Markdown renderizado como elementos React**, sem `innerHTML`: o conteúdo dos guias nunca vira código na página.
 - **Persistência atrás de uma interface** (`store.ts`): hoje é `localStorage`; trocar por um banco não mexe nas telas.
 - **Zero custo**: GitHub Pages para hospedar, GitHub Actions para CI e IA opcional na camada gratuita.
-
-## Triagem em lote com Python e AWS
-
-A pasta [`triagem/`](triagem/README.md) classifica uma planilha de chamados por área. Ela roda no computador e está pronta para publicar na AWS, onde um CSV enviado ao S3 aciona uma função Lambda. O programa remove dados pessoais, classifica cada mensagem e separa as dúvidas para revisão humana. No conjunto de teste, acertou a área de 24 das 26 perguntas, e os 2 erros caíram na revisão.
 
 ## Rodar localmente
 
@@ -137,7 +126,7 @@ Veja o [histórico de versões](CHANGELOG.md) e o [guia de contribuição](CONTR
 
 ## Próximos passos
 
-- Aumentar o conjunto de teste com mais perguntas reais anonimizadas
+- Aumentar o conjunto de teste com perguntas escritas por outras pessoas
 - Sincronização entre dispositivos
 - Prévia com link por pull request (exige conta gratuita em Netlify ou Cloudflare Pages)
 
