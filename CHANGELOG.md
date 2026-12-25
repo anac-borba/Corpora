@@ -4,7 +4,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 ### Segurança
-- App de computador 1.4.0: Electron 45 no lugar do 33, que já não recebia correções, e pedidos de câmera, microfone, localização e notificações sempre recusados.
+- App de computador 1.4.1: Electron 45 no lugar do 33, que já não recebia correções, e pedidos de câmera, microfone, localização e notificações sempre recusados.
 - Os instaladores saem com uma atestação de origem do GitHub, e as dependências do app ficam fixadas e acompanhadas pelo Dependabot.
 
 ## [2.5.0] - 2026-12-25
