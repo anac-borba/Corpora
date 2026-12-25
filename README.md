@@ -35,6 +35,7 @@ Nasceu do meu dia a dia como estagiária de suporte técnico num SaaS de gestão
 - **Busca BM25 por campos**, com normalização de português (acentos, plurais, `check-in`), sinônimos do domínio ("robô" → chatbot, "máquina" → equipamento) e explicação de quais termos bateram.
 - **Resposta com fontes e confiança**: cita os guias usados e calcula a confiança pela cobertura da pergunta e pela distância entre o 1º e o 2º resultado.
 - **Duas formas de responder, ambas grátis**: local (offline, só com os guias) ou com a camada gratuita do Gemini, usando a chave da própria pessoa. Se a IA falhar, cai para a local e diz o motivo.
+- **Aviso de erro sem dados**: se a versão web quebrar, ela manda ao meu [monitor de erros](https://github.com/anac-borba/monitor-de-erros) só o tipo do erro, a mensagem sem os trechos entre aspas e o ponto do código. Perguntas, guias e cliques não vão.
 - **Anonimização antes de tudo**: CPF, CNPJ (inclusive o novo, com letras), e-mail, telefone, cartão, linha digitável, chave de acesso de nota e senhas saem do texto antes de ser salvo ou enviado.
 - **Passo a passo interativo**: qualquer lista com 3 ou mais passos vira um cartão navegável (teclado e leitor de tela incluídos).
 - **Métricas de uso**: perguntas por dia, confiança média, guias mais abertos e lacunas da base.

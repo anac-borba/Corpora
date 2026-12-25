@@ -1,5 +1,11 @@
 import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react'
 
+declare global {
+  interface Window {
+    Monitor?: { capture: (error: unknown) => void }
+  }
+}
+
 /** Se uma tela quebrar, mostra uma mensagem em vez de deixar o app em branco. */
 export class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -9,6 +15,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    window.Monitor?.capture(error)
     try {
       const log = JSON.parse(localStorage.getItem('corpora.errors') ?? '[]') as unknown[]
       log.push({ at: new Date().toISOString(), message: error.message, stack: info.componentStack?.slice(0, 1000) })
