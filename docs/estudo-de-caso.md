@@ -38,8 +38,8 @@ Comecei com uma página simples para guardar guias, que virou esta ferramenta:
 
 ## Resultados
 
-- **Busca por palavras:** 95,8% em 1º lugar no conjunto de ajuste. No conjunto de **teste**, com perguntas nunca usadas para ajuste, 69,2% em 1º e 80,8% entre os 3 primeiros. A diferença mostra onde a busca por palavras para e por que a híbrida existe.
-- **Busca híbrida:** os números são gerados no CI e publicados na aba "Avaliação da IA" da demo.
+- **Busca por palavras:** 95,8% em 1º lugar no conjunto de ajuste. No conjunto de **teste**, com perguntas nunca usadas para ajuste, 69,2% em 1º e 80,8% entre os 3 primeiros. A diferença mostra onde a busca por palavras para.
+- **Busca por significado e híbrida:** no teste, a busca só por significado acertou 80,8% em 1º e 92,3% entre os 3 primeiros; a híbrida, 73,1% e 88,5%. Os números são gerados no CI e publicados na aba "Avaliação da IA" da demo.
 
 ## O que aprendi
 

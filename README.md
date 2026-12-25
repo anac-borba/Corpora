@@ -55,8 +55,12 @@ Conjunto de **teste** (26 perguntas novas):
 | Busca | Top-1 | Top-3 | MRR |
 |---|---|---|---|
 | Por palavras (BM25 + sinônimos) | 69,2% | 80,8% | 0,751 |
+| Só por significado (embeddings) | **80,8%** | **92,3%** | **0,867** |
+| Híbrida (as duas juntas) | 73,1% | 88,5% | 0,824 |
 
-Os números da busca híbrida saem do CI e aparecem na aba **Avaliação da IA**.
+No conjunto de ajuste, as três ficam entre 95,8% e 100% no Top-1 e acertam 100% no Top-3.
+
+A diferença entre os conjuntos é esperada: as perguntas de teste foram escritas com palavras que não estão nos guias, como "maquininha" no lugar de "cartão". Nelas, a busca por significado foi melhor que a híbrida, porque a parte por palavras empurra para cima guias errados. Mesmo assim, a busca por palavras continua sendo o padrão, porque é instantânea e não baixa nada. Com 26 perguntas, uma pergunta vale 3,8 pontos, então as diferenças são indicativas, não definitivas. Números gerados no CI em 25/12/2026, também na aba **Avaliação da IA**.
 
 ## Qualidade
 

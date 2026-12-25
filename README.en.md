@@ -32,8 +32,12 @@ The idea came from my support internship at a SaaS company, where answers were s
 | Search | Top-1 | Top-3 | MRR |
 |---|---|---|---|
 | Keywords (BM25 + synonyms) | 69.2% | 80.8% | 0.751 |
+| Meaning only (embeddings) | **80.8%** | **92.3%** | **0.867** |
+| Hybrid (both) | 73.1% | 88.5% | 0.824 |
 
-Hybrid search numbers come from CI and are shown in the evaluation tab of the demo.
+On the tuning set, all three score between 95.8% and 100% Top-1 and 100% Top-3.
+
+The gap between sets is expected: test questions use words that are not in the guides. On them, semantic search alone beat hybrid, because the keyword part pushes wrong guides up. Keyword search is still the default, because it is instant and downloads nothing. With 26 questions, one question is worth 3.8 points, so the differences are indicative, not final. Numbers generated in CI on 2026-12-25.
 
 ## Quality
 
