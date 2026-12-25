@@ -2,6 +2,19 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.5.0] - 2026-12-25
+### Segurança
+- Anonimização refeita. Antes passavam inteiros: "(62) 9 9999-1234", "99999-1234", CPF e CNPJ com espaços, o CNPJ novo com letras, cartão, chave de acesso em grupos de quatro e "a senha do app é…". As perguntas já guardadas no navegador são anonimizadas de novo.
+- O app de desktop só abre links http, https e mailto fora dele.
+### Corrigido
+- O Gemini nunca respondia: o modelo padrão (`gemini-2.0-flash`) foi desligado pelo Google em junho de 2026. O padrão agora é `gemini-3.5-flash-lite`, o modelo pode ser trocado em Configurações e, quando a IA falha, a tela diz o motivo.
+- Um guia acima dos limites (como 20 mil letras) parecia salvo e sumia. Agora o editor avisa e nada se perde.
+- Sem espaço no navegador, guia e observação apareciam como salvos. Agora a tela avisa.
+- Apagar um guia de exemplo travava a tela inicial em "Procurando nos guias…" com a busca semântica ligada. Guias criados ou editados também entram nessa busca.
+- "A senha não funciona" virava "a senha [removida] funciona" e atrapalhava a busca.
+- Perguntas com mais de 2 mil letras não entravam nas métricas, e as feitas à noite contavam no dia seguinte.
+- Importar muitos guias de uma vez ficou rápido e informa quantos ficaram de fora.
+
 ## [2.4.0] - 2026-12-23
 - Projeto renomeado de Vellum para **Corpora**. Dados salvos com os nomes antigos (Sabi e Vellum) são migrados automaticamente.
 

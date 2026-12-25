@@ -1,7 +1,8 @@
 import type { Answer, SearchHit } from '../types'
 import { anonymize } from './anonymize'
+import { pedirAoGemini } from './gemini'
 import { confidence, type SearchIndex } from './search'
-import { getBrowserEmbedder, hybridSearch, loadGuideEmbeddings, queryText } from './semantic'
+import { comGuiasProprios, getBrowserEmbedder, hybridSearch, loadGuideEmbeddings, queryText } from './semantic'
 import type { Guide } from '../types'
 import type { Settings } from './store'
 
@@ -51,22 +52,15 @@ export async function geminiAnswer(query: string, hits: SearchHit[], settings: S
     .map((h) => `[${h.guide.id}] ${h.guide.title}\nResumo: ${h.guide.summary}\n${h.guide.body}`)
     .join('\n\n---\n\n')
   const { text: safeQuery } = anonymize(query)
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    settings.geminiModel,
-  )}:generateContent`
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.geminiKey },
-    body: JSON.stringify({
+  const text = await pedirAoGemini(
+    {
       systemInstruction: { parts: [{ text: SYSTEM }] },
       contents: [{ role: 'user', parts: [{ text: `GUIAS:\n${context || '(nenhum)'}\n\nPERGUNTA:\n${safeQuery}` }] }],
-      generationConfig: { temperature: 0.2, maxOutputTokens: 700 },
-    }),
-  })
-  if (!res.ok) throw new Error(`Gemini respondeu ${res.status}`)
-  const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] }
-  const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? ''
-  return { text: text.trim(), sources: hits.slice(0, 3), confidence: hitsConfidence(query, hits), provider: 'gemini', mode }
+    },
+    0.2,
+    settings,
+  )
+  return { text, sources: hits.slice(0, 3), confidence: hitsConfidence(query, hits), provider: 'gemini', mode }
 }
 
 export interface AnswerContext {
@@ -82,7 +76,7 @@ export async function retrieve(query: string, index: SearchIndex, settings: Sett
       if (embeddings) {
         const embedder = await getBrowserEmbedder(ctx.onModelProgress)
         const [vector] = await embedder.embed([queryText(query)])
-        return { hits: hybridSearch(query, vector, index, ctx.guides, embeddings, 5), mode: 'hibrida' as const }
+        return { hits: hybridSearch(query, vector, index, ctx.guides, await comGuiasProprios(ctx.guides, embeddings, embedder), 5), mode: 'hibrida' as const }
       }
     } catch {
     }
@@ -95,7 +89,8 @@ export async function answer(query: string, index: SearchIndex, settings: Settin
   if (settings.provider === 'gemini' && settings.geminiKey) {
     try {
       return await geminiAnswer(query, hits, settings, mode)
-    } catch {
+    } catch (e) {
+      return { ...localAnswer(query, hits, mode), aviso: `${e instanceof Error ? e.message : 'O Gemini falhou.'} Respondi só com os guias.` }
     }
   }
   return localAnswer(query, hits, mode)

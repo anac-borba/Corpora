@@ -32,7 +32,7 @@ describe('editor de guias', () => {
     const file = exportGuides()
     resetGuides()
     localStorage.clear()
-    expect(importGuides(file)).toBeGreaterThan(0)
+    expect(importGuides(file).importados).toBeGreaterThan(0)
     expect(listGuides().some((g) => g.id === 'novo-guia-de-teste')).toBe(true)
     expect(() => importGuides('{"a":1}')).toThrow()
   })

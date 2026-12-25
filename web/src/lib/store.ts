@@ -1,4 +1,4 @@
-import { EventSchema, SettingsSchema, validItems } from './schema'
+import { EventSchema, MODELO_GEMINI, SettingsSchema, validItems } from './schema'
 
 export interface UsageEvent {
   type: 'ask' | 'open' | 'feedback'
@@ -22,7 +22,7 @@ export const DEFAULT_SETTINGS: Settings = {
   provider: 'local',
   semantic: false,
   geminiKey: '',
-  geminiModel: 'gemini-2.0-flash',
+  geminiModel: MODELO_GEMINI,
   studyThreshold: 0.45,
   theme: 'system',
 }
@@ -39,10 +39,13 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 
-function write(key: string, value: unknown): void {
+/** Devolve se conseguiu gravar: o navegador recusa quando o espaço acaba. */
+function write(key: string, value: unknown): boolean {
   try {
     localStorage.setItem(PREFIX + key, JSON.stringify(value))
+    return true
   } catch {
+    return false
   }
 }
 
@@ -52,7 +55,7 @@ export const store = {
 
   events: (): UsageEvent[] => validItems(EventSchema, read<unknown>('events', [])),
   log(event: Omit<UsageEvent, 'at'>) {
-    const events = [...store.events(), { ...event, at: new Date().toISOString() }]
+    const events = [...store.events(), { ...event, query: event.query?.slice(0, 2000), at: new Date().toISOString() }]
     write('events', events.slice(-MAX_EVENTS))
   },
 
@@ -63,7 +66,7 @@ export const store = {
       : {}
   },
   saveNote(guideId: string, text: string) {
-    write('notes', { ...store.notes(), [guideId]: text })
+    return write('notes', { ...store.notes(), [guideId]: text })
   },
 
   resolvedStudy: (): string[] => {

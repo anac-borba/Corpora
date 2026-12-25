@@ -10,13 +10,21 @@ export interface Metrics {
   perDay: { day: string; count: number }[]
 }
 
+/** AAAA-MM-DD no fuso de quem usa. */
+export function diaLocal(data: Date): string {
+  return [data.getFullYear(), data.getMonth() + 1, data.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+}
+
 export function computeMetrics(events: UsageEvent[], guides: Guide[], threshold: number, resolved: string[]): Metrics {
   const asks = events.filter((e) => e.type === 'ask')
   const opens = new Map<string, number>()
   for (const e of events) if (e.type === 'open' && e.guideId) opens.set(e.guideId, (opens.get(e.guideId) ?? 0) + 1)
 
   const days = new Map<string, number>()
-  for (const e of asks) days.set(e.at.slice(0, 10), (days.get(e.at.slice(0, 10)) ?? 0) + 1)
+  for (const e of asks) {
+    const dia = diaLocal(new Date(e.at))
+    days.set(dia, (days.get(dia) ?? 0) + 1)
+  }
 
   const fb = events.filter((e) => e.type === 'feedback')
   const downs = new Set(fb.filter((e) => e.value === 'down').map((e) => e.query))

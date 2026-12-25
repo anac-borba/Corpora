@@ -41,7 +41,7 @@ The gap between sets is expected and is what the split is for. BM25's test error
 
 ## Quality
 
-- 47 unit tests, plus end-to-end tests with Playwright on desktop and mobile, and an accessibility check with axe (WCAG 2.1 AA) on every push.
+- 97 unit tests, plus end-to-end tests with Playwright on desktop and mobile, and an accessibility check with axe (WCAG 2.1 AA) on every push.
 - Lint, type checking, search evaluation and Lighthouse in CI; a size budget fails CI if the initial code passes 130 kB (gzip).
 - CodeQL and Dependabot; strict CSP; Markdown rendered as React elements, never `innerHTML`; data validated with zod.
 

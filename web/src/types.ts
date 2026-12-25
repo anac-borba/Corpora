@@ -44,4 +44,6 @@ export interface Answer {
   confidence: number
   provider: 'local' | 'gemini'
   mode: 'bm25' | 'hibrida'
+  /** Por que a resposta não veio da IA escolhida. */
+  aviso?: string
 }
