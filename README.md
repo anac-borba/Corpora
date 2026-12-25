@@ -34,8 +34,8 @@ Nasceu do meu dia a dia como estagiária de suporte técnico num SaaS de gestão
 - **Busca híbrida opcional**: um modelo de embeddings (multilingual-e5-small) roda no próprio navegador e entende o sentido da frase; o resultado é fundido ao BM25 por Reciprocal Rank Fusion.
 - **Busca BM25 por campos**, com normalização de português (acentos, plurais, `check-in`), sinônimos do domínio ("robô" → chatbot, "máquina" → equipamento) e explicação de quais termos bateram.
 - **Resposta com fontes e confiança**: cita os guias usados e calcula a confiança pela cobertura da pergunta e pela distância entre o 1º e o 2º resultado.
-- **Duas formas de responder, ambas grátis**: local (offline, só com os guias) ou com a camada gratuita do Gemini, usando a chave da própria pessoa. Se a IA falhar, cai para a local.
-- **Anonimização antes de tudo**: CPF, CNPJ, e-mail, telefone, chave de acesso de nota e senhas saem do texto antes de ser salvo ou enviado.
+- **Duas formas de responder, ambas grátis**: local (offline, só com os guias) ou com a camada gratuita do Gemini, usando a chave da própria pessoa. Se a IA falhar, cai para a local e diz o motivo.
+- **Anonimização antes de tudo**: CPF, CNPJ (inclusive o novo, com letras), e-mail, telefone, cartão, linha digitável, chave de acesso de nota e senhas saem do texto antes de ser salvo ou enviado.
 - **Passo a passo interativo**: qualquer lista com 3 ou mais passos vira um cartão navegável (teclado e leitor de tela incluídos).
 - **Métricas de uso**: perguntas por dia, confiança média, guias mais abertos e lacunas da base.
 - **Instalável e offline (PWA)**: vira app no celular ou no computador e continua funcionando sem internet.
@@ -65,7 +65,7 @@ Evolução no conjunto de ajuste: 83,3% → 87,5% (sinônimos) → 95,8% (palavr
 
 ## Qualidade
 
-- **47 testes de unidade** cobrindo busca, anonimização, respostas, rascunho, editor, métricas, validação de dados e tela de erro (~86% das linhas da camada de lógica; o selo mostra o número atual).
+- **97 testes de unidade** cobrindo busca, anonimização, respostas, rascunho, editor, métricas, validação de dados e tela de erro (~86% das linhas da camada de lógica; o selo mostra o número atual).
 - **Testes de ponta a ponta com Playwright** em desktop e celular: um navegador de verdade clica nas perguntas de exemplo, gera rascunho, cria um guia e usa o Ctrl+K a cada commit.
 - **Lint, checagem de tipos, avaliação da busca e Lighthouse** no CI. Em pull requests, o app buildado fica disponível para baixar como prévia.
 

@@ -1,4 +1,5 @@
 import type { Guide, SearchHit } from '../types'
+import { guides as seed } from '../data/guides'
 import type { SearchIndex } from './search'
 
 export const MODEL = 'Xenova/multilingual-e5-small'
@@ -28,6 +29,25 @@ export function cosine(a: number[], b: number[]): number {
   return na && nb ? dot / Math.sqrt(na * nb) : 0
 }
 
+const MAX_PROPRIOS = 200
+const textoOriginal = new Map(seed.map((g) => [g.id, passageText(g)]))
+const vetoresProprios = new Map<string, number[]>()
+
+/** Os vetores do build só conhecem os guias de exemplo: calcula os dos guias criados ou editados e tira os apagados. */
+export async function comGuiasProprios(guides: Guide[], embeddings: GuideEmbeddings, embedder: Embedder): Promise<GuideEmbeddings> {
+  const vectors: Record<string, number[]> = {}
+  const proprios: { id: string; texto: string }[] = []
+  for (const g of guides) {
+    const texto = passageText(g)
+    if (textoOriginal.get(g.id) === texto && embeddings.vectors[g.id]) vectors[g.id] = embeddings.vectors[g.id]
+    else if (proprios.length < MAX_PROPRIOS) proprios.push({ id: g.id, texto })
+  }
+  const novos = proprios.filter((p) => !vetoresProprios.has(p.texto))
+  if (novos.length) (await embedder.embed(novos.map((p) => p.texto))).forEach((v, i) => vetoresProprios.set(novos[i].texto, v))
+  for (const p of proprios) vectors[p.id] = vetoresProprios.get(p.texto)!
+  return { ...embeddings, vectors }
+}
+
 /** Fusão por posição (Reciprocal Rank Fusion): junta as duas listas sem precisar calibrar as notas. */
 export function rrf(rankings: string[][], k = 60): Map<string, number> {
   const out = new Map<string, number>()
@@ -51,7 +71,8 @@ export function hybridSearch(
   limit = 5,
 ): SearchHit[] {
   const lexical = index.search(query, 20)
-  const semantic = semanticRanking(queryVector, embeddings).slice(0, 20)
+  const existentes = new Set(guides.map((g) => g.id))
+  const semantic = semanticRanking(queryVector, embeddings).filter((s) => existentes.has(s.id)).slice(0, 20)
   const sims = new Map(semantic.map((s) => [s.id, s.sim]))
   const fused = rrf([lexical.map((h) => h.guide.id), semantic.map((s) => s.id)])
   const byId = new Map(lexical.map((h) => [h.guide.id, h]))

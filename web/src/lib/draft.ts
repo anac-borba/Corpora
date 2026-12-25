@@ -1,5 +1,6 @@
 import type { Guide } from '../types'
 import { anonymize } from './anonymize'
+import { pedirAoGemini } from './gemini'
 import type { Settings } from './store'
 
 function steps(body: string): string[] {
@@ -42,24 +43,13 @@ ${guide.body}
 
 MENSAGEM DO CLIENTE:
 ${safe}`
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(settings.geminiModel)}:generateContent`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.geminiKey },
-      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 600 } }),
-    },
-  )
-  if (!res.ok) throw new Error(`Gemini respondeu ${res.status}`)
-  const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] }
-  return data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('').trim() ?? ''
+  return pedirAoGemini({ contents: [{ role: 'user', parts: [{ text: prompt }] }] }, 0.4, settings)
 }
 
 export async function draftReply(message: string, guide: Guide, settings: Settings): Promise<string> {
   if (settings.provider === 'gemini' && settings.geminiKey) {
     try {
-      const text = await geminiDraft(message, guide, settings)
-      if (text) return text
+      return await geminiDraft(message, guide, settings)
     } catch {
     }
   }

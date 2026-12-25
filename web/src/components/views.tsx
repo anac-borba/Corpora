@@ -38,6 +38,7 @@ export function Home({ index, settings, guides }: { index: SearchIndex; settings
   const [progress, setProgress] = useState<number | null>(null)
   const [result, setResult] = useState<Answer | null>(null)
   const [asked, setAsked] = useState('')
+  const [erro, setErro] = useState('')
   const [vote, setVote] = useState<'up' | 'down' | null>(null)
 
   const ask = async (text: string) => {
@@ -45,13 +46,20 @@ export function Home({ index, settings, guides }: { index: SearchIndex; settings
     if (!query || busy) return
     setBusy(true)
     setAsked(query)
-    const res = await answer(query, index, settings, { guides, onModelProgress: (p) => setProgress(p < 100 ? p : null) })
-    setProgress(null)
-    store.log({ type: 'ask', query: anonymize(query).text, confidence: res.confidence, guideId: res.sources[0]?.guide.id })
-    setResult(res)
-    setVote(null)
-    setQ('')
-    setBusy(false)
+    setErro('')
+    try {
+      const res = await answer(query, index, settings, { guides, onModelProgress: (p) => setProgress(p < 100 ? p : null) })
+      store.log({ type: 'ask', query: anonymize(query).text, confidence: res.confidence, guideId: res.sources[0]?.guide.id })
+      setResult(res)
+      setVote(null)
+      setQ('')
+    } catch {
+      setQ(query)
+      setErro('Não consegui responder agora. Sua pergunta continua aqui; tente de novo.')
+    } finally {
+      setProgress(null)
+      setBusy(false)
+    }
   }
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -85,6 +93,8 @@ export function Home({ index, settings, guides }: { index: SearchIndex; settings
         </div>
       </form>
 
+      {erro && <p className="errors" role="alert">{erro}</p>}
+
       {!result && !busy && (
         <div className="examples" aria-label="Perguntas de exemplo">
           {EXAMPLES.map((ex) => (
@@ -104,6 +114,7 @@ export function Home({ index, settings, guides }: { index: SearchIndex; settings
       {result && !busy && (
         <article className="card answer">
           <p className="muted small">Você perguntou: {asked}</p>
+          {result.aviso && <p className="muted small" role="status">{result.aviso}</p>}
           <Markdown source={result.text} />
           <div className="conf">
             <span>Confiança</span>
@@ -273,7 +284,7 @@ export function GuideList({ guides, index, category }: { guides: Guide[]; index:
 
 export function GuideView({ guide }: { guide?: Guide }) {
   const [note, setNote] = useState(() => (guide ? store.notes()[guide.id] ?? '' : ''))
-  const [saved, setSaved] = useState(false)
+  const [saved, setSaved] = useState<boolean | null>(null)
   if (!guide) return <section className="page"><h1 className="title">Guia não encontrado</h1><a href="#guias">Ver todos os guias</a></section>
   const cat = catOf(guide)
   return (
@@ -295,7 +306,7 @@ export function GuideView({ guide }: { guide?: Guide }) {
           value={note}
           onChange={(e) => {
             setNote(e.target.value)
-            setSaved(false)
+            setSaved(null)
           }}
           placeholder="Exceções, clientes que tiveram o caso, dúvidas…"
           rows={3}
@@ -304,12 +315,12 @@ export function GuideView({ guide }: { guide?: Guide }) {
           className="btn"
           type="button"
           onClick={() => {
-            store.saveNote(guide.id, note)
-            setSaved(true)
+            setSaved(store.saveNote(guide.id, note))
           }}
         >
           {saved ? 'Salvo ✓' : 'Salvar observação'}
         </button>
+        {saved === false && <p className="errors" role="alert">Não consegui salvar: acabou o espaço deste navegador.</p>}
       </div>
     </section>
   )
@@ -396,6 +407,10 @@ export function SettingsView({ settings, onChange }: { settings: Settings; onCha
             <label>
               Chave da API do Gemini
               <input type="password" value={settings.geminiKey} onChange={(e) => set('geminiKey', e.target.value)} placeholder="Cole aqui a sua chave" autoComplete="off" />
+            </label>
+            <label>
+              Modelo
+              <input value={settings.geminiModel} onChange={(e) => set('geminiModel', e.target.value.trim())} autoComplete="off" spellCheck={false} />
             </label>
             <p className="muted small">
               Gere grátis em aistudio.google.com. A chave fica só neste navegador e a pergunta é anonimizada antes de sair.

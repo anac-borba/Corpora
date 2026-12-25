@@ -1,7 +1,11 @@
 import { z } from 'zod'
 import { categories } from '../data/guides'
+import { anonymize } from './anonymize'
 
-export const STORAGE_VERSION = 2
+export const STORAGE_VERSION = 3
+
+/** Os modelos 1.x e 2.0 foram desligados pelo Google; quem tinha um deles salvo passa para este. */
+export const MODELO_GEMINI = 'gemini-3.5-flash-lite'
 
 const categoryIds = categories.map((c) => c.id) as [string, ...string[]]
 
@@ -19,7 +23,7 @@ export const SettingsSchema = z.object({
   provider: z.enum(['local', 'gemini']).catch('local'),
   semantic: z.boolean().catch(false),
   geminiKey: z.string().max(200).catch(''),
-  geminiModel: z.string().regex(/^[\w.-]+$/).catch('gemini-2.0-flash'),
+  geminiModel: z.string().regex(/^(?!gemini-[12]\.)[\w.-]+$/).catch(MODELO_GEMINI),
   studyThreshold: z.number().min(0).max(1).catch(0.45),
   theme: z.enum(['system', 'light', 'dark']).catch('system'),
 })
@@ -45,6 +49,7 @@ export function validItems<T>(schema: z.ZodType<T>, input: unknown): T[] {
 /**
  * Migra o que estiver salvo de versões anteriores do app.
  * v1 → v2: configurações ganharam "semantic" e eventos ganharam "feedback".
+ * v2 → v3: a anonimização ficou mais completa e é refeita nas perguntas já guardadas.
  */
 export function migrateStorage(storage: Storage = localStorage): void {
   try {
@@ -66,6 +71,13 @@ export function migrateStorage(storage: Storage = localStorage): void {
         storage.setItem('corpora.settings', JSON.stringify({ semantic: false, ...s }))
       }
     }
+    const eventos = JSON.parse(storage.getItem('corpora.events') ?? '[]') as unknown
+    if (Array.isArray(eventos)) {
+      const limpos = eventos.map((e: { query?: unknown } | null) => (typeof e?.query === 'string' ? { ...e, query: anonymize(e.query).text } : e))
+      if (limpos.length) storage.setItem('corpora.events', JSON.stringify(limpos))
+    }
+    const resolvidas = JSON.parse(storage.getItem('corpora.resolved') ?? '[]') as unknown
+    if (Array.isArray(resolvidas) && resolvidas.length) storage.setItem('corpora.resolved', JSON.stringify(resolvidas.map((q) => anonymize(String(q)).text)))
     storage.setItem('corpora.version', String(STORAGE_VERSION))
   } catch {
   }

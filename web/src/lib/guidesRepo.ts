@@ -1,5 +1,6 @@
 import { categories, guides as seed } from '../data/guides'
-import type { CategoryId, Guide } from '../types'
+import type { Guide } from '../types'
+import { diaLocal } from './metrics'
 import { GuideSchema, validItems } from './schema'
 
 interface Overlay {
@@ -8,6 +9,7 @@ interface Overlay {
 }
 
 const KEY = 'corpora.guides'
+const ImportSchema = GuideSchema.omit({ updatedAt: true }).extend({ id: GuideSchema.shape.id.optional().catch(undefined), keywords: GuideSchema.shape.keywords.default([]) })
 
 function readOverlay(): Overlay {
   try {
@@ -25,6 +27,7 @@ function writeOverlay(o: Overlay) {
   try {
     localStorage.setItem(KEY, JSON.stringify(o))
   } catch {
+    throw new Error('Não consegui salvar: acabou o espaço deste navegador. Exporte os guias e apague os que não usa.')
   }
 }
 
@@ -48,25 +51,40 @@ export function slugify(text: string): string {
 export function validateGuide(g: Partial<Guide>): string[] {
   const errors: string[] = []
   if (!g.title?.trim()) errors.push('Dê um título ao guia.')
+  else if (g.title.trim().length > 160) errors.push('O título passa de 160 letras.')
   if (!g.summary?.trim()) errors.push('Escreva um resumo de uma ou duas frases.')
+  else if (g.summary.trim().length > 600) errors.push('O resumo passa de 600 letras.')
   if (!g.body?.trim()) errors.push('O guia precisa de conteúdo.')
+  else if (g.body.trim().length > 20000) errors.push('O conteúdo passa de 20 mil letras: divida em dois guias.')
+  if ((g.keywords?.length ?? 0) > 40 || g.keywords?.some((k) => k.length > 60)) errors.push('Use até 40 palavras-chave, com até 60 letras cada.')
   if (!categories.some((c) => c.id === g.category)) errors.push('Escolha uma área.')
   return errors
 }
 
-export function saveGuide(input: Omit<Guide, 'id' | 'updatedAt'> & { id?: string }): Guide {
+type Entrada = Omit<Guide, 'id' | 'updatedAt'> & { id?: string }
+
+export function saveGuide(input: Entrada): Guide {
+  return saveGuides([input])[0]
+}
+
+function saveGuides(inputs: Entrada[]): Guide[] {
   const o = readOverlay()
-  const existing = new Set(listGuides().map((g) => g.id))
-  let id = (input.id && /^[a-z0-9-]+$/.test(input.id) ? input.id : '') || slugify(input.title) || `guia-${Date.now()}`
-  if (!input.id) {
-    const base = id
-    for (let i = 2; existing.has(id); i++) id = `${base}-${i}`
-  }
-  const guide: Guide = { ...input, id, updatedAt: new Date().toISOString().slice(0, 10) }
-  o.saved[id] = guide
-  o.deleted = o.deleted.filter((d) => d !== id)
+  const existing = new Set([...seed.map((g) => g.id).filter((id) => !o.deleted.includes(id)), ...Object.keys(o.saved)])
+  const today = diaLocal(new Date())
+  const guides = inputs.map((input) => {
+    let id = (input.id && /^[a-z0-9-]{1,80}$/.test(input.id) ? input.id : '') || slugify(input.title) || `guia-${Date.now()}`
+    if (!input.id) {
+      const base = id
+      for (let i = 2; existing.has(id); i++) id = `${base}-${i}`
+    }
+    existing.add(id)
+    return GuideSchema.parse({ ...input, id, updatedAt: today }) as Guide
+  })
+  for (const g of guides) o.saved[g.id] = g
+  const ids = new Set(guides.map((g) => g.id))
+  o.deleted = o.deleted.filter((d) => !ids.has(d))
   writeOverlay(o)
-  return guide
+  return guides
 }
 
 export function deleteGuide(id: string) {
@@ -84,9 +102,9 @@ export function exportGuides(): string {
   return JSON.stringify({ format: 'corpora-guias', version: 1, guides: listGuides() }, null, 2)
 }
 
-/** Importa um arquivo exportado pelo Corpora. Retorna quantos guias entraram. */
-export function importGuides(text: string): number {
-  let data: { format?: string; guides?: Partial<Guide>[] }
+/** Importa um arquivo exportado pelo Corpora. Diz quantos guias entraram e quantos ficaram de fora por estarem incompletos. */
+export function importGuides(text: string): { importados: number; ignorados: number } {
+  let data: { format?: string; guides?: (Partial<Guide> | null)[] }
   try {
     data = JSON.parse(text)
   } catch {
@@ -94,19 +112,10 @@ export function importGuides(text: string): number {
   }
   if (!['corpora-guias', 'vellum-guias', 'sabi-guias'].includes(data?.format ?? '') || !Array.isArray(data.guides)) throw new Error('Arquivo não é uma exportação do Corpora.')
   if (data.guides.length > 2000) throw new Error('Arquivo grande demais (máximo de 2000 guias).')
-  let n = 0
-  for (const g of data.guides) {
-    if (validateGuide(g).length) continue
-    if (!GuideSchema.omit({ id: true, updatedAt: true }).safeParse({ ...g, keywords: g.keywords ?? [] }).success) continue
-    saveGuide({
-      id: g.id,
-      title: g.title!,
-      category: g.category as CategoryId,
-      summary: g.summary!,
-      body: g.body!,
-      keywords: Array.isArray(g.keywords) ? g.keywords.map(String) : [],
-    })
-    n++
-  }
-  return n
+  const entradas = data.guides.flatMap((g): Entrada[] => {
+    const r = ImportSchema.safeParse(g)
+    return r.success ? [r.data as Entrada] : []
+  })
+  if (entradas.length) saveGuides(entradas)
+  return { importados: entradas.length, ignorados: data.guides.length - entradas.length }
 }

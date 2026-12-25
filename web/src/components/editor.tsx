@@ -5,6 +5,8 @@ import type { SearchIndex } from '../lib/search'
 import type { CategoryId, Guide } from '../types'
 import { Markdown } from './Markdown'
 
+const mensagem = (e: unknown) => (e instanceof Error ? e.message : 'Não deu certo.')
+
 export function Editor({ guide, onSaved }: { guide?: Guide; onSaved: () => void }) {
   const [title, setTitle] = useState(guide?.title ?? '')
   const [category, setCategory] = useState<CategoryId>(guide?.category ?? 'atendimento')
@@ -14,15 +16,25 @@ export function Editor({ guide, onSaved }: { guide?: Guide; onSaved: () => void 
   const [errors, setErrors] = useState<string[]>([])
   const [preview, setPreview] = useState(false)
 
+  const tentar = (acao: () => void) => {
+    try {
+      acao()
+    } catch (e) {
+      setErrors([mensagem(e)])
+    }
+  }
+
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const data = { title, category, summary, body, keywords: keywords.split(',').map((k) => k.trim()).filter(Boolean) }
     const errs = validateGuide(data)
     setErrors(errs)
     if (errs.length) return
-    const saved = saveGuide({ ...data, id: guide?.id })
-    onSaved()
-    location.hash = `g/${saved.id}`
+    tentar(() => {
+      const saved = saveGuide({ ...data, id: guide?.id })
+      onSaved()
+      location.hash = `g/${saved.id}`
+    })
   }
 
   return (
@@ -50,7 +62,7 @@ export function Editor({ guide, onSaved }: { guide?: Guide; onSaved: () => void 
           <small className="muted">Use “## ” para títulos e “1. ” para passos (3 ou mais viram o passo a passo).</small>
         </label>
         <label>Palavras-chave<input value={keywords} onChange={(e) => setKeywords(e.target.value)} placeholder="separadas por vírgula" /></label>
-        {errors.length > 0 && <ul className="errors">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+        {errors.length > 0 && <ul className="errors" role="alert">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
         <div className="row-btns">
           <button type="submit" className="btn primary">Salvar</button>
           <a className="btn" href={guide ? `#g/${guide.id}` : '#guias'}>Cancelar</a>
@@ -60,9 +72,11 @@ export function Editor({ guide, onSaved }: { guide?: Guide; onSaved: () => void 
               className="btn danger"
               onClick={() => {
                 if (!confirm('Apagar este guia?')) return
-                deleteGuide(guide.id)
-                onSaved()
-                location.hash = 'guias'
+                tentar(() => {
+                  deleteGuide(guide.id)
+                  onSaved()
+                  location.hash = 'guias'
+                })
               }}
             >
               Apagar
@@ -95,9 +109,13 @@ export function GuideTools({ onChanged }: { onChanged: () => void }) {
           className="btn"
           onClick={() => {
             if (!confirm('Voltar para os guias de exemplo? Suas edições serão apagadas.')) return
-            resetGuides()
-            onChanged()
-            setMsg('Guias restaurados.')
+            try {
+              resetGuides()
+              onChanged()
+              setMsg('Guias restaurados.')
+            } catch (e) {
+              setMsg(mensagem(e))
+            }
           }}
         >
           Restaurar exemplos
@@ -112,11 +130,11 @@ export function GuideTools({ onChanged }: { onChanged: () => void }) {
           const file = e.target.files?.[0]
           if (!file) return
           try {
-            const n = importGuides(await file.text())
+            const { importados, ignorados } = importGuides(await file.text())
             onChanged()
-            setMsg(`${n} guias importados.`)
+            setMsg(`${importados} guias importados.${ignorados ? ` ${ignorados} ficaram de fora por estarem incompletos.` : ''}`)
           } catch (err) {
-            setMsg(err instanceof Error ? err.message : 'Não consegui ler o arquivo.')
+            setMsg(mensagem(err))
           }
           e.target.value = ''
         }}

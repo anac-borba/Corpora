@@ -19,6 +19,8 @@ const isInternal = (u) => {
 const UA = () =>
   session.defaultSession.getUserAgent().replace(/\sElectron\/\S+/, "").replace(/\s(skunk\.?|Corpora)\/\S+/i, "");
 
+const abrirFora = (url) => { if (/^(https?|mailto):/i.test(url)) shell.openExternal(url); };
+
 let win;
 function createWindow() {
   win = new BrowserWindow({
@@ -46,11 +48,11 @@ function createWindow() {
     if (isInternal(url)) {
       return { action: "allow", overrideBrowserWindowOptions: { autoHideMenuBar: true, webPreferences: { partition: "persist:vellum" } } };
     }
-    shell.openExternal(url);
+    abrirFora(url);
     return { action: "deny" };
   });
   win.webContents.on("will-navigate", (e, url) => {
-    if (!isInternal(url)) { e.preventDefault(); shell.openExternal(url); }
+    if (!isInternal(url)) { e.preventDefault(); abrirFora(url); }
   });
 }
 
