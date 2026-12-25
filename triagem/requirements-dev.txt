@@ -1,0 +1,7 @@
+boto3
+cfn-lint
+moto[s3]
+numpy
+pytest
+ruff
+scikit-learn

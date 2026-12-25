@@ -1,0 +1,25 @@
+name: triagem
+
+on:
+  push:
+    branches: [main]
+    paths: ["triagem/**", "web/eval/cases.json", ".github/workflows/triagem.yml"]
+  pull_request:
+    paths: ["triagem/**", "web/eval/cases.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: triagem
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+      - run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
+      - run: .venv/bin/pytest
+      - run: .venv/bin/cfn-lint template.yaml

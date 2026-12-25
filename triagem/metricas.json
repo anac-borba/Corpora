@@ -1,0 +1,24 @@
+{
+  "exemplos_de_treino": 113,
+  "perguntas_de_teste": 26,
+  "c": 30,
+  "limiar": 0.51,
+  "acuracia_validacao": 1.0,
+  "acuracia_teste": 0.923,
+  "automaticas_teste": 18,
+  "acertos_automaticas_teste": 18,
+  "erros_teste": [
+    {
+      "pergunta": "preciso de um formulário para cada aparelho de ar condicionado dentro da mesma ordem de serviço",
+      "certa": "tarefas",
+      "prevista": "nf",
+      "confianca": 0.41
+    },
+    {
+      "pergunta": "dá para clonar uma OS mantendo as fotos que o técnico tirou?",
+      "certa": "tarefas",
+      "prevista": "app",
+      "confianca": 0.33
+    }
+  ]
+}

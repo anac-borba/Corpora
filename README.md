@@ -97,6 +97,7 @@ web/                 App React + TypeScript + Vite
   src/lib/store.ts     persistência local atrás de uma interface
   src/components/      telas, Markdown seguro e passo a passo
   eval/                casos de avaliação e script de métricas
+triagem/             Classificador em Python e função AWS Lambda
 desktop/             App de desktop (Electron) para Mac e Windows
 ```
 
@@ -107,6 +108,10 @@ desktop/             App de desktop (Electron) para Mac e Windows
 - **Markdown renderizado como elementos React**, sem `innerHTML`: o conteúdo dos guias nunca vira código na página.
 - **Persistência atrás de uma interface** (`store.ts`): hoje é `localStorage`; trocar por um banco não mexe nas telas.
 - **Zero custo**: GitHub Pages para hospedar, GitHub Actions para CI e IA opcional na camada gratuita.
+
+## Triagem em lote com Python e AWS
+
+A pasta [`triagem/`](triagem/README.md) classifica uma planilha de chamados por área. Ela roda no computador e está pronta para publicar na AWS, onde um CSV enviado ao S3 aciona uma função Lambda. O programa remove dados pessoais, classifica cada mensagem e separa as dúvidas para revisão humana. No conjunto de teste, acertou a área de 24 das 26 perguntas, e os 2 erros caíram na revisão.
 
 ## Rodar localmente
 
