@@ -1,7 +1,7 @@
 {
   "name": "corpora",
   "productName": "Corpora",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Corpora — base de conhecimento do suporte, num app próprio",
   "main": "main.js",
   "author": "anac-borba",

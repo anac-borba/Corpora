@@ -12,15 +12,12 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
+  contents: read
 
 jobs:
   build:
     strategy:
       fail-fast: false
-      max-parallel: 1
       matrix:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
@@ -36,16 +33,41 @@ jobs:
         shell: bash
         working-directory: ${{ runner.temp }}/app/desktop
         run: npm ci
-      - name: Gerar e publicar
+      - name: Gerar o instalador
         shell: bash
         working-directory: ${{ runner.temp }}/app/desktop
-        run: npx electron-builder --publish always
+        run: npx electron-builder --publish never
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/app/desktop/dist/*.dmg
+            ${{ runner.temp }}/app/desktop/dist/*.exe
+
+  rascunho:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: instaladores
+          merge-multiple: true
       - name: Assinar a origem dos instaladores
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: |
-            ${{ runner.temp }}/app/desktop/dist/*.dmg
-            ${{ runner.temp }}/app/desktop/dist/*.exe
+          subject-path: instaladores/*
+      - name: Juntar tudo num rascunho só
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(node -p 'require("./desktop/package.json").version')"
+          gh release create "v$v" instaladores/* --draft --latest=false --target "$GITHUB_SHA" \
+            --title "App de computador $v" --notes "Instaladores para Mac e Windows. Para conferir a origem: \`gh attestation verify ARQUIVO --repo $GITHUB_REPOSITORY\`"
