@@ -47,6 +47,16 @@ git push && git push --tags
 
 O GitHub Actions gera os instaladores e publica em Releases em uns 10 minutos.
 
+## Conferir de onde veio um instalador
+
+Cada instalador sai com uma atestação assinada pelo GitHub, que liga o arquivo a este repositório e ao commit exato que o gerou:
+
+```bash
+gh attestation verify Corpora-1.4.0-arm64.dmg --repo anac-borba/Corpora
+```
+
+A atestação não substitui a assinatura da Apple ou da Microsoft: o sistema ainda avisa que o desenvolvedor é desconhecido.
+
 ## Arquivos
 
 | Arquivo | O que é |

@@ -79,6 +79,7 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(() => {
+    session.fromPartition("persist:vellum").setPermissionRequestHandler((_, pedido, responder) => responder(["clipboard-sanitized-write", "fullscreen"].includes(pedido)));
     buildMenu();
     createWindow();
     app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

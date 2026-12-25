@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   build:
@@ -32,7 +34,7 @@ jobs:
       - name: Instalar dependências
         shell: bash
         working-directory: ${{ runner.temp }}/app/desktop
-        run: npm install
+        run: npm ci
       - name: Gerar e publicar
         shell: bash
         working-directory: ${{ runner.temp }}/app/desktop
@@ -40,3 +42,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Assinar a origem dos instaladores
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            ${{ runner.temp }}/app/desktop/dist/*.dmg
+            ${{ runner.temp }}/app/desktop/dist/*.exe

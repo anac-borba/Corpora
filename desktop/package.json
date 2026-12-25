@@ -1,7 +1,7 @@
 {
   "name": "corpora",
   "productName": "Corpora",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Corpora — base de conhecimento do suporte, num app próprio",
   "main": "main.js",
   "author": "anac-borba",
@@ -14,8 +14,8 @@
     "dist:win": "electron-builder --win"
   },
   "devDependencies": {
-    "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "com.anacborba.vellum",

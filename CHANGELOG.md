@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [Não lançado]
+### Segurança
+- App de computador 1.4.0: Electron 45 no lugar do 33, que já não recebia correções, e pedidos de câmera, microfone, localização e notificações sempre recusados.
+- Os instaladores saem com uma atestação de origem do GitHub, e as dependências do app ficam fixadas e acompanhadas pelo Dependabot.
+
 ## [2.5.0] - 2026-12-25
 ### Segurança
 - Anonimização refeita. Antes passavam inteiros: "(62) 9 9999-1234", "99999-1234", CPF e CNPJ com espaços, o CNPJ novo com letras, cartão, chave de acesso em grupos de quatro e "a senha do app é…". As perguntas já guardadas no navegador são anonimizadas de novo.
