@@ -130,9 +130,9 @@ export function GuideTools({ onChanged }: { onChanged: () => void }) {
           const file = e.target.files?.[0]
           if (!file) return
           try {
-            const { importados, ignorados } = importGuides(await file.text())
+            const { importados, ignorados, repetidos } = importGuides(await file.text())
             onChanged()
-            setMsg(`${importados} guias importados.${ignorados ? ` ${ignorados} ficaram de fora por estarem incompletos.` : ''}`)
+            setMsg(`${importados} guias importados.${ignorados ? ` ${ignorados} ficaram de fora por estarem incompletos.` : ''}${repetidos ? ` ${repetidos} vinham repetidos no arquivo e entraram uma vez só.` : ''}`)
           } catch (err) {
             setMsg(mensagem(err))
           }

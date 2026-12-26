@@ -76,7 +76,7 @@ describe('guias', () => {
     const t = performance.now()
     const r = importGuides(JSON.stringify({ format: 'corpora-guias', guides: [...muitos, { title: 'incompleto' }, null] }))
     expect(performance.now() - t).toBeLessThan(2000)
-    expect(r).toEqual({ importados: 1500, ignorados: 2 })
+    expect(r).toEqual({ importados: 1500, ignorados: 2, repetidos: 0 })
   })
 })
 
@@ -147,5 +147,29 @@ describe('uso', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument())
     expect(screen.getByLabelText('Pergunta')).toHaveValue('oi')
     expect(screen.getByLabelText('Enviar')).toBeEnabled()
+  })
+})
+
+describe('dados repetidos ou nulos', () => {
+  const pacote = (guides: unknown[]) => JSON.stringify({ format: 'corpora-guias', guides })
+
+  it('importar o mesmo arquivo duas vezes não copia os guias', () => {
+    const antes = listGuides().length
+    importGuides(pacote([base]))
+    importGuides(pacote([base]))
+    expect(listGuides()).toHaveLength(antes + 1)
+  })
+
+  it('guia repetido no arquivo entra uma vez, e a tela sabe quantos eram', () => {
+    expect(importGuides(pacote([base, base, { ...base, id: 'outro' }, { ...base, id: 'outro', title: 'Outro' }]))).toEqual({ importados: 2, ignorados: 0, repetidos: 2 })
+  })
+
+  it('palavras-chave nulas não deixam o guia de fora', () => {
+    expect(importGuides(pacote([{ ...base, keywords: null }])).importados).toBe(1)
+  })
+
+  it('pergunta guardada com data inválida não cria um dia sem nome', () => {
+    localStorage.setItem('corpora.events', JSON.stringify([null, { type: 'ask', at: 'ontem', query: 'x' }, { type: 'ask', at: '2026-12-01T12:00:00Z', query: 'y' }]))
+    expect(computeMetrics(store.events(), listGuides(), 0.4, []).perDay).toEqual([{ day: '2026-12-01', count: 1 }])
   })
 })

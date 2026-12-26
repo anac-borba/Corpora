@@ -22,6 +22,7 @@ export function computeMetrics(events: UsageEvent[], guides: Guide[], threshold:
 
   const days = new Map<string, number>()
   for (const e of asks) {
+    if (Number.isNaN(Date.parse(e.at))) continue
     const dia = diaLocal(new Date(e.at))
     days.set(dia, (days.get(dia) ?? 0) + 1)
   }

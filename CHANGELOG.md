@@ -3,6 +3,10 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
+### Corrigido
+- Importar duas vezes o mesmo arquivo copiava os guias sem id. Agora eles são atualizados, e a tela diz quantos vinham repetidos.
+- Um guia com as palavras-chave nulas ficava de fora da importação.
+- Uma pergunta guardada com data inválida criava o dia "NaN-NaN-NaN" nas métricas.
 ### Alterado
 - Guias, perguntas e imagens agora são de um sistema inventado para clínicas veterinárias, o Vereda. O conjunto de teste novo é mais difícil, e os números da avaliação mudaram.
 ### Segurança

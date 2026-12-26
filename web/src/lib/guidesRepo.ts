@@ -9,7 +9,7 @@ interface Overlay {
 }
 
 const KEY = 'corpora.guides'
-const ImportSchema = GuideSchema.omit({ updatedAt: true }).extend({ id: GuideSchema.shape.id.optional().catch(undefined), keywords: GuideSchema.shape.keywords.default([]) })
+const ImportSchema = GuideSchema.omit({ updatedAt: true }).extend({ id: GuideSchema.shape.id.optional().catch(undefined), keywords: GuideSchema.shape.keywords.nullish().transform((k) => k ?? []) })
 
 function readOverlay(): Overlay {
   try {
@@ -102,8 +102,13 @@ export function exportGuides(): string {
   return JSON.stringify({ format: 'corpora-guias', version: 1, guides: listGuides() }, null, 2)
 }
 
-/** Importa um arquivo exportado pelo Corpora. Diz quantos guias entraram e quantos ficaram de fora por estarem incompletos. */
-export function importGuides(text: string): { importados: number; ignorados: number } {
+const conteudo = (g: Pick<Guide, 'title' | 'body'>) => `${g.title.trim()}\n${g.body.trim()}`
+
+/**
+ * Importa um arquivo exportado pelo Corpora. Diz quantos guias entraram, quantos ficaram de fora por estarem incompletos
+ * e quantos vinham repetidos no arquivo. Um guia sem id que já existe com o mesmo texto é atualizado, e não copiado.
+ */
+export function importGuides(text: string): { importados: number; ignorados: number; repetidos: number } {
   let data: { format?: string; guides?: (Partial<Guide> | null)[] }
   try {
     data = JSON.parse(text)
@@ -112,10 +117,14 @@ export function importGuides(text: string): { importados: number; ignorados: num
   }
   if (!['corpora-guias', 'vellum-guias', 'sabi-guias'].includes(data?.format ?? '') || !Array.isArray(data.guides)) throw new Error('Arquivo não é uma exportação do Corpora.')
   if (data.guides.length > 2000) throw new Error('Arquivo grande demais (máximo de 2000 guias).')
-  const entradas = data.guides.flatMap((g): Entrada[] => {
+  const existentes = new Map(listGuides().map((g) => [conteudo(g), g.id]))
+  const lidos = data.guides.flatMap((g): Entrada[] => {
     const r = ImportSchema.safeParse(g)
-    return r.success ? [r.data as Entrada] : []
+    if (!r.success) return []
+    const guia = r.data as Entrada
+    return [{ ...guia, id: guia.id ?? existentes.get(conteudo(guia)) }]
   })
+  const entradas = [...new Map(lidos.map((g) => [g.id ?? conteudo(g), g])).values()]
   if (entradas.length) saveGuides(entradas)
-  return { importados: entradas.length, ignorados: data.guides.length - entradas.length }
+  return { importados: entradas.length, ignorados: data.guides.length - lidos.length, repetidos: lidos.length - entradas.length }
 }
