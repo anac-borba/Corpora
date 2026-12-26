@@ -3,6 +3,9 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
+### Segurança
+- As ferramentas que montam o site e o app para computador usam versões corrigidas de `tar`, `minimatch`, `glob` e `semver`. O código que roda para quem usa não mudou.
+
 ### Corrigido
 - Importar duas vezes o mesmo arquivo copiava os guias sem id. Agora eles são atualizados, e a tela diz quantos vinham repetidos.
 - Um guia com as palavras-chave nulas ficava de fora da importação.
