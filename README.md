@@ -98,6 +98,10 @@ web/                 App React + TypeScript + Vite
 desktop/             App de desktop (Electron) para Mac e Windows
 ```
 
+### Segurança
+
+O [modelo de ameaças](docs/ameacas.md) lista o que pode dar errado, o que responde e o que continua em aberto.
+
 ### Decisões
 
 - **BM25 primeiro, embeddings como opção.** O BM25 roda em milissegundos, é determinístico e não baixa nada. Os embeddings entram como busca híbrida opcional, porque pesam ~120 MB; a avaliação diz se vale a pena, com números.
