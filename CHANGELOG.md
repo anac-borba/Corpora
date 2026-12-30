@@ -3,6 +3,12 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
+
+## [2.6.0] - 2026-12-30
+### Adicionado
+- Busca em duas etapas: a híbrida separa os candidatos, e a segunda etapa compara a pergunta com cada trecho deles. No conjunto de teste, o acerto em 1º lugar foi de 76,9% para 80,8%.
+- Servidor MCP (`corpora-mcp.mjs`) para o Claude e outros programas consultarem os guias, só para leitura.
+- 40 perguntas novas na avaliação, usadas só para escolher os pesos da segunda etapa.
 ### Segurança
 - As ferramentas que montam o site e o app para computador usam versões corrigidas de `tar`, `minimatch`, `glob` e `semver`. O código que roda para quem usa não mudou.
 

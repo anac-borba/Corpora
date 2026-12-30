@@ -31,7 +31,8 @@ A ideia nasceu do meu estágio em suporte técnico num SaaS, onde as respostas f
 - **Editor de guias** com prévia, importação e exportação em arquivo.
 - **Busca rápida (Ctrl/⌘ + K)** por guias e telas, de qualquer lugar do app.
 - **Painel "Por que essa resposta?"**: mostra o que o Corpora entendeu da pergunta, os sinônimos que usou, quanto cada palavra somou na nota de cada guia e como chegou na confiança.
-- **Busca híbrida opcional**: um modelo de embeddings (multilingual-e5-small) roda no próprio navegador e entende o sentido da frase; o resultado é fundido ao BM25 por Reciprocal Rank Fusion.
+- **Busca híbrida opcional**: um modelo de embeddings (multilingual-e5-small) roda no próprio navegador e entende o sentido da frase; o resultado é fundido ao BM25 por Reciprocal Rank Fusion. Depois, uma segunda etapa compara a pergunta com cada trecho dos guias que sobraram e decide a ordem.
+- **Conexão com assistentes de IA (MCP)**: o Claude e outros programas consultam os seus guias, só para leitura. Veja [como ligar](#ligar-ao-claude-por-mcp).
 - **Busca BM25 por campos**, com normalização de português (acentos, plurais, `check-in`), sinônimos do domínio ("robô" → chatbot, "reembolso" → estorno) e explicação de quais termos bateram.
 - **Resposta com fontes e confiança**: cita os guias usados e calcula a confiança pela cobertura da pergunta e pela distância entre o 1º e o 2º resultado.
 - **Duas formas de responder, ambas grátis**: local (offline, só com os guias) ou com a camada gratuita do Gemini, usando a chave da própria pessoa. Se a IA falhar, cai para a local e diz o motivo.
@@ -43,11 +44,12 @@ A ideia nasceu do meu estágio em suporte técnico num SaaS, onde as respostas f
 
 ## Como sei que a busca funciona
 
-`web/eval/` tem 50 perguntas fictícias, escritas para este projeto, com o guia esperado. O script mede **Top-1**, **Top-3** e **MRR** a cada commit, compara a busca por palavras com a híbrida e publica o resultado na aba **Avaliação da IA** da demo. Se o Top-3 da busca por palavras cair abaixo de 75%, o build falha.
+`web/eval/` tem 90 perguntas fictícias, escritas para este projeto, com o guia esperado. O script mede **Top-1**, **Top-3** e **MRR** a cada commit, compara a busca por palavras com a híbrida e publica o resultado na aba **Avaliação da IA** da demo. Se o Top-3 da busca por palavras cair abaixo de 75%, o build falha.
 
-As perguntas são divididas em dois conjuntos:
+As perguntas são divididas em três conjuntos:
 
 - **Ajuste (24):** usadas para escolher sinônimos e palavras vazias.
+- **Pesos (40):** usadas só para escolher quanto vale cada parte da segunda etapa.
 - **Teste (26):** escritas antes de rodar a busca, com palavras diferentes das que estão nos guias, e **nunca usadas para ajustar nada**.
 
 Conjunto de **teste** (26 perguntas novas):
@@ -55,16 +57,17 @@ Conjunto de **teste** (26 perguntas novas):
 | Busca | Top-1 | Top-3 | MRR |
 |---|---|---|---|
 | Por palavras (BM25 + sinônimos) | 69,2% | 80,8% | 0,751 |
-| Só por significado (embeddings) | **80,8%** | **92,3%** | **0,867** |
-| Híbrida (as duas juntas) | 73,1% | 88,5% | 0,824 |
+| Só por significado (embeddings) | 80,8% | **96,2%** | 0,865 |
+| Híbrida (as duas juntas) | 76,9% | 88,5% | 0,844 |
+| Duas etapas (híbrida e reordenação por trecho) | **80,8%** | 92,3% | **0,873** |
 
-No conjunto de ajuste, as três ficam entre 95,8% e 100% no Top-1 e acertam 100% no Top-3.
+No conjunto de ajuste, as quatro ficam entre 95,8% e 100% no Top-1 e acertam 100% no Top-3.
 
-A diferença entre os conjuntos é esperada: as perguntas de teste foram escritas com palavras que não estão nos guias, como "maquininha" no lugar de "cartão". Nelas, a busca por significado foi melhor que a híbrida, porque a parte por palavras empurra para cima guias errados. Mesmo assim, a busca por palavras continua sendo o padrão, porque é instantânea e não baixa nada. Com 26 perguntas, uma pergunta vale 3,8 pontos, então as diferenças são indicativas, não definitivas. Números gerados no CI em 25/12/2026, também na aba **Avaliação da IA**.
+A diferença entre os conjuntos é esperada: as perguntas de teste foram escritas com palavras que não estão nos guias, como "maquininha" no lugar de "cartão". Nelas, a parte por palavras da híbrida empurra para cima guias errados, e a segunda etapa corrige isso. Nas 40 perguntas dos pesos, ainda mais difíceis, o acerto em 1º lugar foi de 50% na híbrida para 60% com as duas etapas. O modelo dá resultados um pouco diferentes em cada computador: em outra rodada, a híbrida ficou em 73,1% e as duas etapas nos mesmos 80,8%. Mesmo assim, a busca por palavras continua sendo o padrão, porque é instantânea e não baixa nada. Com 26 perguntas, uma pergunta vale 3,8 pontos, então as diferenças são indicativas, não definitivas. Números gerados no CI em 30/12/2026, também na aba **Avaliação da IA**.
 
 ## Qualidade
 
-- **97 testes de unidade** cobrindo busca, anonimização, respostas, rascunho, editor, métricas, validação de dados e tela de erro (~86% das linhas da camada de lógica; o selo mostra o número atual).
+- **107 testes de unidade** cobrindo busca, conexão MCP, anonimização, respostas, rascunho, editor, métricas, validação de dados e tela de erro (~86% das linhas da camada de lógica; o selo mostra o número atual).
 - **Testes de ponta a ponta com Playwright** em desktop e celular: um navegador de verdade clica nas perguntas de exemplo, gera rascunho, cria um guia e usa o Ctrl+K a cada commit.
 - **Lint, checagem de tipos, avaliação da busca e Lighthouse** no CI. Em pull requests, o app buildado fica disponível para baixar como prévia.
 
@@ -77,7 +80,8 @@ flowchart LR
   T --> S[Índice BM25F]
   Q --> E[Embeddings e5 no navegador]
   S & E --> F[Fusão RRF]
-  F --> C{Provedor}
+  F --> P[Reordenação por trecho]
+  P --> C{Provedor}
   C -->|local| L[Resposta com os guias]
   C -->|Gemini grátis| G[LLM com os guias como contexto]
   G -. erro .-> L
@@ -89,11 +93,12 @@ flowchart LR
 web/                 App React + TypeScript + Vite
   src/lib/text.ts      normalização, stemming, sinônimos
   src/lib/search.ts    índice BM25F e confiança
-  src/lib/semantic.ts  embeddings, similaridade e fusão RRF
+  src/lib/semantic.ts  embeddings, fusão RRF e segunda etapa
   src/lib/anonymize.ts remoção de dados pessoais
   src/lib/ai.ts        provedores de resposta (local / Gemini)
   src/lib/store.ts     persistência local atrás de uma interface
   src/components/      telas, Markdown seguro e passo a passo
+  mcp/                 servidor MCP, só para leitura
   eval/                casos de avaliação e script de métricas
 desktop/             App de desktop (Electron) para Mac e Windows
 ```
@@ -118,6 +123,24 @@ npm install
 npm run dev      # http://localhost:5173
 npm run check    # lint + tipos + testes + avaliação
 ```
+
+## Ligar ao Claude por MCP
+
+O servidor é um arquivo só e roda no seu computador, sem internet. Precisa do Node 20 ou mais novo.
+
+1. Baixe o [`corpora-mcp.mjs`](https://anac-borba.github.io/Corpora/corpora-mcp.mjs).
+2. No Corpora, abra **Guias** e use **Exportar** para salvar os seus guias.
+3. No Claude para computador, abra as configurações de desenvolvedor, edite o arquivo de configuração e acrescente:
+
+```json
+{
+  "mcpServers": {
+    "corpora": { "command": "node", "args": ["/caminho/corpora-mcp.mjs", "/caminho/guias.json"] }
+  }
+}
+```
+
+Sem o arquivo de guias, ele usa os de exemplo. Quando você exporta de novo por cima, a próxima pergunta já usa os guias novos. As ferramentas são `buscar_guias`, `ler_guia` e `listar_guias`: nenhuma muda nada.
 
 ## Robustez
 

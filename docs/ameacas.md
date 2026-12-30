@@ -18,6 +18,7 @@ O que pode dar errado, quem faria isso e o que responde. Vale para a versão web
 | Um guia importado trazer código | O texto vira elementos do React, sem HTML. Links e scripts do guia aparecem como texto | `robust.test.tsx` |
 | Um arquivo importado quebrar o app | Todo guia passa por um esquema antes de entrar, e o que não serve é recusado | `guidesRepo.test.ts`, `schema.test.ts` |
 | Um guia mandar a IA mentir (*prompt injection*) | A IA só escreve texto: não abre telas, não chama ferramentas e não envia nada. A resposta mostra os guias usados, para conferir | Conferência de quem atende |
+| Um programa ligado por MCP mexer nos guias | O servidor só tem ferramentas de leitura, não acessa a internet e só abre o arquivo que você indicou | `mcp/servidor.test.ts` |
 | Script de fora ler a chave do Gemini | Política de conteúdo com lista fechada de endereços. A chave vai no cabeçalho, nunca no endereço | `index.html` |
 | Biblioteca com falha conhecida | Verificação a cada envio e toda segunda, com lista de componentes e selo de origem nas versões | `seguranca.yml`, `release.yml` |
 

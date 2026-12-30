@@ -18,26 +18,28 @@ The idea came from my support internship at a SaaS company, where answers were s
 
 - **Reply draft** in a support tone (greeting, cause, steps, confirmation), ready to review and copy.
 - **"Why this answer?" panel:** shows what Corpora understood, the synonyms used, how much each word added to each guide's score and how confidence was computed.
-- **Hybrid search:** BM25 by fields with Portuguese normalization and domain synonyms, plus optional embeddings (multilingual-e5-small) running in the browser, merged with Reciprocal Rank Fusion.
+- **Hybrid search:** BM25 by fields with Portuguese normalization and domain synonyms, plus optional embeddings (multilingual-e5-small) running in the browser, merged with Reciprocal Rank Fusion. A second stage then compares the question with each passage of the remaining guides and sets the order.
+- **Connection to AI assistants (MCP):** Claude and other programs can search and read your guides, read-only. One file, runs offline: [`corpora-mcp.mjs`](https://anac-borba.github.io/Corpora/corpora-mcp.mjs). Setup is in the [Portuguese README](README.md#ligar-ao-claude-por-mcp).
 - **Answers with sources and confidence**, from local guides only (offline) or with the free Gemini tier using the user's own key, falling back to local if the AI fails.
 - **Anonymization first:** tax IDs, emails, phone numbers, invoice keys and passwords are removed before anything is saved or sent.
 - **Guide editor**, interactive step-by-step cards, 👍/👎 feedback, usage metrics, Ctrl/⌘ + K search, and an installable offline PWA.
 
 ## How I know the search works
 
-`web/eval/` has 50 fictional questions, written for this project, with the expected guide, split into two sets: **tuning (24)**, used to choose synonyms and stop words, and **test (26)**, written before running the search, with different words from the guides, and never used to tune anything.
+`web/eval/` has 90 fictional questions, written for this project, with the expected guide, split into three sets: **tuning (24)**, used to choose synonyms and stop words, **weights (40)**, used only to choose the weights of the second stage, and **test (26)**, written before running the search, with different words from the guides, and never used to tune anything.
 
 **Test** set (26 new questions):
 
 | Search | Top-1 | Top-3 | MRR |
 |---|---|---|---|
 | Keywords (BM25 + synonyms) | 69.2% | 80.8% | 0.751 |
-| Meaning only (embeddings) | **80.8%** | **92.3%** | **0.867** |
-| Hybrid (both) | 73.1% | 88.5% | 0.824 |
+| Meaning only (embeddings) | 80.8% | **96.2%** | 0.865 |
+| Hybrid (both) | 76.9% | 88.5% | 0.844 |
+| Two stages (hybrid, then reordering by passage) | **80.8%** | 92.3% | **0.873** |
 
-On the tuning set, all three score between 95.8% and 100% Top-1 and 100% Top-3.
+On the tuning set, all four score between 95.8% and 100% Top-1 and 100% Top-3.
 
-The gap between sets is expected: test questions use words that are not in the guides. On them, semantic search alone beat hybrid, because the keyword part pushes wrong guides up. Keyword search is still the default, because it is instant and downloads nothing. With 26 questions, one question is worth 3.8 points, so the differences are indicative, not final. Numbers generated in CI on 2026-12-25.
+The gap between sets is expected: test questions use words that are not in the guides. On them, the keyword part of the hybrid search pushes wrong guides up, and the second stage fixes that. On the 40 weight questions, which are harder, Top-1 went from 50% with hybrid to 60% with two stages. The model gives slightly different results on each computer. Keyword search is still the default, because it is instant and downloads nothing. With 26 questions, one question is worth 3.8 points, so the differences are indicative, not final. Numbers generated in CI on 2026-12-30.
 
 ## Quality
 
