@@ -25,6 +25,7 @@ export default defineConfig({
     }),
   ],
   base: './',
+  build: { sourcemap: true },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
