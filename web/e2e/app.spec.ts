@@ -47,5 +47,5 @@ test('cria um guia no editor e encontra na busca rápida (Ctrl+K)', async ({ pag
 test('aba de avaliação mostra os números do conjunto de teste', async ({ page }) => {
   await page.goto('./#avaliacao')
   await expect(page.getByText('Perguntas avaliadas')).toBeVisible()
-  await expect(page.getByText(/Teste \(\d+\)/).first()).toBeVisible()
+  await expect(page.getByText("Duas etapas (híbrida e reordenação por trecho)").first()).toBeVisible()
 })
