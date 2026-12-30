@@ -1,10 +1,10 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { guides } from '../src/data/guides'
 import { SearchIndex } from '../src/lib/search'
-import { hybridSearch, MODEL, passageText, queryText, semanticRanking, type GuideEmbeddings } from '../src/lib/semantic'
+import { buscaEmDuasEtapas, hybridSearch, MODEL, passageText, PESOS, queryText, reordenar, semanticRanking, trechosDe, type GuideEmbeddings } from '../src/lib/semantic'
 
-interface Case { q: string; expected: string; split: 'tune' | 'test' }
-interface Result { name: string; split: 'tune' | 'test'; n: number; top1: number; top3: number; mrr: number; misses: { q: string; expected: string; got: string; pos: number }[] }
+interface Case { q: string; expected: string; split: 'tune' | 'test' | 'pesos' }
+interface Result { name: string; split: Case['split']; n: number; top1: number; top3: number; mrr: number; misses: { q: string; expected: string; got: string; pos: number }[] }
 
 const MIN_TOP3 = 0.75
 const cases = JSON.parse(readFileSync(new URL('./cases.json', import.meta.url), 'utf8')) as Case[]
@@ -27,7 +27,7 @@ function evaluate(name: string, split: Case['split'], rank: (q: string) => strin
 }
 
 const bm25 = (q: string) => index.search(q, 10).map((h) => h.guide.id)
-const results: Result[] = [evaluate('BM25 + sinônimos', 'test', bm25), evaluate('BM25 + sinônimos', 'tune', bm25)]
+const results: Result[] = [evaluate('BM25 + sinônimos', 'test', bm25), evaluate('BM25 + sinônimos', 'tune', bm25), evaluate('BM25 + sinônimos', 'pesos', bm25)]
 
 if (process.env.EMBED) {
   try {
@@ -38,33 +38,50 @@ if (process.env.EMBED) {
         v.map((x) => Math.round(x * 1e5) / 1e5),
       )
     const vecs = await embed(guides.map(passageText))
-    const embeddings: GuideEmbeddings = { model: MODEL, vectors: Object.fromEntries(guides.map((g, i) => [g.id, vecs[i]])) }
+    const textos = guides.map(trechosDe), vTrechos = await embed(textos.flat())
+    const trechos = Object.fromEntries(guides.map((g, i) => [g.id, vTrechos.splice(0, textos[i].length)]))
+    const embeddings: GuideEmbeddings = { model: MODEL, vectors: Object.fromEntries(guides.map((g, i) => [g.id, vecs[i]])), trechos }
     writeFileSync(new URL('../public/embeddings.json', import.meta.url), JSON.stringify(embeddings))
     const qvecs = await embed(cases.map((c) => queryText(c.q)))
     const byQ = new Map(cases.map((c, i) => [c.q, qvecs[i]]))
     const hyb = (q: string) => hybridSearch(q, byQ.get(q)!, index, guides, embeddings, 10).map((h) => h.guide.id)
     const sem = (q: string) => semanticRanking(byQ.get(q)!, embeddings).slice(0, 10).map((x) => x.id)
-    results.splice(1, 0, evaluate('Híbrida (BM25 + embeddings)', 'test', hyb), evaluate('Só embeddings', 'test', sem))
-    results.push(evaluate('Híbrida (BM25 + embeddings)', 'tune', hyb), evaluate('Só embeddings', 'tune', sem))
+    const duas = (q: string) => buscaEmDuasEtapas(q, byQ.get(q)!, index, guides, embeddings, 10).map((h) => h.guide.id)
+    const versoes = [['Híbrida (BM25 + embeddings)', hyb], ['Só embeddings', sem], ['Duas etapas (híbrida e reordenação por trecho)', duas]] as const
+    results.splice(1, 0, ...versoes.map(([n, f]) => evaluate(n, 'test', f)))
+    for (const split of ['tune', 'pesos'] as const) results.push(...versoes.map(([n, f]) => evaluate(n, split, f)))
+
+    if (process.env.PESOS) {
+      const tentativas = []
+      for (let guia = 0; guia <= 10; guia++) for (let trecho = 0; trecho + guia <= 10; trecho++) {
+        const pesos = { guia: guia / 10, trecho: trecho / 10, palavras: (10 - guia - trecho) / 10 }
+        const r = evaluate('', 'pesos', (q) => reordenar(hybridSearch(q, byQ.get(q)!, index, guides, embeddings, 20), byQ.get(q)!, embeddings, pesos).map((h) => h.guide.id))
+        tentativas.push({ ...pesos, top1: r.top1, mrr: r.mrr })
+      }
+      tentativas.sort((a, b) => b.mrr - a.mrr || b.top1 - a.top1)
+      console.log('PESOS em uso', JSON.stringify(PESOS))
+      for (const x of tentativas.slice(0, 15)) console.log('PESOS', JSON.stringify(x))
+    }
   } catch (e) {
     console.warn('Modelo de embeddings indisponível; avaliando só o BM25.', e instanceof Error ? e.message : e)
   }
 }
 
+const CONJUNTO = { test: 'Teste', tune: 'Ajuste', pesos: 'Pesos' }
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`
 const report = [
   '# Avaliação da busca',
   '',
   `Casos: **${cases.length}** · gerado em ${new Date().toISOString().slice(0, 10)}`,
   '',
-  '**Teste** = perguntas nunca usadas para ajustar a busca (medem generalização). **Ajuste** = perguntas usadas para escolher sinônimos e palavras vazias.',
+  '**Teste** = perguntas nunca usadas para ajustar a busca (medem generalização). **Ajuste** = perguntas usadas para escolher sinônimos e palavras vazias. **Pesos** = perguntas usadas para escolher os pesos da segunda etapa.',
   '',
   '| Versão | Conjunto | Top-1 | Top-3 | MRR |',
   '|---|---|---|---|---|',
-  ...results.map((r) => `| ${r.name} | ${r.split === 'test' ? 'Teste' : 'Ajuste'} (${r.n}) | ${pct(r.top1)} | ${pct(r.top3)} | ${r.mrr.toFixed(3)} |`),
+  ...results.map((r) => `| ${r.name} | ${CONJUNTO[r.split]} (${r.n}) | ${pct(r.top1)} | ${pct(r.top3)} | ${r.mrr.toFixed(3)} |`),
   '',
   ...results.flatMap((r) => [
-    `## Onde errou: ${r.name} · ${r.split === 'test' ? 'teste' : 'ajuste'}`,
+    `## Onde errou: ${r.name} · ${CONJUNTO[r.split].toLowerCase()}`,
     '',
     r.misses.length
       ? '| Pergunta | Esperado | Veio primeiro | Posição |\n|---|---|---|---|\n' +

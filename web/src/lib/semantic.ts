@@ -11,10 +11,17 @@ export interface Embedder {
 export interface GuideEmbeddings {
   model: string
   vectors: Record<string, number[]>
+  /** Vetores de cada trecho do guia, para a segunda etapa da busca. */
+  trechos?: Record<string, number[][]>
 }
 
 /** Texto do guia usado para gerar o vetor (o e5 pede o prefixo "passage:"). */
 export const passageText = (g: Guide) => `passage: ${g.title}. ${g.summary} ${g.keywords.join(', ')}`
+/** Os trechos comparados um a um com a pergunta: o título, o resumo, o problema e as palavras-chave. */
+export function trechosDe(g: Guide): string[] {
+  const problema = /##\s*O que acontece\s*\n([\s\S]*?)(?=\n##|$)/i.exec(g.body)?.[1].trim()
+  return [g.title, g.summary, problema, g.keywords.join(', ')].filter((t): t is string => !!t).map((t) => `passage: ${t}`)
+}
 export const queryText = (q: string) => `query: ${q}`
 
 export function cosine(a: number[], b: number[]): number {
@@ -32,6 +39,7 @@ export function cosine(a: number[], b: number[]): number {
 const MAX_PROPRIOS = 200
 const textoOriginal = new Map(seed.map((g) => [g.id, passageText(g)]))
 const vetoresProprios = new Map<string, number[]>()
+const trechosOriginais = new Map(seed.map((g) => [g.id, trechosDe(g).join('\n')]))
 
 /** Os vetores do build só conhecem os guias de exemplo: calcula os dos guias criados ou editados e tira os apagados. */
 export async function comGuiasProprios(guides: Guide[], embeddings: GuideEmbeddings, embedder: Embedder): Promise<GuideEmbeddings> {
@@ -45,7 +53,18 @@ export async function comGuiasProprios(guides: Guide[], embeddings: GuideEmbeddi
   const novos = proprios.filter((p) => !vetoresProprios.has(p.texto))
   if (novos.length) (await embedder.embed(novos.map((p) => p.texto))).forEach((v, i) => vetoresProprios.set(novos[i].texto, v))
   for (const p of proprios) vectors[p.id] = vetoresProprios.get(p.texto)!
-  return { ...embeddings, vectors }
+  if (!embeddings.trechos) return { ...embeddings, vectors }
+
+  const trechos: Record<string, number[][]> = {}, faltam: { id: string; textos: string[] }[] = []
+  for (const g of guides) {
+    const textos = trechosDe(g)
+    if (trechosOriginais.get(g.id) === textos.join('\n') && embeddings.trechos[g.id]) trechos[g.id] = embeddings.trechos[g.id]
+    else if (vectors[g.id]) faltam.push({ id: g.id, textos })
+  }
+  const ineditos = [...new Set(faltam.flatMap((f) => f.textos))].filter((t) => !vetoresProprios.has(t))
+  if (ineditos.length) (await embedder.embed(ineditos)).forEach((v, i) => vetoresProprios.set(ineditos[i], v))
+  for (const f of faltam) trechos[f.id] = f.textos.map((t) => vetoresProprios.get(t)!)
+  return { ...embeddings, vectors, trechos }
 }
 
 /** Fusão por posição (Reciprocal Rank Fusion): junta as duas listas sem precisar calibrar as notas. */
@@ -60,6 +79,35 @@ export function semanticRanking(queryVector: number[], embeddings: GuideEmbeddin
   return Object.entries(embeddings.vectors)
     .map(([id, v]) => ({ id, sim: cosine(queryVector, v) }))
     .sort((a, b) => b.sim - a.sim)
+}
+
+export interface Pesos { guia: number; trecho: number; palavras: number }
+/** Escolhidos com as 40 perguntas do conjunto "pesos", sem olhar as de teste. Rode `EMBED=1 PESOS=1 npm run eval` para refazer a escolha. */
+export const PESOS: Pesos = { guia: 0.4, trecho: 0.4, palavras: 0.2 }
+
+const entreZeroEUm = (vs: number[]) => {
+  const min = Math.min(...vs), max = Math.max(...vs)
+  return vs.map((v) => (max > min ? (v - min) / (max - min) : 0))
+}
+
+/**
+ * Segunda etapa da busca: olha de novo só os guias que a primeira separou e compara a pergunta com cada trecho deles.
+ * Um guia sobe quando um trecho responde bem, mesmo que o resto dele fale de outra coisa.
+ */
+export function reordenar(hits: SearchHit[], queryVector: number[], embeddings: GuideEmbeddings, pesos = PESOS): SearchHit[] {
+  const { trechos } = embeddings
+  if (!trechos || hits.length < 2) return hits
+  const guia = entreZeroEUm(hits.map((h) => h.semantic ?? 0))
+  const trecho = entreZeroEUm(hits.map((h) => Math.max(0, ...(trechos[h.guide.id] ?? []).map((v) => cosine(queryVector, v)))))
+  const palavras = entreZeroEUm(hits.map((h) => h.contributions.reduce((s, c) => s + c.score, 0)))
+  return hits
+    .map((h, i) => ({ ...h, score: pesos.guia * guia[i] + pesos.trecho * trecho[i] + pesos.palavras * palavras[i] }))
+    .sort((a, b) => b.score - a.score)
+}
+
+/** As duas etapas: a híbrida separa os candidatos e a segunda decide a ordem. */
+export function buscaEmDuasEtapas(query: string, queryVector: number[], index: SearchIndex, guides: Guide[], embeddings: GuideEmbeddings, limit = 5): SearchHit[] {
+  return reordenar(hybridSearch(query, queryVector, index, guides, embeddings, 20), queryVector, embeddings).slice(0, limit)
 }
 
 export function hybridSearch(

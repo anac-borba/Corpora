@@ -2,7 +2,7 @@ import type { Answer, SearchHit } from '../types'
 import { anonymize } from './anonymize'
 import { pedirAoGemini } from './gemini'
 import { confidence, type SearchIndex } from './search'
-import { comGuiasProprios, getBrowserEmbedder, hybridSearch, loadGuideEmbeddings, queryText } from './semantic'
+import { comGuiasProprios, buscaEmDuasEtapas, getBrowserEmbedder, loadGuideEmbeddings, queryText } from './semantic'
 import type { Guide } from '../types'
 import type { Settings } from './store'
 
@@ -76,7 +76,7 @@ export async function retrieve(query: string, index: SearchIndex, settings: Sett
       if (embeddings) {
         const embedder = await getBrowserEmbedder(ctx.onModelProgress)
         const [vector] = await embedder.embed([queryText(query)])
-        return { hits: hybridSearch(query, vector, index, ctx.guides, await comGuiasProprios(ctx.guides, embeddings, embedder), 5), mode: 'hibrida' as const }
+        return { hits: buscaEmDuasEtapas(query, vector, index, ctx.guides, await comGuiasProprios(ctx.guides, embeddings, embedder), 5), mode: 'hibrida' as const }
       }
     } catch {
     }
