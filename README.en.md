@@ -39,7 +39,7 @@ The idea came from my support internship at a SaaS company, where answers were s
 
 On the tuning set, all four score between 95.8% and 100% Top-1 and 100% Top-3.
 
-The gap between sets is expected: test questions use words that are not in the guides. On them, the keyword part of the hybrid search pushes wrong guides up, and the second stage fixes that. On the 40 weight questions, which are harder, Top-1 went from 50% with hybrid to 60% with two stages. The model gives slightly different results on each computer. Keyword search is still the default, because it is instant and downloads nothing. With 26 questions, one question is worth 3.8 points, so the differences are indicative, not final. Numbers generated in CI on 2026-12-30.
+The gap between sets is expected: test questions use words that are not in the guides. On them, the keyword part of the hybrid search pushes wrong guides up, and the second stage fixes that. On the 40 weight questions, which are harder, Top-1 went from 50% with hybrid to 60% with two stages. The model gives slightly different results on each computer: in another run, hybrid got 73.1% and two stages 76.9%. In both, the difference on the test set was one question. Keyword search is still the default, because it is instant and downloads nothing. With 26 questions, one question is worth 3.8 points, so the differences are indicative, not final. Numbers generated in CI on 2026-12-30.
 
 ## Quality
 

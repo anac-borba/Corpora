@@ -6,7 +6,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [2.6.0] - 2026-12-30
 ### Adicionado
-- Busca em duas etapas: a híbrida separa os candidatos, e a segunda etapa compara a pergunta com cada trecho deles. No conjunto de teste, o acerto em 1º lugar foi de 76,9% para 80,8%.
+- Busca em duas etapas: a híbrida separa os candidatos, e a segunda etapa compara a pergunta com cada trecho deles. O acerto em 1º lugar subiu de 50% para 60% nas perguntas dos pesos e em uma pergunta a mais (de 26) no teste.
 - Servidor MCP (`corpora-mcp.mjs`) para o Claude e outros programas consultarem os guias, só para leitura.
 - 40 perguntas novas na avaliação, usadas só para escolher os pesos da segunda etapa.
 ### Segurança
