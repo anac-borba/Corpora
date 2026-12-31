@@ -122,6 +122,7 @@ export function hybridSearch(
   const existentes = new Set(guides.map((g) => g.id))
   const semantic = semanticRanking(queryVector, embeddings).filter((s) => existentes.has(s.id)).slice(0, 20)
   const sims = new Map(semantic.map((s) => [s.id, s.sim]))
+  const media = semantic.reduce((s, x) => s + x.sim, 0) / Math.max(semantic.length, 1)
   const fused = rrf([lexical.map((h) => h.guide.id), semantic.map((s) => s.id)])
   const byId = new Map(lexical.map((h) => [h.guide.id, h]))
   return [...fused.entries()]
@@ -136,6 +137,7 @@ export function hybridSearch(
         matched: lex?.matched ?? [],
         contributions: lex?.contributions ?? [],
         semantic: sims.get(id),
+        destaque: sims.has(id) ? sims.get(id)! - media : undefined,
       }
     })
 }

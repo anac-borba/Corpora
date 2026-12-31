@@ -45,11 +45,11 @@ function pontos(xs: Exemplo[], limites: Limites): number {
 }
 
 function calibrar(buscar: Buscar, semantica: boolean) {
-  const xs = exemplos(buscar, ['tune', 'pesos'], 'calibrar'), tentativas: { cobertura: number; sentido?: number; pontos: number }[] = []
+  const xs = exemplos(buscar, ['tune', 'pesos'], 'calibrar'), tentativas: { cobertura: number; destaque?: number; pontos: number }[] = []
   for (let c = 0; c <= 20; c++) {
     const cobertura = c / 20
-    if (!semantica) tentativas.push({ cobertura, pontos: pontos(xs, { ...LIMITES, cobertura }) })
-    else for (let s = 80; s <= 96; s++) tentativas.push({ cobertura, sentido: s / 100, pontos: pontos(xs, { ...LIMITES, semantica: { cobertura, sentido: s / 100 } }) })
+    if (c && !semantica) tentativas.push({ cobertura, pontos: pontos(xs, { ...LIMITES, cobertura }) })
+    if (c && semantica) for (let d = 2; d <= 40; d++) tentativas.push({ cobertura, destaque: d / 200, pontos: pontos(xs, { ...LIMITES, hibrida: { cobertura, destaque: d / 200 } }) })
   }
   tentativas.sort((a, b) => b.pontos - a.pontos)
   for (const t of tentativas.slice(0, 12)) console.log('LIMITE', JSON.stringify(t))

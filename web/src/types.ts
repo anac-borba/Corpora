@@ -35,6 +35,8 @@ export interface SearchHit {
   contributions: { term: string; score: number }[]
   /** Similaridade de sentido (0 a 1), quando a busca semântica está ligada. */
   semantic?: number
+  /** Quanto o sentido deste guia está mais perto da pergunta que a média dos outros. */
+  destaque?: number
 }
 
 export interface Answer {
