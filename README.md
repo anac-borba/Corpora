@@ -34,6 +34,8 @@ A ideia nasceu do meu estágio em suporte técnico num SaaS, onde as respostas f
 - **Busca híbrida opcional**: um modelo de embeddings (multilingual-e5-small) roda no próprio navegador e entende o sentido da frase; o resultado é fundido ao BM25 por Reciprocal Rank Fusion. Depois, uma segunda etapa compara a pergunta com cada trecho dos guias que sobraram e decide a ordem.
 - **Conexão com assistentes de IA (MCP)**: o Claude e outros programas consultam os seus guias, só para leitura. Veja [como ligar](#ligar-ao-claude-por-mcp).
 - **Busca BM25 por campos**, com normalização de português (acentos, plurais, `check-in`), sinônimos do domínio ("robô" → chatbot, "reembolso" → estorno) e explicação de quais termos bateram.
+- **Diz quando não sabe**: se nenhum guia cobre a pergunta, ele mostra o mais parecido sem afirmar nada e anota em "Para estudar". [Veja o quanto ele acerta nisso](#quando-ele-diz-que-não-sabe).
+- **Sincronia entre aparelhos, sem servidor**: guias, notas e métricas vão num arquivo cifrado, que só abre com a senha. No Chrome e no Edge, basta deixar o arquivo numa pasta que os aparelhos veem.
 - **Resposta com fontes e confiança**: cita os guias usados e calcula a confiança pela cobertura da pergunta e pela distância entre o 1º e o 2º resultado.
 - **Duas formas de responder, ambas grátis**: local (offline, só com os guias) ou com a camada gratuita do Gemini, usando a chave da própria pessoa. Se a IA falhar, cai para a local e diz o motivo.
 - **Aviso de erro sem dados**: se a versão web quebrar, ela manda ao meu [monitor de erros](https://github.com/anac-borba/monitor-de-erros) só o tipo do erro, a mensagem sem os trechos entre aspas e o ponto do código. Perguntas, guias e cliques não vão.
@@ -65,9 +67,22 @@ No conjunto de ajuste, as quatro ficam entre 95,8% e 100% no Top-1 e acertam 100
 
 A diferença entre os conjuntos é esperada: as perguntas de teste foram escritas com palavras que não estão nos guias, como "maquininha" no lugar de "cartão". Nelas, a parte por palavras da híbrida empurra para cima guias errados, e a segunda etapa corrige isso. Nas 40 perguntas dos pesos, ainda mais difíceis, o acerto em 1º lugar foi de 50% na híbrida para 60% com as duas etapas. O modelo dá resultados um pouco diferentes em cada computador: em outra rodada, a híbrida ficou em 73,1% e as duas etapas em 76,9%. Nas duas, a diferença no teste foi de uma pergunta. Mesmo assim, a busca por palavras continua sendo o padrão, porque é instantânea e não baixa nada. Com 26 perguntas, uma pergunta vale 3,8 pontos, então as diferenças são indicativas, não definitivas. Números gerados no CI em 30/12/2026, também na aba **Avaliação da IA**.
 
+### Quando ele diz que não sabe
+
+Uma busca sempre acha um guia mais parecido, mesmo que o assunto seja outro. Escrevi 60 perguntas que nenhum guia responde: metade parece pergunta de clínica ("como mudo a foto do animal na ficha") e metade não tem nada a ver. Trinta serviram para escolher o limite e as outras trinta, só para medir, junto com as 26 de teste:
+
+| Busca | Acerto quando responde | Respondeu errado | Recusou o que não tem |
+|---|---|---|---|
+| Por palavras | @P_ACERTO | @P_ERR de 26 | @P_REC de 30 |
+| Duas etapas | @D_ACERTO | @D_ERR de 26 | @D_REC de 30 |
+
+Sem o limite, respondendo tudo, o acerto nessas 56 seria @P_SEM e @D_SEM. O preço é a cautela: das 26 perguntas que têm guia, ele responde certo @P_OK e @D_OK, e nas outras mostra os parecidos sem afirmar. O limite olha quantas palavras importantes da pergunta estão no guia e, na busca completa, o quanto o sentido dele se destaca dos outros.
+
+Todas as perguntas ainda são minhas. Falta medir com [perguntas escritas por outras pessoas](web/eval/PERGUNTAS.md).
+
 ## Qualidade
 
-- **107 testes de unidade** cobrindo busca, conexão MCP, anonimização, respostas, rascunho, editor, métricas, validação de dados e tela de erro (~86% das linhas da camada de lógica; o selo mostra o número atual).
+- **115 testes de unidade** cobrindo busca, conexão MCP, anonimização, respostas, rascunho, editor, métricas, validação de dados e tela de erro (~86% das linhas da camada de lógica; o selo mostra o número atual).
 - **Testes de ponta a ponta com Playwright** em desktop e celular: um navegador de verdade clica nas perguntas de exemplo, gera rascunho, cria um guia e usa o Ctrl+K a cada commit.
 - **Lint, checagem de tipos, avaliação da busca e Lighthouse** no CI. Em pull requests, o app buildado fica disponível para baixar como prévia.
 
@@ -94,6 +109,8 @@ web/                 App React + TypeScript + Vite
   src/lib/text.ts      normalização, stemming, sinônimos
   src/lib/search.ts    índice BM25F e confiança
   src/lib/semantic.ts  embeddings, fusão RRF e segunda etapa
+  src/lib/sabe.ts      quando responder e quando dizer que não sabe
+  src/lib/sincronia.ts junção e cifra do arquivo entre aparelhos
   src/lib/anonymize.ts remoção de dados pessoais
   src/lib/ai.ts        provedores de resposta (local / Gemini)
   src/lib/store.ts     persistência local atrás de uma interface

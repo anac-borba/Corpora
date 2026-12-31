@@ -53,7 +53,7 @@ export function Aparelhos({ onChanged }: { onChanged: () => void }) {
             Senha da sincronia
             <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="off" aria-describedby="senha-dica" />
           </label>
-          <p className="muted small" id="senha-dica">Use a mesma em todos, com pelo menos {MIN_SENHA} letras. Sem ela, ninguém abre o arquivo, nem eu.</p>
+          <p className="muted small" id="senha-dica">Use a mesma em todos, com pelo menos {MIN_SENHA} letras. Sem ela, ninguém abre o arquivo.</p>
           <div className="row-btns">
             {guardaArquivo() ? (
               <>

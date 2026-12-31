@@ -51,11 +51,11 @@ test('aba de avaliação mostra os números do conjunto de teste', async ({ page
 })
 
 test('leva os guias de um aparelho para outro num arquivo cifrado', async ({ page, browser }) => {
-  const semSeletor = () => { delete (window as { showSaveFilePicker?: unknown }).showSaveFilePicker; Object.defineProperty(navigator, 'canShare', { value: undefined }) }
+  const semSeletor = () => { Object.defineProperty(window, 'showSaveFilePicker', { value: undefined }); Object.defineProperty(navigator, 'canShare', { value: undefined }) }
   await page.addInitScript(semSeletor)
-  await page.goto('./#novo')
   await page.evaluate(() => localStorage.setItem('corpora.notes', JSON.stringify({ 'app-notificacoes': 'nota do primeiro' })))
   await page.goto('./#config')
+  await page.reload()
   await page.getByLabel('Senha da sincronia').fill('senha dos dois aparelhos')
   const [arquivo] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Levar daqui' }).click()])
 
@@ -76,7 +76,7 @@ test('leva os guias de um aparelho para outro num arquivo cifrado', async ({ pag
 
 test('diz que não sabe quando nenhum guia responde', async ({ page }) => {
   await page.goto('./')
-  await page.getByLabel('Pergunta').fill('como programo a cirurgia com anestesista de fora do horário')
+  await page.getByLabel('Pergunta', { exact: true }).fill('o microchip do animal não está sendo aceito no cadastro')
   await page.getByRole('button', { name: 'Enviar' }).click()
   await expect(page.getByText('não respondem isso com segurança')).toBeVisible()
   await expect(page.getByText('Confiança', { exact: true })).toHaveCount(0)

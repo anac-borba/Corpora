@@ -28,7 +28,7 @@ it('na híbrida, palavras e sentido somam', () => {
 })
 
 it('quando não sabe, mostra o parecido sem os passos e manda estudar', () => {
-  const q = 'como programo a cirurgia com anestesista de fora do horário', a = localAnswer(q, index.search(q), 'bm25', false)
+  const q = 'o microchip do animal não está sendo aceito no cadastro', a = localAnswer(q, index.search(q), 'bm25', false)
   expect(a.naoSei).toBe(true)
   expect(a.text).toMatch(/não respondem/)
   expect(a.text).not.toMatch(/^1\./m)

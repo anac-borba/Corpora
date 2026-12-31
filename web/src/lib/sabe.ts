@@ -4,7 +4,7 @@ import type { SearchIndex } from './search'
 export interface Limites { cobertura: number; hibrida: { cobertura: number; destaque: number } }
 
 /** Escolhidos com as perguntas de ajuste, de pesos e as 30 de calibração, sem olhar as de teste. Rode `EMBED=1 CALIBRAR=1 npm run eval` para refazer. */
-export const LIMITES: Limites = { cobertura: 0.3, hibrida: { cobertura: 0.3, destaque: 0.16 } }
+export const LIMITES: Limites = { cobertura: 0.3, hibrida: { cobertura: 0.3, destaque: 0.18 } }
 
 export interface Sinais { cobertura: number; destaque?: number }
 
