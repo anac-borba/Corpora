@@ -4,7 +4,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 ### Adicionado
-- O Corpora diz quando não sabe, em vez de responder com o guia mais parecido. O limite foi escolhido e medido com 60 perguntas que nenhum guia responde, e a aba de avaliação mostra o resultado.
+- O Corpora diz quando não sabe, em vez de responder com o guia mais parecido. O limite foi escolhido e medido com 80 perguntas que nenhum guia responde, e a aba de avaliação mostra o resultado.
 - Sincronia entre aparelhos por um arquivo cifrado, sem servidor. Em cada guia vale a mudança mais nova, e apagar também passa para os outros.
 - Roteiro para pedir perguntas de teste a outras pessoas (`web/eval/PERGUNTAS.md`).
 

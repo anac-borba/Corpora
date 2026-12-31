@@ -69,14 +69,16 @@ A diferença entre os conjuntos é esperada: as perguntas de teste foram escrita
 
 ### Quando ele diz que não sabe
 
-Uma busca sempre acha um guia mais parecido, mesmo que o assunto seja outro. Escrevi 60 perguntas que nenhum guia responde: metade parece pergunta de clínica ("como mudo a foto do animal na ficha") e metade não tem nada a ver. Trinta serviram para escolher o limite e as outras trinta, só para medir, junto com as 26 de teste:
+Uma busca sempre acha um guia mais parecido, mesmo que o assunto seja outro. Escrevi 80 perguntas que nenhum guia responde. Umas parecem pergunta de clínica ("como mudo a foto do animal na ficha") e outras não têm nada a ver. Cinquenta serviram para escolher o limite e as outras trinta, só para medir, junto com as 26 de teste:
 
 | Busca | Acerto quando responde | Respondeu errado | Recusou o que não tem |
 |---|---|---|---|
-| Por palavras | 71,4% | 0 de 26 | 26 de 30 |
-| Duas etapas | 72,2% | 1 de 26 | 26 de 30 |
+| Por palavras | 100% | 0 de 26 | 30 de 30 |
+| Duas etapas | 86,7% | 0 de 26 | 28 de 30 |
 
-Sem o limite, respondendo tudo, o acerto nessas 56 seria 32,1% e 37,5%. O preço é a cautela: das 26 perguntas que têm guia, ele responde certo 10 na primeira e 13 na segunda. Nas outras, quase sempre, mostra os parecidos sem afirmar. O limite olha quantas palavras importantes da pergunta estão no guia e, na busca completa, o quanto o sentido dele se destaca dos outros.
+Sem o limite, respondendo tudo, o acerto nessas 56 seria 32,1% e 41,1%. O preço é a cautela: das 26 perguntas que têm guia, ele responde certo 9 na primeira e 13 na segunda. Nas outras, quase sempre, mostra os parecidos sem afirmar. O limite olha quantas palavras importantes da pergunta estão no guia, exige que ao menos uma esteja no título ou nas palavras-chave e, na busca completa, o quanto o sentido dele se destaca dos outros.
+
+Na primeira medida, quatro perguntas gerais passavam, como "quando começa o carnaval". Acrescentei outras do mesmo tipo à calibração, sem repetir as de teste, e refiz a escolha. Como eu já tinha visto as que passavam, essa segunda medida é um pouco otimista.
 
 Todas as perguntas ainda são minhas. Falta medir com [perguntas escritas por outras pessoas](web/eval/PERGUNTAS.md).
 
