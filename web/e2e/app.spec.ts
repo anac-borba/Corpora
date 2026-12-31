@@ -76,7 +76,7 @@ test('leva os guias de um aparelho para outro num arquivo cifrado', async ({ pag
 
 test('diz que não sabe quando nenhum guia responde', async ({ page }) => {
   await page.goto('./')
-  await page.getByLabel('Pergunta', { exact: true }).fill('o microchip do animal não está sendo aceito no cadastro')
+  await page.getByLabel('Pergunta', { exact: true }).fill('quero emitir o atestado de óbito do paciente')
   await page.getByRole('button', { name: 'Enviar' }).click()
   await expect(page.getByText('não respondem isso com segurança')).toBeVisible()
   await expect(page.getByText('Confiança', { exact: true })).toHaveCount(0)

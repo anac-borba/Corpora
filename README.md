@@ -46,9 +46,9 @@ A ideia nasceu do meu estágio em suporte técnico num SaaS, onde as respostas f
 
 ## Como sei que a busca funciona
 
-`web/eval/` tem 90 perguntas fictícias, escritas para este projeto, com o guia esperado. O script mede **Top-1**, **Top-3** e **MRR** a cada commit, compara a busca por palavras com a híbrida e publica o resultado na aba **Avaliação da IA** da demo. Se o Top-3 da busca por palavras cair abaixo de 75%, o build falha.
+`web/eval/` tem 250 perguntas fictícias com o guia esperado e outras 174 que nenhum guia responde. O script mede **Top-1**, **Top-3** e **MRR** a cada commit, compara a busca por palavras com a híbrida e publica o resultado na aba **Avaliação da IA** da demo. Se o Top-3 da busca por palavras cair abaixo de 75%, o build falha.
 
-As perguntas são divididas em três conjuntos:
+As que têm guia são divididas em dois conjuntos:
 
 - **Ajuste (170):** usadas para escolher sinônimos, falas, pesos e limites. São 90 minhas e as 80 da primeira leva escrita por outro modelo de IA.
 - **Teste (80):** a segunda leva do outro modelo, **nunca usada para ajustar nada**.

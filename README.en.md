@@ -28,20 +28,26 @@ The idea came from my support internship at a SaaS company, where answers were s
 
 ## How I know the search works
 
-`web/eval/` has 90 fictional questions, written for this project, with the expected guide, split into three sets: **tuning (24)**, used to choose synonyms and stop words, **weights (40)**, used only to choose the weights of the second stage, and **test (26)**, written before running the search, with different words from the guides, and never used to tune anything.
+Whoever writes a question knowing what the guide says uses the same words, and the score looks better than it is. So another AI model writes the test questions ([`web/eval/escrever.mjs`](web/eval/escrever.mjs), on GitHub Actions). It gets only the situation, never the guides, and plays a receptionist in a hurry, a vet, the clinic owner or someone in their first week. Every question goes in, even the confusing ones.
 
-**Test** set (26 new questions):
+The first batch (Gemma 3) showed what was missing, and became tuning data together with 90 questions of mine. I froze the limits and only then measured with a second batch (Qwen 2.5), never used to tune anything: 80 questions that have a guide and 48 that do not.
 
 | Search | Top-1 | Top-3 | MRR |
 |---|---|---|---|
-| Keywords (BM25 + synonyms) | 69.2% | 80.8% | 0.751 |
-| Meaning only (embeddings) | 80.8% | **96.2%** | 0.865 |
-| Hybrid (both) | 76.9% | 88.5% | 0.844 |
-| Two stages (hybrid, then reordering by passage) | **80.8%** | 92.3% | **0.873** |
+| Keywords (BM25 + synonyms) | 71.3% | 87.5% | 0.787 |
+| Meaning only (embeddings) | 65.0% | 85.0% | 0.750 |
+| Hybrid (both) | 75.0% | 87.5% | 0.827 |
+| Two stages (hybrid, then reordering by passage) | **81.3%** | **92.5%** | **0.873** |
 
-On the tuning set, all four score between 95.8% and 100% Top-1 and 100% Top-3.
+Corpora also says when it does not know, and has a middle answer, "this seems to be it, please check", which shows the steps:
 
-The gap between sets is expected: test questions use words that are not in the guides. On them, the keyword part of the hybrid search pushes wrong guides up, and the second stage fixes that. On the 40 weight questions, which are harder, Top-1 went from 50% with hybrid to 60% with two stages. The model gives slightly different results on each computer: in another run, hybrid got 73.1% and two stages 76.9%. In both, the difference on the test set was one question. Keyword search is still the default, because it is instant and downloads nothing. With 26 questions, one question is worth 3.8 points, so the differences are indicative, not final. Numbers generated in CI on 2026-12-30.
+| Search | Answers, right | Answers, wrong | "Seems to be it", and it was | Answers with no guide |
+|---|---|---|---|---|
+| Keywords, before | 17 of 80 | 2 of 80 | did not exist | 0 of 48 |
+| Keywords, now | 40 of 80 | 2 of 80 | 7 | 5 of 48 |
+| Two stages, now | 35 of 80 | 1 of 80 | 21 | 0 of 48 |
+
+The middle answer also shows up on questions with no guide: 5 of 48 with keywords and 10 of 48 with two stages. Keyword search is still the default, because it is instant and downloads nothing. The questions come from a model, not from people, so they show a trend, not real use. Numbers generated in CI.
 
 ## Quality
 
