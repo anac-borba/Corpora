@@ -1,5 +1,5 @@
 import type { Guide, SearchHit } from '../types'
-import { queryTerms, tokenize } from './text'
+import { queryTerms, stem, SYNONYMS, tokenize } from './text'
 
 type Field = 'title' | 'keywords' | 'summary' | 'body'
 
@@ -44,6 +44,24 @@ export class SearchIndex {
     const n = this.docs.length
     const df = this.df.get(term) ?? 0
     return Math.log(1 + (n - df + 0.5) / (df + 0.5))
+  }
+
+  /**
+   * De 0 a 1, quanto da pergunta o guia cobre. Uma palavra rara pesa mais, e uma que não está em guia nenhum pesa como a mais rara de todas:
+   * é ela que mostra que o assunto é outro.
+   */
+  cobertura(query: string, guideId: string): number {
+    const doc = this.docs.find((d) => d.guide.id === guideId)
+    const palavras = [...new Set(tokenize(query))]
+    if (!doc || !palavras.length) return 0
+    let total = 0, achado = 0
+    for (const p of palavras) {
+      const formas = [p, ...(SYNONYMS[p] ?? []).map(stem)]
+      const peso = Math.min(...formas.map((f) => this.idf(f)))
+      total += peso
+      if (formas.some((f) => doc.tf.has(f))) achado += peso
+    }
+    return achado / total
   }
 
   search(query: string, limit = 5): SearchHit[] {

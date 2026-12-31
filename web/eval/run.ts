@@ -1,12 +1,19 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { guides } from '../src/data/guides'
+import type { SearchHit } from '../src/types'
+import { LIMITES, sabeResponder, sinais, type Limites, type Sinais } from '../src/lib/sabe'
 import { SearchIndex } from '../src/lib/search'
 import { buscaEmDuasEtapas, hybridSearch, MODEL, passageText, PESOS, queryText, reordenar, semanticRanking, trechosDe, type GuideEmbeddings } from '../src/lib/semantic'
 
 interface Case { q: string; expected: string; split: 'tune' | 'test' | 'pesos' }
 interface Result { name: string; split: Case['split']; n: number; top1: number; top3: number; mrr: number; misses: { q: string; expected: string; got: string; pos: number }[] }
 
+interface Fora { q: string; split: 'calibrar' | 'teste' }
+interface Sabe { name: string; certas: number; dentro: number; erradas: number; recusadas: number; fora: number; semLimite: number; comLimite: number; escaparam: string[]; caladas: string[] }
+interface Exemplo { q: string; certo: boolean | null; sinais: Sinais }
+
 const MIN_TOP3 = 0.75
+const fora = JSON.parse(readFileSync(new URL('./fora.json', import.meta.url), 'utf8')) as Fora[]
 const cases = JSON.parse(readFileSync(new URL('./cases.json', import.meta.url), 'utf8')) as Case[]
 const index = new SearchIndex(guides)
 
@@ -26,6 +33,40 @@ function evaluate(name: string, split: Case['split'], rank: (q: string) => strin
   return { name, split, n, top1: top1 / n, top3: top3 / n, mrr: rr / n, misses }
 }
 
+type Buscar = (q: string) => SearchHit[]
+const exemplos = (buscar: Buscar, splits: Case['split'][], deFora: Fora['split']): Exemplo[] => [
+  ...cases.filter((c) => splits.includes(c.split)).map((c) => { const h = buscar(c.q); return { q: c.q, certo: h[0]?.guide.id === c.expected, sinais: sinais(c.q, h, index) } }),
+  ...fora.filter((f) => f.split === deFora).map((f) => ({ q: f.q, certo: null, sinais: sinais(f.q, buscar(f.q), index) })),
+]
+
+/** Uma resposta certa ou um "não sei" merecido soma um ponto, e uma resposta errada tira um. */
+function pontos(xs: Exemplo[], limites: Limites): number {
+  return xs.reduce((s, x) => s + (sabeResponder(x.sinais, limites) ? (x.certo ? 1 : -1) : x.certo === null ? 1 : 0), 0)
+}
+
+function calibrar(buscar: Buscar, semantica: boolean) {
+  const xs = exemplos(buscar, ['tune', 'pesos'], 'calibrar'), tentativas: { cobertura: number; sentido?: number; pontos: number }[] = []
+  for (let c = 0; c <= 20; c++) {
+    const cobertura = c / 20
+    if (!semantica) tentativas.push({ cobertura, pontos: pontos(xs, { ...LIMITES, cobertura }) })
+    else for (let s = 80; s <= 96; s++) tentativas.push({ cobertura, sentido: s / 100, pontos: pontos(xs, { ...LIMITES, semantica: { cobertura, sentido: s / 100 } }) })
+  }
+  tentativas.sort((a, b) => b.pontos - a.pontos)
+  for (const t of tentativas.slice(0, 12)) console.log('LIMITE', JSON.stringify(t))
+}
+
+function medirSabe(name: string, buscar: Buscar): Sabe {
+  const xs = exemplos(buscar, ['test'], 'teste'), dentro = xs.filter((x) => x.certo !== null), deFora = xs.filter((x) => x.certo === null)
+  const respondeu = xs.filter((x) => sabeResponder(x.sinais)), certas = respondeu.filter((x) => x.certo).length
+  return {
+    name, certas, dentro: dentro.length, erradas: respondeu.filter((x) => x.certo === false).length, recusadas: deFora.filter((x) => !sabeResponder(x.sinais)).length, fora: deFora.length,
+    semLimite: dentro.filter((x) => x.certo).length / xs.length, comLimite: respondeu.length ? certas / respondeu.length : 0,
+    escaparam: respondeu.filter((x) => x.certo === null).map((x) => x.q), caladas: dentro.filter((x) => x.certo && !sabeResponder(x.sinais)).map((x) => x.q),
+  }
+}
+const sabe: Sabe[] = [medirSabe('Por palavras', (q) => index.search(q, 5))]
+if (process.env.CALIBRAR) calibrar((q) => index.search(q, 5), false)
+
 const bm25 = (q: string) => index.search(q, 10).map((h) => h.guide.id)
 const results: Result[] = [evaluate('BM25 + sinônimos', 'test', bm25), evaluate('BM25 + sinônimos', 'tune', bm25), evaluate('BM25 + sinônimos', 'pesos', bm25)]
 
@@ -42,14 +83,18 @@ if (process.env.EMBED) {
     const trechos = Object.fromEntries(guides.map((g, i) => [g.id, vTrechos.splice(0, textos[i].length)]))
     const embeddings: GuideEmbeddings = { model: MODEL, vectors: Object.fromEntries(guides.map((g, i) => [g.id, vecs[i]])), trechos }
     writeFileSync(new URL('../public/embeddings.json', import.meta.url), JSON.stringify(embeddings))
-    const qvecs = await embed(cases.map((c) => queryText(c.q)))
-    const byQ = new Map(cases.map((c, i) => [c.q, qvecs[i]]))
+    const qvecs = await embed([...cases, ...fora].map((c) => queryText(c.q)))
+    const byQ = new Map([...cases, ...fora].map((c, i) => [c.q, qvecs[i]]))
     const hyb = (q: string) => hybridSearch(q, byQ.get(q)!, index, guides, embeddings, 10).map((h) => h.guide.id)
     const sem = (q: string) => semanticRanking(byQ.get(q)!, embeddings).slice(0, 10).map((x) => x.id)
     const duas = (q: string) => buscaEmDuasEtapas(q, byQ.get(q)!, index, guides, embeddings, 10).map((h) => h.guide.id)
     const versoes = [['Híbrida (BM25 + embeddings)', hyb], ['Só embeddings', sem], ['Duas etapas (híbrida e reordenação por trecho)', duas]] as const
     results.splice(1, 0, ...versoes.map(([n, f]) => evaluate(n, 'test', f)))
     for (const split of ['tune', 'pesos'] as const) results.push(...versoes.map(([n, f]) => evaluate(n, split, f)))
+
+    const completa: Buscar = (q) => buscaEmDuasEtapas(q, byQ.get(q)!, index, guides, embeddings, 5)
+    sabe.push(medirSabe('Duas etapas', completa))
+    if (process.env.CALIBRAR) calibrar(completa, true)
 
     if (process.env.PESOS) {
       const tentativas = []
@@ -80,6 +125,15 @@ const report = [
   '|---|---|---|---|---|',
   ...results.map((r) => `| ${r.name} | ${CONJUNTO[r.split]} (${r.n}) | ${pct(r.top1)} | ${pct(r.top3)} | ${r.mrr.toFixed(3)} |`),
   '',
+  '## Quando ele diz que não sabe',
+  '',
+  `As ${fora.filter((f) => f.split === 'teste').length} perguntas de teste sem resposta nos guias, junto com as de teste que têm.`,
+  '',
+  '| Busca | Certas entre as que respondeu | Respondeu certo | Respondeu errado | Recusou o que não tem nos guias |',
+  '|---|---|---|---|---|',
+  ...sabe.map((s) => `| ${s.name} | ${pct(s.comLimite)} (seria ${pct(s.semLimite)} respondendo tudo) | ${s.certas} de ${s.dentro} | ${s.erradas} de ${s.dentro} | ${s.recusadas} de ${s.fora} |`),
+  '',
+  ...sabe.flatMap((s) => [`**${s.name}.** Respondeu sem ter o guia: ${s.escaparam.join('; ') || 'nenhuma'}. Tinha o guia certo e não confiou: ${s.caladas.join('; ') || 'nenhuma'}.`, '']),
   ...results.flatMap((r) => [
     `## Onde errou: ${r.name} · ${CONJUNTO[r.split].toLowerCase()}`,
     '',
@@ -94,7 +148,7 @@ const report = [
 writeFileSync(new URL('./report.md', import.meta.url), report)
 writeFileSync(
   new URL('../public/eval.json', import.meta.url),
-  JSON.stringify({ cases: cases.length, generatedAt: new Date().toISOString(), results }, null, 1),
+  JSON.stringify({ cases: cases.length, generatedAt: new Date().toISOString(), results, sabe }, null, 1),
 )
 console.log(report)
 

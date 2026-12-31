@@ -21,4 +21,4 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      - run: EMBED=1 PESOS=1 npm run eval
+      - run: EMBED=1 PESOS=1 CALIBRAR=1 npm run eval
