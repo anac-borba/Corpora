@@ -19,6 +19,7 @@ O que pode dar errado, quem faria isso e o que responde. Vale para a versão web
 | Um arquivo importado quebrar o app | Todo guia passa por um esquema antes de entrar, e o que não serve é recusado | `guidesRepo.test.ts`, `schema.test.ts` |
 | Um guia mandar a IA mentir (*prompt injection*) | A IA só escreve texto: não abre telas, não chama ferramentas e não envia nada. A resposta mostra os guias usados, para conferir | Conferência de quem atende |
 | Um programa ligado por MCP mexer nos guias | O servidor só tem ferramentas de leitura, não acessa a internet e só abre o arquivo que você indicou | `mcp/servidor.test.ts` |
+| Alguém pegar o arquivo da sincronia na nuvem | Cifrado com AES-GCM e uma chave tirada da senha com 600 mil rodadas de PBKDF2. Um arquivo alterado é recusado. A chave do Gemini não vai junto | `sincronia.test.ts` |
 | Script de fora ler a chave do Gemini | Política de conteúdo com lista fechada de endereços. A chave vai no cabeçalho, nunca no endereço | `index.html` |
 | Biblioteca com falha conhecida | Verificação a cada envio e toda segunda, com lista de componentes e selo de origem nas versões | `seguranca.yml`, `release.yml` |
 
@@ -27,6 +28,7 @@ O que pode dar errado, quem faria isso e o que responde. Vale para a versão web
 - **Anonimização por padrões.** Nome de pessoa e endereço escritos no meio da frase não são reconhecidos. Em caso de dúvida, use o modo local.
 - **Quem usa o aparelho vê tudo.** Não há senha no app, e a chave do Gemini fica legível no navegador.
 - **A mesma origem.** Os meus sites dividem `anac-borba.github.io`, então uma falha de script em outro deles alcançaria o que o Corpora guarda. Num uso real, ele ficaria num endereço só dele.
-- **Resposta errada com confiança alta.** É o risco mais provável. A nota de confiança e a aba de avaliação ajudam, mas quem responde ao cliente é a pessoa.
+- **Senha fraca na sincronia.** Quem tiver o arquivo pode tentar senhas sem limite. O app pede 12 letras, mas não julga se é uma senha óbvia.
+- **Resposta errada com confiança alta.** O app recusa a maior parte do que não está nos guias, mas não tudo: no teste, 4 de 30 passaram. A nota de confiança e a aba de avaliação ajudam, mas quem responde ao cliente é a pessoa.
 
 Revisado em dezembro de 2026.

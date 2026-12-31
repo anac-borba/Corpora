@@ -73,10 +73,10 @@ Uma busca sempre acha um guia mais parecido, mesmo que o assunto seja outro. Esc
 
 | Busca | Acerto quando responde | Respondeu errado | Recusou o que não tem |
 |---|---|---|---|
-| Por palavras | @P_ACERTO | @P_ERR de 26 | @P_REC de 30 |
-| Duas etapas | @D_ACERTO | @D_ERR de 26 | @D_REC de 30 |
+| Por palavras | 71,4% | 0 de 26 | 26 de 30 |
+| Duas etapas | 72,2% | 1 de 26 | 26 de 30 |
 
-Sem o limite, respondendo tudo, o acerto nessas 56 seria @P_SEM e @D_SEM. O preço é a cautela: das 26 perguntas que têm guia, ele responde certo @P_OK e @D_OK, e nas outras mostra os parecidos sem afirmar. O limite olha quantas palavras importantes da pergunta estão no guia e, na busca completa, o quanto o sentido dele se destaca dos outros.
+Sem o limite, respondendo tudo, o acerto nessas 56 seria 32,1% e 37,5%. O preço é a cautela: das 26 perguntas que têm guia, ele responde certo 10 na primeira e 13 na segunda. Nas outras, quase sempre, mostra os parecidos sem afirmar. O limite olha quantas palavras importantes da pergunta estão no guia e, na busca completa, o quanto o sentido dele se destaca dos outros.
 
 Todas as perguntas ainda são minhas. Falta medir com [perguntas escritas por outras pessoas](web/eval/PERGUNTAS.md).
 
