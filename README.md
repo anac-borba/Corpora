@@ -50,22 +50,19 @@ A ideia nasceu do meu estágio em suporte técnico num SaaS, onde as respostas f
 
 As perguntas são divididas em três conjuntos:
 
-- **Ajuste (24):** usadas para escolher sinônimos e palavras vazias.
-- **Pesos (40):** usadas só para escolher quanto vale cada parte da segunda etapa.
-- **Teste (26):** escritas antes de rodar a busca, com palavras diferentes das que estão nos guias, e **nunca usadas para ajustar nada**.
+- **Ajuste (170):** usadas para escolher sinônimos, falas, pesos e limites. São 90 minhas e as 80 da primeira leva escrita por outro modelo de IA.
+- **Teste (80):** a segunda leva do outro modelo, **nunca usada para ajustar nada**.
 
-Conjunto de **teste** (26 perguntas novas):
+No conjunto de **teste**:
 
 | Busca | Top-1 | Top-3 | MRR |
 |---|---|---|---|
-| Por palavras (BM25 + sinônimos) | 69,2% | 80,8% | 0,751 |
-| Só por significado (embeddings) | 80,8% | **96,2%** | 0,865 |
-| Híbrida (as duas juntas) | 76,9% | 88,5% | 0,844 |
-| Duas etapas (híbrida e reordenação por trecho) | **80,8%** | 92,3% | **0,873** |
+| Por palavras (BM25 + sinônimos) | 71,3% | 87,5% | 0,787 |
+| Só por significado (embeddings) | 65,0% | 85,0% | 0,750 |
+| Híbrida (as duas juntas) | 75,0% | 87,5% | 0,827 |
+| Duas etapas (híbrida e reordenação por trecho) | **81,3%** | **92,5%** | **0,873** |
 
-No conjunto de ajuste, as quatro ficam entre 95,8% e 100% no Top-1 e acertam 100% no Top-3.
-
-A diferença entre os conjuntos é esperada: as perguntas de teste foram escritas com palavras que não estão nos guias, como "maquininha" no lugar de "cartão". Nelas, a parte por palavras da híbrida empurra para cima guias errados, e a segunda etapa corrige isso. Nas 40 perguntas dos pesos, ainda mais difíceis, o acerto em 1º lugar foi de 50% na híbrida para 60% com as duas etapas. O modelo dá resultados um pouco diferentes em cada computador: em outra rodada, a híbrida ficou em 73,1% e as duas etapas em 76,9%. Nas duas, a diferença no teste foi de uma pergunta. Mesmo assim, a busca por palavras continua sendo o padrão, porque é instantânea e não baixa nada. Com 26 perguntas, uma pergunta vale 3,8 pontos, então as diferenças são indicativas, não definitivas. Números gerados no CI em 30/12/2026, também na aba **Avaliação da IA**.
+A busca por palavras continua sendo o padrão, porque é instantânea e não baixa nada. Com 80 perguntas, cada uma vale 1,25 ponto, então diferenças pequenas não querem dizer muito, e o modelo dá resultados um pouco diferentes em cada computador. Os números saem do CI e aparecem também na aba **Avaliação da IA**.
 
 ### Com perguntas que não são minhas
 
@@ -81,7 +78,7 @@ A primeira leva, do Gemma 3, mostrou o que faltava: os guias não tinham as pala
 
 A resposta de meio-termo mostra os passos e pede para conferir. Ela também aparece em perguntas sem guia: 5 de 48 por palavras e 10 de 48 com duas etapas. O custo da mudança está na última coluna: por palavras, ele passou a responder algumas coisas que não estão nos guias, como relatório de faturamento.
 
-O guia certo aparece em 1º lugar em 71% das 80 perguntas por palavras e em 81% com duas etapas. São perguntas de um modelo, e não de pessoas, então mostram uma tendência, não o uso real. Há também um [roteiro para pedir perguntas a pessoas](web/eval/PERGUNTAS.md).
+São perguntas de um modelo, e não de pessoas, então mostram uma tendência, não o uso real. Há também um [roteiro para pedir perguntas a pessoas](web/eval/PERGUNTAS.md).
 
 ## Qualidade
 
