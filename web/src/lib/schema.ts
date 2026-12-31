@@ -16,6 +16,7 @@ export const GuideSchema = z.object({
   summary: z.string().trim().min(1).max(600),
   body: z.string().trim().min(1).max(20000),
   keywords: z.array(z.string().max(60)).max(40),
+  falas: z.array(z.string().max(160)).max(20).optional(),
   updatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 })
 

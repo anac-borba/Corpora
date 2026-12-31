@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react'
 
 interface EvalResult {
   name: string
-  split: 'tune' | 'test' | 'pesos'
+  split: 'tune' | 'antigo' | 'pesos' | 'modelo' | 'pessoas'
   n: number
   top1: number
   top3: number
   mrr: number
   misses: { q: string; expected: string; got: string; pos: number }[]
 }
-interface Sabe { name: string; certas: number; dentro: number; erradas: number; recusadas: number; fora: number; semLimite: number; comLimite: number }
+interface Sabe { name: string; certas: number; dentro: number; erradas: number; recusadas: number; fora: number; semLimite: number; comLimite: number; talvezCertas: number; talvezErradas: number; talvezFora: number }
 interface EvalData {
   cases: number
   generatedAt: string
@@ -27,13 +27,13 @@ export function EvalView() {
       .then(setData)
       .catch(() => setData(null))
   }, [])
-  const test = data?.results.filter((r) => r.split === 'test')
+  const test = data?.results.filter((r) => r.split === 'modelo')
 
   return (
     <section className="page">
       <h1 className="title">Avaliação da busca</h1>
       <p className="muted">
-        Cada commit roda a busca contra perguntas fictícias, escritas para este projeto, e mede se o guia certo
+        Cada commit roda a busca contra perguntas fictícias e mede se o guia certo
         aparece. Estes números são gerados automaticamente no CI, não escritos à mão.
       </p>
       {data === undefined && <p className="muted">Carregando…</p>}
@@ -46,8 +46,8 @@ export function EvalView() {
             <div className="card kpi"><span>Top-3 no teste</span><b>{pct(Math.max(...test.map((r) => r.top3)))}</b></div>
           </div>
           <p className="muted small">
-            Os números abaixo são das {test[0]?.n} perguntas de teste, que nunca foram usadas para ajustar a busca. As outras
-            serviram para escolher sinônimos e pesos, e aparecem no relatório do projeto.
+            Os números abaixo são das {test[0]?.n} perguntas de teste. Outro modelo de IA escreveu cada uma, sabendo só a situação e sem ver os guias. As outras
+            serviram para ajustar a busca, e aparecem no relatório do projeto.
           </p>
           <div className="card">
             <h3>Comparação</h3>
@@ -72,14 +72,14 @@ export function EvalView() {
                 Outras {data.sabe[0].fora} perguntas de teste não têm resposta em nenhum guia. O limite para responder foi escolhido com perguntas diferentes destas.
               </p>
               <table className="tbl">
-                <thead><tr><th>Busca</th><th>Acerto quando responde</th><th>Respondeu errado</th><th>Recusou o que não tem</th></tr></thead>
+                <thead><tr><th>Busca</th><th>Acerto quando responde</th><th>Respondeu errado</th><th>“Parece ser isto”</th><th>Recusou o que não tem</th></tr></thead>
                 <tbody>
                   {data.sabe.map((s) => (
-                    <tr key={s.name}><td>{s.name}</td><td>{pct(s.comLimite)}</td><td>{s.erradas} de {s.dentro}</td><td>{s.recusadas} de {s.fora}</td></tr>
+                    <tr key={s.name}><td>{s.name}</td><td>{pct(s.comLimite)}</td><td>{s.erradas} de {s.dentro}</td><td>{s.talvezCertas} de {s.talvezCertas + s.talvezErradas + s.talvezFora} certas</td><td>{s.recusadas} de {s.fora}</td></tr>
                   ))}
                 </tbody>
               </table>
-              <p className="muted small">O custo: das {data.sabe[0].dentro} perguntas com guia, ele respondeu {data.sabe.map((s) => `${s.certas} (${s.name.toLowerCase()})`).join(' e ')}. Nas outras, mostrou os guias mais parecidos sem afirmar.</p>
+              <p className="muted small">O custo: das {data.sabe[0].dentro} perguntas com guia, ele respondeu {data.sabe.map((s) => `${s.certas} (${s.name.toLowerCase()})`).join(' e ')}. “Parece ser isto” mostra os passos e pede para conferir. No resto, ele só lista os guias mais parecidos.</p>
             </div>
           )}
           {test.map((r) => (

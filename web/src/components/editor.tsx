@@ -13,6 +13,7 @@ export function Editor({ guide, onSaved }: { guide?: Guide; onSaved: () => void 
   const [summary, setSummary] = useState(guide?.summary ?? '')
   const [body, setBody] = useState(guide?.body ?? '## O que acontece\n\n## Como resolver\n1. \n2. \n3. ')
   const [keywords, setKeywords] = useState(guide?.keywords.join(', ') ?? '')
+  const [falas, setFalas] = useState(guide?.falas?.join('\n') ?? '')
   const [errors, setErrors] = useState<string[]>([])
   const [preview, setPreview] = useState(false)
 
@@ -26,7 +27,7 @@ export function Editor({ guide, onSaved }: { guide?: Guide; onSaved: () => void 
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    const data = { title, category, summary, body, keywords: keywords.split(',').map((k) => k.trim()).filter(Boolean) }
+    const data = { title, category, summary, body, keywords: keywords.split(',').map((k) => k.trim()).filter(Boolean), falas: falas.split('\n').map((k) => k.trim()).filter(Boolean) }
     const errs = validateGuide(data)
     setErrors(errs)
     if (errs.length) return
@@ -62,6 +63,10 @@ export function Editor({ guide, onSaved }: { guide?: Guide; onSaved: () => void 
           <small className="muted">Use “## ” para títulos e “1. ” para passos (3 ou mais viram o passo a passo).</small>
         </label>
         <label>Palavras-chave<input value={keywords} onChange={(e) => setKeywords(e.target.value)} placeholder="separadas por vírgula" /></label>
+        <label>
+          Como o cliente fala
+          <textarea className="note" rows={4} value={falas} onChange={(e) => setFalas(e.target.value)} placeholder="Uma frase por linha. Ex.: passou duas vezes na maquininha" />
+        </label>
         {errors.length > 0 && <ul className="errors" role="alert">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
         <div className="row-btns">
           <button type="submit" className="btn primary">Salvar</button>

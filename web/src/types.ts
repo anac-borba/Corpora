@@ -23,6 +23,8 @@ export interface Guide {
   /** Markdown leve: `## título`, listas `1.` e `-`, **negrito** e `código`. */
   body: string
   keywords: string[]
+  /** Como o cliente conta o problema, com as palavras dele. */
+  falas?: string[]
   updatedAt: string
 }
 
@@ -48,6 +50,8 @@ export interface Answer {
   mode: 'bm25' | 'hibrida'
   /** Nenhum guia cobre a pergunta o bastante para responder. */
   naoSei?: boolean
+  /** O guia parece ser o certo, mas a pergunta não dá certeza. */
+  talvez?: boolean
   /** Por que a resposta não veio da IA escolhida. */
   aviso?: string
 }

@@ -125,7 +125,7 @@ export function Home({ index, settings, guides }: { index: SearchIndex; settings
           </div>}
           {result.sources.length > 0 && (
             <div className="sources">
-              <span className="muted small">{result.naoSei ? 'Guias mais parecidos' : 'Guias usados'}</span>
+              <span className="muted small">{result.naoSei || result.talvez ? 'Guias mais parecidos' : 'Guias usados'}</span>
               {result.sources.map((h) => (
                 <a key={h.guide.id} href={`#g/${h.guide.id}`} className="chip">
                   <Glyph cat={catOf(h.guide)} size={16} /> {h.guide.title}
@@ -242,7 +242,7 @@ function Explain({ query, answer: res }: { query: string; answer: Answer }) {
           </div>
         ))}
         <p className="small">
-          {res.naoSei ? <><b>3. Não responde.</b> Faltou no guia mais próximo boa parte das palavras importantes da pergunta. Ela foi para “Para estudar”.</> : <><b>3. Confiança {Math.round(res.confidence * 100)}%.</b> Calculada pela parte da pergunta que o 1º guia cobre e pela distância dele para o 2º. Abaixo do limite, a pergunta vai para “Para estudar”.</>}
+          {res.naoSei ? <><b>3. Não responde.</b> Faltou no guia mais próximo boa parte das palavras importantes da pergunta. Ela foi para “Para estudar”.</> : <><b>3. Confiança {Math.round(res.confidence * 100)}%.</b> Calculada pela parte da pergunta que o 1º guia cobre e pela distância dele para o 2º. Abaixo do limite, a pergunta vai para “Para estudar”.{res.talvez && ' A pergunta tem só parte das palavras do guia, por isso a resposta pede para conferir.'}</>}
         </p>
       </div>
     </details>

@@ -1,9 +1,9 @@
 import type { Guide, SearchHit } from '../types'
 import { queryTerms, stem, SYNONYMS, tokenize } from './text'
 
-type Field = 'title' | 'keywords' | 'summary' | 'body'
+type Field = 'title' | 'keywords' | 'falas' | 'summary' | 'body'
 
-const WEIGHTS: Record<Field, number> = { title: 3, keywords: 2.5, summary: 1.5, body: 1 }
+const WEIGHTS: Record<Field, number> = { title: 3, keywords: 2.5, falas: 2, summary: 1.5, body: 1 }
 const K1 = 1.2
 const B = 0.75
 /** Quanto pesa, na cobertura, uma palavra que não está em guia nenhum. Sai da mesma escolha dos limites (`CALIBRAR=1 npm run eval`). */
@@ -32,6 +32,7 @@ export class SearchIndex {
       const fields: Record<Field, string> = {
         title: guide.title,
         keywords: guide.keywords.join(' '),
+        falas: (guide.falas ?? []).join(' '),
         summary: guide.summary,
         body: guide.body,
       }
@@ -42,7 +43,7 @@ export class SearchIndex {
         }
       }
       for (const term of tf.keys()) this.df.set(term, (this.df.get(term) ?? 0) + 1)
-      return { guide, tf, length, assunto: new Set([...tokenize(fields.title), ...tokenize(fields.keywords)]) }
+      return { guide, tf, length, assunto: new Set([...tokenize(fields.title), ...tokenize(fields.keywords), ...tokenize(fields.falas)]) }
     })
     this.avgLength = this.docs.reduce((s, d) => s + d.length, 0) / Math.max(this.docs.length, 1)
   }
@@ -55,7 +56,7 @@ export class SearchIndex {
 
   /**
    * De 0 a 1, quanto da pergunta o guia cobre. Uma palavra rara pesa mais, e uma que não está em guia nenhum pesa como a mais rara de todas:
-   * é ela que mostra que o assunto é outro. Se nenhuma palavra está no título ou nas palavras-chave, o guia não cobre nada:
+   * é ela que mostra que o assunto é outro. Se nenhuma palavra está no título, nas palavras-chave ou nas falas, o guia não cobre nada:
    * "como começo a correr" tem "começo" em comum com algum texto, e mais nada.
    */
   cobertura(query: string, guideId: string, desconhecida = PESO_DESCONHECIDA): number {

@@ -1,10 +1,10 @@
 import type { SearchHit } from '../types'
 import type { SearchIndex } from './search'
 
-export interface Limites { cobertura: number; hibrida: { cobertura: number; destaque: number } }
+export interface Limites { cobertura: number; talvez: number; hibrida: { cobertura: number; destaque: number; talvez: number } }
 
-/** Escolhidos com as perguntas de ajuste, de pesos e as de calibração, sem olhar as de teste. Rode `EMBED=1 CALIBRAR=1 npm run eval` para refazer. */
-export const LIMITES: Limites = { cobertura: 0.3, hibrida: { cobertura: 0.25, destaque: 0.19 } }
+/** Escolhidos só com perguntas de ajuste. Rode `EMBED=1 CALIBRAR=1 npm run eval` para refazer. */
+export const LIMITES: Limites = { cobertura: 0.3, talvez: 0.8, hibrida: { cobertura: 0.25, destaque: 0.19, talvez: 0.6 } }
 
 export interface Sinais { cobertura: number; destaque?: number }
 
@@ -14,10 +14,20 @@ export function sinais(query: string, hits: SearchHit[], index: SearchIndex): Si
 }
 
 /**
- * Se os guias bastam para responder. Sem isso, a busca sempre acha um guia mais parecido, mesmo que o assunto seja outro.
+ * Quanto os guias bastam para responder: a partir de 1, bastam. Sem isso, a busca sempre acha um guia mais parecido, mesmo que o assunto seja outro.
  * Na busca híbrida, as palavras em comum e o sentido somam: um pouco de cada já basta.
  */
-export function sabeResponder({ cobertura, destaque }: Sinais, limites = LIMITES): boolean {
-  if (destaque === undefined) return cobertura >= limites.cobertura
-  return cobertura / limites.hibrida.cobertura + Math.max(0, destaque) / limites.hibrida.destaque >= 1
+export function forca({ cobertura, destaque }: Sinais, limites = LIMITES): number {
+  if (destaque === undefined) return cobertura / limites.cobertura
+  return cobertura / limites.hibrida.cobertura + Math.max(0, destaque) / limites.hibrida.destaque
 }
+
+export type Certeza = 'sim' | 'talvez' | 'nao'
+
+/** Entre responder e recusar há o "parece ser isto": mostra os passos, mas pede para conferir. */
+export function certeza(s: Sinais, limites = LIMITES): Certeza {
+  const f = forca(s, limites)
+  return f >= 1 ? 'sim' : f >= (s.destaque === undefined ? limites.talvez : limites.hibrida.talvez) ? 'talvez' : 'nao'
+}
+
+export const sabeResponder = (s: Sinais, limites = LIMITES): boolean => forca(s, limites) >= 1

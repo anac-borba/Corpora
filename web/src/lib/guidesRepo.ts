@@ -60,6 +60,7 @@ export function validateGuide(g: Partial<Guide>): string[] {
   if (!g.body?.trim()) errors.push('O guia precisa de conteúdo.')
   else if (g.body.trim().length > 20000) errors.push('O conteúdo passa de 20 mil letras: divida em dois guias.')
   if ((g.keywords?.length ?? 0) > 40 || g.keywords?.some((k) => k.length > 60)) errors.push('Use até 40 palavras-chave, com até 60 letras cada.')
+  if ((g.falas?.length ?? 0) > 20 || g.falas?.some((k) => k.length > 160)) errors.push('Use até 20 falas de cliente, com até 160 letras cada.')
   if (!categories.some((c) => c.id === g.category)) errors.push('Escolha uma área.')
   return errors
 }

@@ -20,7 +20,7 @@ describe('busca semântica', () => {
     const vectors: GuideEmbeddings['vectors'] = {}
     for (const g of guides) vectors[g.id] = g.id === 'app-exame-pesado' ? [1, 0] : [0, 1]
     const index = new SearchIndex(guides)
-    const q = 'foto escura no aparelho da apple'
+    const q = 'ficou escura no aparelho da apple a chapa do fêmur'
     expect(index.search(q)[0]?.guide.id).not.toBe('app-exame-pesado')
     const hits = hybridSearch(q, [1, 0], index, guides, { model: 'teste', vectors })
     expect(hits[0].guide.id).toBe('app-exame-pesado')

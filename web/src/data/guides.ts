@@ -33,6 +33,7 @@ A numeração é única por CNPJ e série. Uma nota emitida fora do Vereda ocupa
 ## Dica
 Na chave de acesso, as posições 23 a 25 são a série e as posições 26 a 34 são o número.`,
     keywords: ['duplicidade', 'numeração', 'sefaz', 'rejeição', 'chave de acesso', 'série'],
+    falas: ['já existe uma nota com esse número', 'a sequência das notas pulou', 'diz que o número já foi usado', 'emiti nota em outro programa', 'qual é o próximo número da nota'],
     updatedAt: '2026-12-18',
   },
   {
@@ -46,6 +47,7 @@ Na chave de acesso, as posições 23 a 25 são a série e as posições 26 a 34 
 2. Corrigir o CPF ou o CNPJ e salvar.
 3. Em **Fiscal > Recusadas**, clicar em **Emitir de novo**.`,
     keywords: ['nfse', 'tomador', 'cpf', 'cnpj', 'documento inválido', 'prefeitura', 'nota de serviço'],
+    falas: ['a prefeitura recusou a nota do serviço', 'o documento da pessoa está errado', 'faltou um dígito no CPF', 'nota do banho voltou', 'CNPJ da empresa não é aceito'],
     updatedAt: '2026-11-27',
   },
   {
@@ -59,6 +61,7 @@ Na chave de acesso, as posições 23 a 25 são a série e as posições 26 a 34 
 2. Abrir **Fiscal > Serviços** e preencher o campo **Código**.
 3. Emitir uma nota de valor baixo para testar.`,
     keywords: ['código de serviço', 'lista de serviços', 'nfse', 'banho', 'consulta', 'imposto'],
+    falas: ['qual código eu coloco no serviço', 'a cidade pede classificação do serviço', 'pede um número para a consulta', 'tributação do banho e tosa', 'campo do serviço está vazio'],
     updatedAt: '2026-11-27',
   },
   {
@@ -72,6 +75,7 @@ Na chave de acesso, as posições 23 a 25 são a série e as posições 26 a 34 
 2. Trocar o CFOP da venda por um que comece com 6.
 3. Confirmar com a contabilidade antes de emitir.`,
     keywords: ['cfop', '773', 'interestadual', 'outro estado', 'uf'],
+    falas: ['cliente mora em outro estado', 'enviei ração para fora do estado', 'venda pelo correio ou transportadora', 'nota para São Paulo não sai', 'erro de operação interna'],
     updatedAt: '2026-11-27',
   },
   {
@@ -88,6 +92,7 @@ A clínica pode cobrar juros e multa depois do vencimento. A segunda via já sai
 2. Cancelar o boleto antigo.
 3. Gerar a segunda via.`,
     keywords: ['boleto', 'juros', 'multa', 'vencido', 'segunda via', 'cobrança'],
+    falas: ['o valor aumentou depois do vencimento', 'pagou com atraso', 'quero tirar a multa', 'cobrou a mais', 'acréscimo por dia'],
     updatedAt: '2026-11-27',
   },
   {
@@ -104,6 +109,7 @@ A clínica pode cobrar juros e multa depois do vencimento. A segunda via já sai
 ## Atenção
 Estorno parcial só funciona no crédito à vista.`,
     keywords: ['estorno', 'cartão', 'devolver', 'reembolso', 'cancelar pagamento', 'operadora'],
+    falas: ['passou duas vezes na maquininha', 'cobrei em dobro', 'cobrei o valor errado', 'a pessoa quer o dinheiro de volta', 'desfazer uma venda no débito ou crédito'],
     updatedAt: '2026-12-18',
   },
   {
@@ -117,6 +123,7 @@ Estorno parcial só funciona no crédito à vista.`,
 2. Tirar o app da economia de bateria.
 3. No app, abrir **Perfil > Avisos** e tocar em **Enviar teste**.`,
     keywords: ['notificação', 'aviso', 'alerta', 'push', 'celular', 'bateria'],
+    falas: ['o telefone não toca', 'o celular fica mudo', 'não chega mensagem de consulta nova', 'só vejo quando abro', 'parou de avisar a agenda'],
     updatedAt: '2026-12-18',
   },
   {
@@ -133,6 +140,7 @@ Estorno parcial só funciona no crédito à vista.`,
 ## Atenção
 Desinstalar o app antes do envio apaga o que estava guardado.`,
     keywords: ['sincronização', 'offline', 'sem internet', 'não aparece', 'pendências', 'envio'],
+    falas: ['sem sinal no sítio', 'sumiu o que eu lancei', 'não subiu para o sistema', 'atendi na rua e não salvou', 'tablet e computador diferentes'],
     updatedAt: '2026-11-27',
   },
   {
@@ -146,6 +154,7 @@ Desinstalar o app antes do envio apaga o que estava guardado.`,
 2. Se passar de 20 MB, exportar a imagem em qualidade menor.
 3. Arquivos maiores podem ser enviados pelo computador, em **Prontuário > Exames**.`,
     keywords: ['exame', 'imagem', 'raio-x', 'arquivo', 'tamanho', 'carregar'],
+    falas: ['a foto fica girando', 'não consigo anexar', 'ultrassom ou radiografia não sobe', 'o vídeo não envia', 'PDF do laboratório dá erro'],
     updatedAt: '2026-11-27',
   },
   {
@@ -159,6 +168,7 @@ Desinstalar o app antes do envio apaga o que estava guardado.`,
 2. Abrir **Agenda > Regras** e desligar **Permitir encaixe**.
 3. Se só um profissional aceita encaixe, ligar a opção apenas no perfil dele.`,
     keywords: ['agenda', 'horário', 'conflito', 'encaixe', 'duplicado', 'remarcar'],
+    falas: ['marcaram dois ao mesmo tempo', 'o sistema deixou encaixar', 'bateu o horário', 'duas pessoas chegaram juntas', 'agendaram em cima de outro'],
     updatedAt: '2026-12-18',
   },
   {
@@ -172,6 +182,7 @@ Desinstalar o app antes do envio apaga o que estava guardado.`,
 2. Escolher o **Protocolo** da vacina aplicada.
 3. Salvar e conferir a data da próxima dose.`,
     keywords: ['vacina', 'lembrete', 'próxima dose', 'protocolo', 'reforço', 'ficha'],
+    falas: ['não avisou que a vacina ia vencer', 'quando é a segunda dose', 'o reforço não aparece', 'antirrábica do ano que vem', 'a carteirinha não mostra a data'],
     updatedAt: '2026-12-18',
   },
   {
@@ -188,6 +199,7 @@ Desinstalar o app antes do envio apaga o que estava guardado.`,
 ## Prazo
 O padrão é de 15 dias. Para mudar, abrir **Agenda > Regras**.`,
     keywords: ['retorno', 'consulta', 'cobrança', 'gratuito', 'prazo', 'revisão'],
+    falas: ['voltou para mostrar o exame', 'tirar os pontos sem pagar', 'não era para cobrar de novo', 'reavaliação depois da cirurgia', 'segunda visita do mesmo problema'],
     updatedAt: '2026-11-27',
   },
   {
@@ -204,6 +216,7 @@ O padrão é de 15 dias. Para mudar, abrir **Agenda > Regras**.`,
 ## Dica
 Dá para criar um perfil próprio em **Equipe > Perfis**.`,
     keywords: ['perfil', 'recepção', 'veterinário', 'administrador', 'permissão', 'acesso'],
+    falas: ['o que cada um pode ver', 'quem pode mexer no dinheiro', 'estagiário não pode abrir isso', 'a secretária vê os relatórios', 'limitar funcionário'],
     updatedAt: '2026-11-27',
   },
   {
@@ -217,6 +230,7 @@ Dá para criar um perfil próprio em **Equipe > Perfis**.`,
 2. Abrir o link recebido por e-mail em até 30 minutos.
 3. Se o e-mail estiver errado, o administrador corrige em **Equipe**.`,
     keywords: ['senha', 'esqueci', 'login', 'entrar', 'link', 'e-mail'],
+    falas: ['não consigo entrar', 'não lembro como acessa', 'diz usuário ou senha inválida', 'trocou de aparelho e perdeu a conta', 'funcionário novo não entra'],
     updatedAt: '2026-11-27',
   },
   {
@@ -230,6 +244,7 @@ Dá para criar um perfil próprio em **Equipe > Perfis**.`,
 2. Dar baixa com o motivo **Validade**.
 3. Escolher outro lote na venda.`,
     keywords: ['lote', 'validade', 'vencido', 'remédio', 'bloqueio', 'baixa'],
+    falas: ['o caixa não deixa passar o remédio', 'passou da data', 'venceu na prateleira', 'jogar fora medicamento', 'travou na hora de vender'],
     updatedAt: '2026-12-18',
   },
   {
@@ -243,6 +258,7 @@ Dá para criar um perfil próprio em **Equipe > Perfis**.`,
 2. Informar a unidade e quanto vem na embalagem.
 3. No atendimento, lançar a quantidade usada.`,
     keywords: ['dose', 'fracionado', 'ml', 'comprimido', 'quantidade', 'frasco'],
+    falas: ['usei meio frasco', 'usei uma parte da ampola', 'descontou a caixa inteira', 'vendo comprimido solto', 'a contagem do estoque não bate'],
     updatedAt: '2026-12-18',
   },
   {
@@ -256,6 +272,7 @@ Dá para criar um perfil próprio em **Equipe > Perfis**.`,
 2. Conferir o fuso horário da clínica.
 3. Ligar **Responder fora do horário** e mandar uma mensagem de teste.`,
     keywords: ['resposta automática', 'robô', 'fora do horário', 'noite', 'fim de semana', 'ausência'],
+    falas: ['escrevem de madrugada e não respondemos', 'domingo ninguém responde', 'avisar que estamos fechados', 'feriado', 'o recado automático não sai'],
     updatedAt: '2026-12-18',
   },
   {
@@ -269,6 +286,7 @@ Dá para criar um perfil próprio em **Equipe > Perfis**.`,
 2. Para distribuir sozinho, ligar **Distribuição automática**.
 3. Marcar quem está disponível em cada turno.`,
     keywords: ['fila', 'conversa', 'responsável', 'distribuição', 'assumir', 'atendente'],
+    falas: ['ninguém atende a mensagem', 'cliente esperando há horas', 'cada um acha que é do outro', 'dividir as mensagens entre a equipe', 'ninguém viu o WhatsApp'],
     updatedAt: '2026-11-27',
   },
   {
@@ -283,6 +301,7 @@ Dá para criar um perfil próprio em **Equipe > Perfis**.`,
 3. Dar os passos na ordem em que aparecem na tela.
 4. Perguntar se deu certo antes de encerrar.`,
     keywords: ['resposta', 'avaliação', 'csat', 'atendimento', 'tom', 'clareza'],
+    falas: ['minha mensagem soa grossa', 'não entendem o que escrevo', 'como explicar melhor', 'texto pronto para responder', 'ser mais educado'],
     updatedAt: '2026-11-27',
   },
   {
@@ -296,6 +315,7 @@ Dá para criar um perfil próprio em **Equipe > Perfis**.`,
 2. Abrir o cadastro em **Tutores** e clicar em **Exportar dados**.
 3. Enviar o arquivo ao e-mail cadastrado.`,
     keywords: ['lgpd', 'dados pessoais', 'cópia', 'exportar', 'privacidade', 'prontuário'],
+    falas: ['quer tudo que temos dele', 'pediu o histórico inteiro', 'mudou de clínica e quer os papéis', 'quais informações guardamos', 'mandar o cadastro para a pessoa'],
     updatedAt: '2026-12-18',
   },
 ]

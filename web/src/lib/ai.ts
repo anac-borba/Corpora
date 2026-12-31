@@ -1,7 +1,7 @@
 import type { Answer, SearchHit } from '../types'
 import { anonymize } from './anonymize'
 import { pedirAoGemini } from './gemini'
-import { sabeResponder, sinais } from './sabe'
+import { certeza, sinais, type Certeza } from './sabe'
 import { confidence, type SearchIndex } from './search'
 import { comGuiasProprios, buscaEmDuasEtapas, getBrowserEmbedder, loadGuideEmbeddings, queryText } from './semantic'
 import type { Guide } from '../types'
@@ -26,7 +26,7 @@ export function hitsConfidence(query: string, hits: SearchHit[]): number {
   return sim === undefined ? lex : Math.max(lex, Math.min(1, Math.max(0, (sim - 0.78) / 0.12)))
 }
 
-export function localAnswer(query: string, hits: SearchHit[], mode: Answer['mode'] = 'bm25', sabe = true): Answer {
+export function localAnswer(query: string, hits: SearchHit[], mode: Answer['mode'] = 'bm25', sabe: Certeza = 'sim'): Answer {
   const conf = hitsConfidence(query, hits)
   if (!hits.length) {
     return {
@@ -38,7 +38,7 @@ export function localAnswer(query: string, hits: SearchHit[], mode: Answer['mode
       naoSei: true,
     }
   }
-  if (!sabe) {
+  if (sabe === 'nao') {
     return {
       text: `Os guias não respondem isso com segurança. O mais parecido é **${hits[0].guide.title}**: confira se é o mesmo assunto antes de usar.`,
       sources: hits.slice(0, 3),
@@ -50,12 +50,13 @@ export function localAnswer(query: string, hits: SearchHit[], mode: Answer['mode
   }
   const top = hits[0].guide
   const list = steps(top.body)
+  const talvez = sabe === 'talvez' || conf < 0.45
   const lines = [
-    conf < 0.45 ? 'Não tenho certeza, mas o guia mais próximo é este:' : `**${top.title}**`,
+    talvez ? `Parece ser isto, mas confira: **${top.title}**` : `**${top.title}**`,
     top.summary,
     ...(list.length ? ['', ...list.map((s, i) => `${i + 1}. ${s}`)] : []),
   ]
-  return { text: lines.join('\n'), sources: hits.slice(0, 3), confidence: conf, provider: 'local', mode }
+  return { text: lines.join('\n'), sources: hits.slice(0, 3), confidence: sabe === 'talvez' ? Math.min(conf, 0.44) : conf, provider: 'local', mode, ...(talvez ? { talvez } : {}) }
 }
 
 export async function geminiAnswer(query: string, hits: SearchHit[], settings: Settings, mode: Answer['mode'] = 'bm25'): Promise<Answer> {
@@ -98,7 +99,7 @@ export async function retrieve(query: string, index: SearchIndex, settings: Sett
 
 export async function answer(query: string, index: SearchIndex, settings: Settings, ctx: AnswerContext): Promise<Answer> {
   const { hits, mode } = await retrieve(query, index, settings, ctx)
-  const sabe = sabeResponder(sinais(query, hits, index))
+  const sabe = certeza(sinais(query, hits, index))
   if (settings.provider === 'gemini' && settings.geminiKey) {
     try {
       return await geminiAnswer(query, hits, settings, mode)

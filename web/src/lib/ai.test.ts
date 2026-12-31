@@ -26,7 +26,7 @@ describe('respostas', () => {
   })
   it('avisa quando a confiança é baixa', () => {
     const q = 'senha nota estoque robô'
-    expect(localAnswer(q, index.search(q)).text).toMatch(/Não tenho certeza/)
+    expect(localAnswer(q, index.search(q)).text).toMatch(/Parece ser isto, mas confira/)
   })
   it('confiança usa a similaridade semântica quando existe', () => {
     const hits = index.search('exame pesado').map((h) => ({ ...h, semantic: 0.95 }))

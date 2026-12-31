@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { guides } from '../data/guides'
 import { localAnswer } from './ai'
 import { computeMetrics } from './metrics'
-import { sabeResponder, sinais } from './sabe'
+import { certeza, sabeResponder, sinais } from './sabe'
 import { SearchIndex } from './search'
 
 const index = new SearchIndex(guides)
@@ -25,17 +25,31 @@ it('palavra comum no meio do texto de um guia não basta, sem nenhuma do título
 })
 
 it('na híbrida, palavras e sentido somam', () => {
-  const limites = { cobertura: 0.3, hibrida: { cobertura: 0.4, destaque: 0.1 } }
+  const limites = { cobertura: 0.3, talvez: 0.6, hibrida: { cobertura: 0.4, destaque: 0.1, talvez: 0.6 } }
   expect(sabeResponder({ cobertura: 0.2, destaque: 0.05 }, limites)).toBe(true)
   expect(sabeResponder({ cobertura: 0.2, destaque: 0.02 }, limites)).toBe(false)
   expect(sabeResponder({ cobertura: 0.2, destaque: -1 }, limites)).toBe(false)
 })
 
 it('quando não sabe, mostra o parecido sem os passos e manda estudar', () => {
-  const q = 'o microchip do animal não está sendo aceito no cadastro', a = localAnswer(q, index.search(q), 'bm25', false)
+  const q = 'o microchip do animal não está sendo aceito no cadastro', a = localAnswer(q, index.search(q), 'bm25', 'nao')
   expect(a.naoSei).toBe(true)
   expect(a.text).toMatch(/não respondem/)
   expect(a.text).not.toMatch(/^1\./m)
   const m = computeMetrics([{ type: 'ask', at: new Date().toISOString(), query: q, confidence: 0.9, semGuia: true }], guides, 0.45, [])
   expect(m.lowConfidence[0].reason).toBe('sem guia')
+})
+
+it('no meio-termo, mostra os passos e pede para conferir', () => {
+  expect(certeza({ cobertura: 0.25 }, { cobertura: 0.3, talvez: 0.6, hibrida: { cobertura: 0.3, destaque: 0.2, talvez: 0.6 } })).toBe('talvez')
+  const q = 'lote vencido', a = localAnswer(q, index.search(q), 'bm25', 'talvez')
+  expect(a.talvez).toBe(true)
+  expect(a.naoSei).toBeUndefined()
+  expect(a.text).toMatch(/^Parece ser isto, mas confira/)
+  expect(a.text).toMatch(/^1\. /m)
+  expect(a.confidence).toBeLessThan(0.45)
+})
+
+it('a fala do cliente leva ao guia, mesmo sem nenhuma palavra do título', () => {
+  expect(index.search('a maquininha passou duas vezes')[0].guide.id).toBe('fin-estorno-cartao')
 })

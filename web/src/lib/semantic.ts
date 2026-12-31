@@ -17,10 +17,10 @@ export interface GuideEmbeddings {
 
 /** Texto do guia usado para gerar o vetor (o e5 pede o prefixo "passage:"). */
 export const passageText = (g: Guide) => `passage: ${g.title}. ${g.summary} ${g.keywords.join(', ')}`
-/** Os trechos comparados um a um com a pergunta: o título, o resumo, o problema e as palavras-chave. */
+/** Os trechos comparados um a um com a pergunta: o título, o resumo, o problema, as palavras-chave e cada fala de cliente. */
 export function trechosDe(g: Guide): string[] {
   const problema = /##\s*O que acontece\s*\n([\s\S]*?)(?=\n##|$)/i.exec(g.body)?.[1].trim()
-  return [g.title, g.summary, problema, g.keywords.join(', ')].filter((t): t is string => !!t).map((t) => `passage: ${t}`)
+  return [g.title, g.summary, problema, g.keywords.join(', '), ...(g.falas ?? [])].filter((t): t is string => !!t).map((t) => `passage: ${t}`)
 }
 export const queryText = (q: string) => `query: ${q}`
 
