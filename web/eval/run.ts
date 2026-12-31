@@ -5,10 +5,10 @@ import { certeza, forca, LIMITES, sabeResponder, sinais, type Limites, type Sina
 import { SearchIndex } from '../src/lib/search'
 import { buscaEmDuasEtapas, hybridSearch, MODEL, passageText, PESOS, queryText, reordenar, semanticRanking, trechosDe, type GuideEmbeddings } from '../src/lib/semantic'
 
-interface Case { q: string; expected: string; split: 'tune' | 'antigo' | 'pesos' | 'modelo' | 'pessoas' }
+interface Case { q: string; expected: string; split: 'tune' | 'antigo' | 'gemma' | 'pesos' | 'modelo' | 'pessoas' }
 interface Result { name: string; split: Case['split']; n: number; top1: number; top3: number; mrr: number; misses: { q: string; expected: string; got: string; pos: number }[] }
 
-interface Fora { q: string; split: 'calibrar' | 'antigo' | 'modelo' }
+interface Fora { q: string; split: 'calibrar' | 'antigo' | 'gemma' | 'modelo' }
 interface Sabe { name: string; certas: number; dentro: number; erradas: number; recusadas: number; fora: number; talvezCertas: number; talvezErradas: number; talvezFora: number; semLimite: number; comLimite: number; escaparam: string[]; caladas: string[] }
 interface Exemplo { q: string; certo: boolean | null; sinais: Sinais }
 
@@ -45,7 +45,7 @@ function pontos(xs: Exemplo[], limites: Limites): number {
 }
 
 function calibrar(buscar: Buscar, semantica: boolean) {
-  const xs = exemplos(buscar, ['tune', 'pesos', 'antigo'], ['calibrar', 'antigo']), tentativas: { cobertura: number; destaque?: number; pontos: number }[] = []
+  const xs = exemplos(buscar, ['tune', 'pesos', 'antigo', 'gemma'], ['calibrar', 'antigo', 'gemma']), tentativas: { cobertura: number; destaque?: number; pontos: number }[] = []
   for (let c = 0; c <= 20; c++) {
     const cobertura = c / 20
     if (c && !semantica) tentativas.push({ cobertura, pontos: pontos(xs, { ...LIMITES, cobertura }) })
@@ -65,7 +65,7 @@ function medirSabe(name: string, buscar: Buscar): Sabe {
   const talvez = xs.filter((x) => certeza(x.sinais) === 'talvez')
   return {
     talvezCertas: talvez.filter((x) => x.certo).length, talvezErradas: talvez.filter((x) => x.certo === false).length, talvezFora: talvez.filter((x) => x.certo === null).length,
-    name, certas, dentro: dentro.length, erradas: respondeu.filter((x) => x.certo === false).length, recusadas: deFora.filter((x) => !sabeResponder(x.sinais)).length, fora: deFora.length,
+    name, certas, dentro: dentro.length, erradas: respondeu.filter((x) => x.certo === false).length, recusadas: deFora.filter((x) => certeza(x.sinais) === 'nao').length, fora: deFora.length,
     semLimite: dentro.filter((x) => x.certo).length / xs.length, comLimite: respondeu.length ? certas / respondeu.length : 0,
     escaparam: respondeu.filter((x) => x.certo === null).map((x) => x.q), caladas: dentro.filter((x) => x.certo && !sabeResponder(x.sinais)).map((x) => x.q),
   }
@@ -74,7 +74,7 @@ const sabe: Sabe[] = [medirSabe('Por palavras', (q) => index.search(q, 5))]
 if (process.env.CALIBRAR) calibrar((q) => index.search(q, 5), false)
 
 const bm25 = (q: string) => index.search(q, 10).map((h) => h.guide.id)
-const results: Result[] = [evaluate('BM25 + sinônimos', 'modelo', bm25), evaluate('BM25 + sinônimos', 'antigo', bm25), evaluate('BM25 + sinônimos', 'tune', bm25), evaluate('BM25 + sinônimos', 'pesos', bm25)]
+const results: Result[] = [evaluate('BM25 + sinônimos', 'modelo', bm25), evaluate('BM25 + sinônimos', 'antigo', bm25), evaluate('BM25 + sinônimos', 'gemma', bm25), evaluate('BM25 + sinônimos', 'tune', bm25), evaluate('BM25 + sinônimos', 'pesos', bm25)]
 const dePessoas = cases.some((c) => c.split === 'pessoas')
 if (dePessoas) results.push(evaluate('BM25 + sinônimos', 'pessoas', bm25))
 
@@ -98,7 +98,7 @@ if (process.env.EMBED) {
     const duas = (q: string) => buscaEmDuasEtapas(q, byQ.get(q)!, index, guides, embeddings, 10).map((h) => h.guide.id)
     const versoes = [['Híbrida (BM25 + embeddings)', hyb], ['Só embeddings', sem], ['Duas etapas (híbrida e reordenação por trecho)', duas]] as const
     results.splice(1, 0, ...versoes.map(([n, f]) => evaluate(n, 'modelo', f)))
-    for (const split of ['antigo', 'tune', 'pesos', ...(dePessoas ? ['pessoas' as const] : [])] as const) results.push(...versoes.map(([n, f]) => evaluate(n, split, f)))
+    for (const split of ['antigo', 'gemma', 'tune', 'pesos', ...(dePessoas ? ['pessoas' as const] : [])] as const) results.push(...versoes.map(([n, f]) => evaluate(n, split, f)))
 
     const completa: Buscar = (q) => buscaEmDuasEtapas(q, byQ.get(q)!, index, guides, embeddings, 5)
     sabe.push(medirSabe('Duas etapas', completa))
@@ -120,14 +120,14 @@ if (process.env.EMBED) {
   }
 }
 
-const CONJUNTO = { modelo: 'Teste', antigo: 'Teste antigo', tune: 'Ajuste', pesos: 'Pesos', pessoas: 'Outras pessoas' }
+const CONJUNTO = { modelo: 'Teste', antigo: 'Teste antigo', gemma: 'Primeira leva', tune: 'Ajuste', pesos: 'Pesos', pessoas: 'Outras pessoas' }
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`
 const report = [
   '# Avaliação da busca',
   '',
   `Casos: **${cases.length}** · gerado em ${new Date().toISOString().slice(0, 10)}`,
   '',
-  '**Teste** = perguntas escritas por outro modelo de IA, que recebeu só a situação e não viu os guias (`eval/escrever.mjs`). Nunca serviram para ajustar nada. **Teste antigo** = as 26 que já foram teste e hoje são ajuste, porque já foram vistas. **Ajuste** = perguntas usadas para escolher sinônimos e palavras vazias. **Pesos** = perguntas usadas para escolher os pesos da segunda etapa.',
+  '**Teste** = perguntas escritas por outro modelo de IA, que recebeu só a situação e não viu os guias (`eval/escrever.mjs`). Nunca serviram para ajustar nada. **Teste antigo** = as 26 que já foram teste e hoje são ajuste, porque já foram vistas. **Primeira leva** = 80 perguntas do Gemma 3, medidas uma vez e depois usadas para ajuste. **Ajuste** = perguntas usadas para escolher sinônimos e palavras vazias. **Pesos** = perguntas usadas para escolher os pesos da segunda etapa.',
   '',
   '| Versão | Conjunto | Top-1 | Top-3 | MRR |',
   '|---|---|---|---|---|',

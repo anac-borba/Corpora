@@ -44,7 +44,7 @@ const pedido = (pessoa, assunto) => `Você é ${pessoa}, numa clínica veteriná
 Situação: ${assunto}.
 Escreva em português do Brasil, do jeito que se fala, sem cumprimento e sem emoji. Conte o problema com as suas palavras, sem repetir as da situação. Responda só com a mensagem.`
 
-let semente = 2026
+let semente = +(process.env.SEMENTE ?? 2026)
 const dentro = [], fora = []
 for (const [expected, assunto] of Object.entries(COM_GUIA)) for (const p of PESSOAS) dentro.push({ q: limpar(await perguntar(pedido(p, assunto), semente++)), expected, split: 'modelo' })
 for (const assunto of SEM_GUIA) for (const p of PESSOAS) fora.push({ q: limpar(await perguntar(pedido(p, `uma dúvida qualquer sobre ${assunto}`), semente++)), split: 'modelo' })

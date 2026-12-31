@@ -7,6 +7,9 @@ on:
       modelo:
         description: Modelo do Ollama
         default: gemma3:12b
+      semente:
+        description: Número que muda as perguntas
+        default: "2026"
 
 permissions:
   contents: read
@@ -23,3 +26,4 @@ jobs:
       - run: ollama pull "$MODELO" && node web/eval/escrever.mjs
         env:
           MODELO: ${{ inputs.modelo }}
+          SEMENTE: ${{ inputs.semente }}

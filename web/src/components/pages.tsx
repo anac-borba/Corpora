@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 interface EvalResult {
   name: string
-  split: 'tune' | 'antigo' | 'pesos' | 'modelo' | 'pessoas'
+  split: 'tune' | 'antigo' | 'gemma' | 'pesos' | 'modelo' | 'pessoas'
   n: number
   top1: number
   top3: number

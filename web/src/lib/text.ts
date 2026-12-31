@@ -4,6 +4,7 @@ const STOPWORDS = new Set(
     'este estou ele ela eles elas voce voces meu minha seu sua aqui ali como onde quando qual quais porque ' +
     'pois entao tambem ainda ja sao foi era ser estar fazer faz feito pode posso consigo preciso quero ' +
     'cliente clientes dele dela deles delas ao aos pelo pela pelos pelas sobre muito pouco todo toda todos ' +
+    'ta to tao tava tou pra pro pras pros ne ali la vai vou deu dar dando algum alguem gente negocio coisa parada agora logo so ' +
     'em no na de da do um se me te eu ou oi ai diz disse fica ficou esta estao nosso nossa sem com'
   ).split(' '),
 )

@@ -11,7 +11,10 @@ export const PESO_DESCONHECIDA = 0.8
 
 /** "Oi, bom dia, sou a Paula" não faz parte do problema. */
 const CUMPRIMENTO = /(?<!\p{L})([Oo]i+|[Oo]l[áa]|[Bb]o(m dia|a tarde|a noite)|[Tt]udo bem|[Pp]or favor|[Oo]brigad[oa]|([Aa]qui é|[Ss]ou|[Mm]e chamo|[Mm]eu nome é) (o |a )?\p{Lu}\p{L}+)(?!\p{L})/gu
-export const semCumprimento = (t: string) => t.replace(CUMPRIMENTO, ' ')
+
+/** Pressa e pedido de ajuda também não dizem qual é o problema. */
+const PEDIDO = /(?<!\p{L})(urg[eê]n(te|cia)(mente)?|socorro|al[oô]|((o )?sistema|isso|t[aá]) (t[aá] )?(todo )?(trav(ou|ado|ando)|bugado|bugou|zoado)( de novo)?(?=\s*[!.,?]|$)|(estou |t[oô] )?precis(o|a|ando|amos) de (uma )?(ajuda|aux[ií]lio|luz)|((algu[eé]m|voc[eê]s?) )?(pode(m|ria)?|consegue(m)?)? ?(me|nos) (ajud(a|ar|e|em)|explic(a|ar|que))|algu[eé]m ajuda|(resolv|arrum|corrij)[ae]m (isso|logo)( logo)?|(como|o que) (eu )?fa[cç]o|n[aã]o sei (como|o que) fazer)(?!\p{L})/giu
+export const semCumprimento = (t: string) => t.replace(CUMPRIMENTO, ' ').replace(PEDIDO, ' ')
 
 interface Doc {
   guide: Guide
