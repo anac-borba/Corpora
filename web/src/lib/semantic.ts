@@ -83,7 +83,7 @@ export function semanticRanking(queryVector: number[], embeddings: GuideEmbeddin
 
 export interface Pesos { guia: number; trecho: number; palavras: number }
 /** Escolhidos com as 40 perguntas do conjunto "pesos", sem olhar as de teste. Rode `EMBED=1 PESOS=1 npm run eval` para refazer a escolha. */
-export const PESOS: Pesos = { guia: 0.6, trecho: 0.3, palavras: 0.1 }
+export const PESOS: Pesos = { guia: 0.2, trecho: 0.5, palavras: 0.3 }
 
 const entreZeroEUm = (vs: number[]) => {
   const min = Math.min(...vs), max = Math.max(...vs)
