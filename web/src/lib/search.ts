@@ -6,6 +6,12 @@ type Field = 'title' | 'keywords' | 'summary' | 'body'
 const WEIGHTS: Record<Field, number> = { title: 3, keywords: 2.5, summary: 1.5, body: 1 }
 const K1 = 1.2
 const B = 0.75
+/** Quanto pesa, na cobertura, uma palavra que não está em guia nenhum. Sai da mesma escolha dos limites (`CALIBRAR=1 npm run eval`). */
+export const PESO_DESCONHECIDA = 0.8
+
+/** "Oi, bom dia, sou a Paula" não faz parte do problema. */
+const CUMPRIMENTO = /(?<!\p{L})([Oo]i+|[Oo]l[áa]|[Bb]o(m dia|a tarde|a noite)|[Tt]udo bem|[Pp]or favor|[Oo]brigad[oa]|([Aa]qui é|[Ss]ou|[Mm]e chamo|[Mm]eu nome é) (o |a )?\p{Lu}\p{L}+)(?!\p{L})/gu
+export const semCumprimento = (t: string) => t.replace(CUMPRIMENTO, ' ')
 
 interface Doc {
   guide: Guide
@@ -50,14 +56,15 @@ export class SearchIndex {
    * De 0 a 1, quanto da pergunta o guia cobre. Uma palavra rara pesa mais, e uma que não está em guia nenhum pesa como a mais rara de todas:
    * é ela que mostra que o assunto é outro.
    */
-  cobertura(query: string, guideId: string): number {
+  cobertura(query: string, guideId: string, desconhecida = PESO_DESCONHECIDA): number {
     const doc = this.docs.find((d) => d.guide.id === guideId)
-    const palavras = [...new Set(tokenize(query))]
+    const palavras = [...new Set(tokenize(semCumprimento(query)))]
     if (!doc || !palavras.length) return 0
     let total = 0, achado = 0
     for (const p of palavras) {
       const formas = [p, ...(SYNONYMS[p] ?? []).map(stem)]
-      const peso = Math.min(...formas.map((f) => this.idf(f)))
+      const conhecidas = formas.filter((f) => this.df.has(f))
+      const peso = conhecidas.length ? Math.min(...conhecidas.map((f) => this.idf(f))) : desconhecida * this.idf(p)
       total += peso
       if (formas.some((f) => doc.tf.has(f))) achado += peso
     }

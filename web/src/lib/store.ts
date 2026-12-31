@@ -7,6 +7,7 @@ export interface UsageEvent {
   query?: string
   confidence?: number
   value?: 'up' | 'down'
+  semGuia?: boolean
 }
 
 export interface Settings {
@@ -66,7 +67,18 @@ export const store = {
       : {}
   },
   saveNote(guideId: string, text: string) {
+    write('notesAt', { ...read<Record<string, string>>('notesAt', {}), [guideId]: new Date().toISOString() })
     return write('notes', { ...store.notes(), [guideId]: text })
+  },
+  notasComData(): Record<string, { quando: string; texto: string }> {
+    const datas = read<Record<string, string>>('notesAt', {})
+    return Object.fromEntries(Object.entries(store.notes()).map(([id, texto]) => [id, { quando: datas[id] ?? '', texto }]))
+  },
+  aplicarSincronia(r: { notas: Record<string, { quando: string; texto: string }>; resolvidas: string[]; eventos: UsageEvent[] }) {
+    write('notes', Object.fromEntries(Object.entries(r.notas).map(([id, n]) => [id, n.texto])))
+    write('notesAt', Object.fromEntries(Object.entries(r.notas).map(([id, n]) => [id, n.quando])))
+    write('resolved', r.resolvidas)
+    write('events', r.eventos)
   },
 
   resolvedStudy: (): string[] => {

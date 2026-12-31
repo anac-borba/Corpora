@@ -6,6 +6,8 @@ import { SearchIndex } from './lib/search'
 import { store, type Settings } from './lib/store'
 import { Glyph, GuideList, GuideView, Home, MetricsView, SettingsView } from './components/views'
 import { AboutView, EvalView } from './components/pages'
+import { Aparelhos } from './components/aparelhos'
+import { ligado, sincronizar } from './lib/aparelhos'
 import { ErrorBoundary, OfflineBanner } from './components/robust'
 
 function useHash(): string {
@@ -29,6 +31,10 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme
   }, [settings.theme])
+
+  useEffect(() => {
+    void ligado().then((nome) => (nome ? sincronizar(false) : false)).then((mudou) => { if (mudou) refresh() }).catch(() => {})
+  }, [])
 
   useEffect(() => {
     if (route === 'g' && param) store.log({ type: 'open', guideId: param })
@@ -62,6 +68,7 @@ export default function App() {
       <>
         <SettingsView settings={settings} onChange={saveSettings} />
         <section className="page"><GuideTools onChanged={refresh} /></section>
+        <section className="page"><Aparelhos onChanged={refresh} /></section>
       </>
     )
   else view = <Home index={index} settings={settings} guides={guides} />

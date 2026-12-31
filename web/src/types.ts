@@ -46,6 +46,8 @@ export interface Answer {
   confidence: number
   provider: 'local' | 'gemini'
   mode: 'bm25' | 'hibrida'
+  /** Nenhum guia cobre a pergunta o bastante para responder. */
+  naoSei?: boolean
   /** Por que a resposta não veio da IA escolhida. */
   aviso?: string
 }

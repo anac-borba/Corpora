@@ -5,7 +5,7 @@ import { LIMITES, sabeResponder, sinais, type Limites, type Sinais } from '../sr
 import { SearchIndex } from '../src/lib/search'
 import { buscaEmDuasEtapas, hybridSearch, MODEL, passageText, PESOS, queryText, reordenar, semanticRanking, trechosDe, type GuideEmbeddings } from '../src/lib/semantic'
 
-interface Case { q: string; expected: string; split: 'tune' | 'test' | 'pesos' }
+interface Case { q: string; expected: string; split: 'tune' | 'test' | 'pesos' | 'pessoas' }
 interface Result { name: string; split: Case['split']; n: number; top1: number; top3: number; mrr: number; misses: { q: string; expected: string; got: string; pos: number }[] }
 
 interface Fora { q: string; split: 'calibrar' | 'teste' }
@@ -69,6 +69,8 @@ if (process.env.CALIBRAR) calibrar((q) => index.search(q, 5), false)
 
 const bm25 = (q: string) => index.search(q, 10).map((h) => h.guide.id)
 const results: Result[] = [evaluate('BM25 + sinônimos', 'test', bm25), evaluate('BM25 + sinônimos', 'tune', bm25), evaluate('BM25 + sinônimos', 'pesos', bm25)]
+const dePessoas = cases.some((c) => c.split === 'pessoas')
+if (dePessoas) results.push(evaluate('BM25 + sinônimos', 'pessoas', bm25))
 
 if (process.env.EMBED) {
   try {
@@ -90,7 +92,7 @@ if (process.env.EMBED) {
     const duas = (q: string) => buscaEmDuasEtapas(q, byQ.get(q)!, index, guides, embeddings, 10).map((h) => h.guide.id)
     const versoes = [['Híbrida (BM25 + embeddings)', hyb], ['Só embeddings', sem], ['Duas etapas (híbrida e reordenação por trecho)', duas]] as const
     results.splice(1, 0, ...versoes.map(([n, f]) => evaluate(n, 'test', f)))
-    for (const split of ['tune', 'pesos'] as const) results.push(...versoes.map(([n, f]) => evaluate(n, split, f)))
+    for (const split of ['tune', 'pesos', ...(dePessoas ? ['pessoas' as const] : [])] as const) results.push(...versoes.map(([n, f]) => evaluate(n, split, f)))
 
     const completa: Buscar = (q) => buscaEmDuasEtapas(q, byQ.get(q)!, index, guides, embeddings, 5)
     sabe.push(medirSabe('Duas etapas', completa))
@@ -112,7 +114,7 @@ if (process.env.EMBED) {
   }
 }
 
-const CONJUNTO = { test: 'Teste', tune: 'Ajuste', pesos: 'Pesos' }
+const CONJUNTO = { test: 'Teste', tune: 'Ajuste', pesos: 'Pesos', pessoas: 'Outras pessoas' }
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`
 const report = [
   '# Avaliação da busca',

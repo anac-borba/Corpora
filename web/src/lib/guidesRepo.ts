@@ -6,6 +6,8 @@ import { GuideSchema, validItems } from './schema'
 interface Overlay {
   saved: Record<string, Guide>
   deleted: string[]
+  /** Quando cada guia mudou neste aparelho, inclusive os apagados. */
+  quando: Record<string, string>
 }
 
 const KEY = 'corpora.guides'
@@ -14,12 +16,13 @@ const ImportSchema = GuideSchema.omit({ updatedAt: true }).extend({ id: GuideSch
 function readOverlay(): Overlay {
   try {
     const raw = localStorage.getItem(KEY)
-    const o = raw ? (JSON.parse(raw) as { saved?: unknown; deleted?: unknown }) : {}
+    const o = raw ? (JSON.parse(raw) as { saved?: unknown; deleted?: unknown; quando?: unknown }) : {}
     const saved = validItems(GuideSchema, Object.values((o.saved as object) ?? {})) as Guide[]
     const deleted = Array.isArray(o.deleted) ? o.deleted.filter((d): d is string => typeof d === 'string') : []
-    return { saved: Object.fromEntries(saved.map((g) => [g.id, g])), deleted }
+    const quando = Object.fromEntries(Object.entries((o.quando as object) ?? {}).filter(([, v]) => typeof v === 'string')) as Record<string, string>
+    return { saved: Object.fromEntries(saved.map((g) => [g.id, g])), deleted, quando }
   } catch {
-    return { saved: {}, deleted: [] }
+    return { saved: {}, deleted: [], quando: {} }
   }
 }
 
@@ -80,7 +83,8 @@ function saveGuides(inputs: Entrada[]): Guide[] {
     existing.add(id)
     return GuideSchema.parse({ ...input, id, updatedAt: today }) as Guide
   })
-  for (const g of guides) o.saved[g.id] = g
+  const agora = new Date().toISOString()
+  for (const g of guides) { o.saved[g.id] = g; o.quando[g.id] = agora }
   const ids = new Set(guides.map((g) => g.id))
   o.deleted = o.deleted.filter((d) => !ids.has(d))
   writeOverlay(o)
@@ -90,12 +94,33 @@ function saveGuides(inputs: Entrada[]): Guide[] {
 export function deleteGuide(id: string) {
   const o = readOverlay()
   delete o.saved[id]
+  o.quando[id] = new Date().toISOString()
   if (seed.some((g) => g.id === id)) o.deleted = [...new Set([...o.deleted, id])]
   writeOverlay(o)
 }
 
+/** Voltar aos guias de exemplo também é uma mudança, e chega aos outros aparelhos. */
 export function resetGuides() {
-  writeOverlay({ saved: {}, deleted: [] })
+  const o = readOverlay(), agora = new Date().toISOString()
+  const quando = Object.fromEntries([...Object.keys(o.quando), ...Object.keys(o.saved), ...o.deleted].map((id) => [id, agora]))
+  writeOverlay({ saved: {}, deleted: [], quando })
+}
+
+export function retratoDosGuias(): Record<string, { quando: string; guia: Guide | null }> {
+  const o = readOverlay(), original = new Map(seed.map((g) => [g.id, g]))
+  const ids = new Set([...Object.keys(o.saved), ...o.deleted, ...Object.keys(o.quando)])
+  return Object.fromEntries([...ids].map((id) => {
+    const guia = o.deleted.includes(id) ? null : (o.saved[id] ?? original.get(id) ?? null)
+    return [id, { quando: o.quando[id] ?? guia?.updatedAt ?? '', guia }]
+  }))
+}
+export function aplicarGuias(r: Record<string, { quando: string; guia: Guide | null }>) {
+  const o: Overlay = { saved: {}, deleted: [], quando: {} }, original = new Map(seed.map((g) => [g.id, JSON.stringify(g)]))
+  for (const [id, { quando, guia }] of Object.entries(r)) {
+    o.quando[id] = quando
+    if (!guia) { if (original.has(id)) o.deleted.push(id) } else if (original.get(id) !== JSON.stringify(guia)) o.saved[id] = guia
+  }
+  writeOverlay(o)
 }
 
 export function exportGuides(): string {

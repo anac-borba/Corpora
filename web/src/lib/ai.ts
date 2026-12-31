@@ -1,6 +1,7 @@
 import type { Answer, SearchHit } from '../types'
 import { anonymize } from './anonymize'
 import { pedirAoGemini } from './gemini'
+import { sabeResponder, sinais } from './sabe'
 import { confidence, type SearchIndex } from './search'
 import { comGuiasProprios, buscaEmDuasEtapas, getBrowserEmbedder, loadGuideEmbeddings, queryText } from './semantic'
 import type { Guide } from '../types'
@@ -25,7 +26,7 @@ export function hitsConfidence(query: string, hits: SearchHit[]): number {
   return sim === undefined ? lex : Math.max(lex, Math.min(1, Math.max(0, (sim - 0.78) / 0.12)))
 }
 
-export function localAnswer(query: string, hits: SearchHit[], mode: Answer['mode'] = 'bm25'): Answer {
+export function localAnswer(query: string, hits: SearchHit[], mode: Answer['mode'] = 'bm25', sabe = true): Answer {
   const conf = hitsConfidence(query, hits)
   if (!hits.length) {
     return {
@@ -34,6 +35,17 @@ export function localAnswer(query: string, hits: SearchHit[], mode: Answer['mode
       confidence: 0,
       provider: 'local',
       mode,
+      naoSei: true,
+    }
+  }
+  if (!sabe) {
+    return {
+      text: `Os guias não respondem isso com segurança. O mais parecido é **${hits[0].guide.title}**: confira se é o mesmo assunto antes de usar.`,
+      sources: hits.slice(0, 3),
+      confidence: Math.min(conf, 0.3),
+      provider: 'local',
+      mode,
+      naoSei: true,
     }
   }
   const top = hits[0].guide
@@ -86,12 +98,13 @@ export async function retrieve(query: string, index: SearchIndex, settings: Sett
 
 export async function answer(query: string, index: SearchIndex, settings: Settings, ctx: AnswerContext): Promise<Answer> {
   const { hits, mode } = await retrieve(query, index, settings, ctx)
+  const sabe = sabeResponder(sinais(query, hits, index))
   if (settings.provider === 'gemini' && settings.geminiKey) {
     try {
       return await geminiAnswer(query, hits, settings, mode)
     } catch (e) {
-      return { ...localAnswer(query, hits, mode), aviso: `${e instanceof Error ? e.message : 'O Gemini falhou.'} Respondi só com os guias.` }
+      return { ...localAnswer(query, hits, mode, sabe), aviso: `${e instanceof Error ? e.message : 'O Gemini falhou.'} Respondi só com os guias.` }
     }
   }
-  return localAnswer(query, hits, mode)
+  return localAnswer(query, hits, mode, sabe)
 }

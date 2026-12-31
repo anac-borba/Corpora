@@ -5,7 +5,7 @@ export interface Metrics {
   questions: number
   feedback: { up: number; down: number }
   avgConfidence: number
-  lowConfidence: { query: string; confidence: number; at: string; reason: 'baixa confiança' | 'marcada como errada' }[]
+  lowConfidence: { query: string; confidence: number; at: string; reason: 'sem guia' | 'baixa confiança' | 'marcada como errada' }[]
   topGuides: { guide: Guide; opens: number }[]
   perDay: { day: string; count: number }[]
 }
@@ -31,14 +31,14 @@ export function computeMetrics(events: UsageEvent[], guides: Guide[], threshold:
   const downs = new Set(fb.filter((e) => e.value === 'down').map((e) => e.query))
   const seen = new Set<string>()
   const lowConfidence = asks
-    .filter((e) => e.query && !resolved.includes(e.query) && ((e.confidence ?? 0) < threshold || downs.has(e.query)))
+    .filter((e) => e.query && !resolved.includes(e.query) && (e.semGuia || (e.confidence ?? 0) < threshold || downs.has(e.query)))
     .reverse()
     .filter((e) => (seen.has(e.query!) ? false : (seen.add(e.query!), true)))
     .map((e) => ({
       query: e.query!,
       confidence: e.confidence ?? 0,
       at: e.at,
-      reason: downs.has(e.query) ? ('marcada como errada' as const) : ('baixa confiança' as const),
+      reason: downs.has(e.query) ? ('marcada como errada' as const) : e.semGuia ? ('sem guia' as const) : ('baixa confiança' as const),
     }))
 
   return {

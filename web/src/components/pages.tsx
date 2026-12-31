@@ -9,10 +9,12 @@ interface EvalResult {
   mrr: number
   misses: { q: string; expected: string; got: string; pos: number }[]
 }
+interface Sabe { name: string; certas: number; dentro: number; erradas: number; recusadas: number; fora: number; semLimite: number; comLimite: number }
 interface EvalData {
   cases: number
   generatedAt: string
   results: EvalResult[]
+  sabe?: Sabe[]
 }
 
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`
@@ -63,6 +65,23 @@ export function EvalView() {
             ))}
             <p className="muted small">Gerado em {new Date(data.generatedAt).toLocaleString('pt-BR')}.</p>
           </div>
+          {data.sabe && (
+            <div className="card">
+              <h3>Quando ele diz que não sabe</h3>
+              <p className="muted small">
+                Outras {data.sabe[0].fora} perguntas de teste não têm resposta em nenhum guia. O limite para responder foi escolhido com perguntas diferentes destas.
+              </p>
+              <table className="tbl">
+                <thead><tr><th>Busca</th><th>Acerto quando responde</th><th>Respondeu errado</th><th>Recusou o que não tem</th></tr></thead>
+                <tbody>
+                  {data.sabe.map((s) => (
+                    <tr key={s.name}><td>{s.name}</td><td>{pct(s.comLimite)}</td><td>{s.erradas} de {s.dentro}</td><td>{s.recusadas} de {s.fora}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="muted small">O custo: das {data.sabe[0].dentro} perguntas com guia, ele respondeu {data.sabe.map((s) => `${s.certas} (${s.name.toLowerCase()})`).join(' e ')}. Nas outras, mostrou os guias mais parecidos sem afirmar.</p>
+            </div>
+          )}
           {test.map((r) => (
             <div key={r.name + r.split} className="card">
               <h3>Onde errou: {r.name}</h3>

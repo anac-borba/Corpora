@@ -49,7 +49,7 @@ export function Home({ index, settings, guides }: { index: SearchIndex; settings
     setErro('')
     try {
       const res = await answer(query, index, settings, { guides, onModelProgress: (p) => setProgress(p < 100 ? p : null) })
-      store.log({ type: 'ask', query: anonymize(query).text, confidence: res.confidence, guideId: res.sources[0]?.guide.id })
+      store.log({ type: 'ask', query: anonymize(query).text, confidence: res.confidence, guideId: res.sources[0]?.guide.id, semGuia: res.naoSei })
       setResult(res)
       setVote(null)
       setQ('')
@@ -116,16 +116,16 @@ export function Home({ index, settings, guides }: { index: SearchIndex; settings
           <p className="muted small">Você perguntou: {asked}</p>
           {result.aviso && <p className="muted small" role="status">{result.aviso}</p>}
           <Markdown source={result.text} />
-          <div className="conf">
+          {!result.naoSei && <div className="conf">
             <span>Confiança</span>
             <span className="meter">
               <i style={{ width: `${Math.round(result.confidence * 100)}%` }} className={result.confidence < settings.studyThreshold ? 'low' : ''} />
             </span>
             <b>{Math.round(result.confidence * 100)}%</b>
-          </div>
+          </div>}
           {result.sources.length > 0 && (
             <div className="sources">
-              <span className="muted small">Guias usados</span>
+              <span className="muted small">{result.naoSei ? 'Guias mais parecidos' : 'Guias usados'}</span>
               {result.sources.map((h) => (
                 <a key={h.guide.id} href={`#g/${h.guide.id}`} className="chip">
                   <Glyph cat={catOf(h.guide)} size={16} /> {h.guide.title}
@@ -133,7 +133,7 @@ export function Home({ index, settings, guides }: { index: SearchIndex; settings
               ))}
             </div>
           )}
-          {result.sources[0] && <Draft message={asked} guide={result.sources[0].guide} settings={settings} />}
+          {result.sources[0] && !result.naoSei && <Draft message={asked} guide={result.sources[0].guide} settings={settings} />}
           <div className="vote">
             <span className="muted small">A resposta ajudou?</span>
             {(['up', 'down'] as const).map((v) => (
@@ -242,7 +242,7 @@ function Explain({ query, answer: res }: { query: string; answer: Answer }) {
           </div>
         ))}
         <p className="small">
-          <b>3. Confiança {Math.round(res.confidence * 100)}%.</b> Calculada pela parte da pergunta que o 1º guia cobre e pela distância dele para o 2º. Abaixo do limite, a pergunta vai para “Para estudar”.
+          {res.naoSei ? <><b>3. Não responde.</b> Faltou no guia mais próximo boa parte das palavras importantes da pergunta. Ela foi para “Para estudar”.</> : <><b>3. Confiança {Math.round(res.confidence * 100)}%.</b> Calculada pela parte da pergunta que o 1º guia cobre e pela distância dele para o 2º. Abaixo do limite, a pergunta vai para “Para estudar”.</>}
         </p>
       </div>
     </details>
@@ -360,11 +360,11 @@ export function MetricsView({ guides, settings }: { guides: Guide[]; settings: S
       </div>
       <div className="card">
         <h3>Para estudar</h3>
-        <p className="muted small">Perguntas com confiança abaixo de {Math.round(settings.studyThreshold * 100)}% ou marcadas com 👎: lacunas que viram guias novos.</p>
+        <p className="muted small">Perguntas com confiança abaixo de {Math.round(settings.studyThreshold * 100)}% sem guia que responda ou marcadas com 👎: lacunas que viram guias novos.</p>
         {m.lowConfidence.map((x) => (
           <div key={x.query} className="study">
             <span>{x.query}</span>
-            <span className="muted small">{x.reason === 'marcada como errada' ? '👎' : `${Math.round(x.confidence * 100)}%`}</span>
+            <span className="muted small">{x.reason === 'marcada como errada' ? '👎' : x.reason === 'sem guia' ? 'sem guia' : `${Math.round(x.confidence * 100)}%`}</span>
             <button className="btn" type="button" onClick={() => { store.resolveStudy(x.query); setTick(tick + 1) }}>Resolvido</button>
           </div>
         ))}

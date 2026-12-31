@@ -3,7 +3,8 @@ import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mc
 import { z } from 'zod'
 import { categories, guides as exemplos } from '../src/data/guides'
 import { GuideSchema, validItems } from '../src/lib/schema'
-import { confidence, SearchIndex } from '../src/lib/search'
+import { sabeResponder, sinais } from '../src/lib/sabe'
+import { SearchIndex } from '../src/lib/search'
 import type { Guide } from '../src/types'
 
 const nomes = new Map(categories.map((c) => [c.id, c.name]))
@@ -42,10 +43,9 @@ export function criarServidor(ler: ReturnType<typeof fonte>, version: string): M
     inputSchema: { pergunta: z.string().trim().min(2).max(2000).describe('A pergunta ou o problema, em português'), limite: z.number().int().min(1).max(10).default(4) },
     annotations: soLeitura,
   }, ({ pergunta, limite }) => {
-    const achados = ler().indice.search(pergunta, limite)
+    const { indice } = ler(), achados = indice.search(pergunta, limite)
     if (!achados.length) return texto('Nenhum guia fala sobre isso.')
-    const c = confidence(pergunta, achados)
-    return texto(`${c < 0.45 ? 'Nenhum guia cobre bem esta pergunta. Os mais próximos' : 'Guias encontrados'}:\n\n${achados.map((h) => linha(h.guide)).join('\n')}`)
+    return texto(`${!sabeResponder(sinais(pergunta, achados, indice)) ? 'Nenhum guia cobre bem esta pergunta. Os mais próximos' : 'Guias encontrados'}:\n\n${achados.map((h) => linha(h.guide)).join('\n')}`)
   })
 
   s.registerTool('ler_guia', {

@@ -35,6 +35,7 @@ export const EventSchema = z.object({
   query: z.string().max(2000).optional(),
   confidence: z.number().min(0).max(1).optional(),
   value: z.enum(['up', 'down']).optional(),
+  semGuia: z.boolean().optional(),
 })
 
 /** Mantém só os itens válidos de uma lista (um item ruim não apaga os outros). */

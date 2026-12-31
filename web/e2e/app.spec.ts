@@ -49,3 +49,35 @@ test('aba de avaliação mostra os números do conjunto de teste', async ({ page
   await expect(page.getByText('Perguntas avaliadas')).toBeVisible()
   await expect(page.getByText("Duas etapas (híbrida e reordenação por trecho)").first()).toBeVisible()
 })
+
+test('leva os guias de um aparelho para outro num arquivo cifrado', async ({ page, browser }) => {
+  const semSeletor = () => { delete (window as { showSaveFilePicker?: unknown }).showSaveFilePicker; Object.defineProperty(navigator, 'canShare', { value: undefined }) }
+  await page.addInitScript(semSeletor)
+  await page.goto('./#novo')
+  await page.evaluate(() => localStorage.setItem('corpora.notes', JSON.stringify({ 'app-notificacoes': 'nota do primeiro' })))
+  await page.goto('./#config')
+  await page.getByLabel('Senha da sincronia').fill('senha dos dois aparelhos')
+  const [arquivo] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Levar daqui' }).click()])
+
+  const outro = await (await browser.newContext()).newPage()
+  await outro.addInitScript(semSeletor)
+  await outro.goto(new URL('./#config', page.url()).href)
+  const trazer = async (senha: string) => {
+    await outro.getByLabel('Senha da sincronia').fill(senha)
+    const [escolha] = await Promise.all([outro.waitForEvent('filechooser'), outro.getByRole('button', { name: 'Trazer para cá' }).click()])
+    await escolha.setFiles(await arquivo.path())
+  }
+  await trazer('uma senha diferente')
+  await expect(outro.getByRole('alert')).toContainText('A senha não abre')
+  await trazer('senha dos dois aparelhos')
+  await expect(outro.getByText('O que estava no arquivo está aqui')).toBeVisible()
+  expect(await outro.evaluate(() => localStorage.getItem('corpora.notes'))).toContain('nota do primeiro')
+})
+
+test('diz que não sabe quando nenhum guia responde', async ({ page }) => {
+  await page.goto('./')
+  await page.getByLabel('Pergunta').fill('como programo a cirurgia com anestesista de fora do horário')
+  await page.getByRole('button', { name: 'Enviar' }).click()
+  await expect(page.getByText('não respondem isso com segurança')).toBeVisible()
+  await expect(page.getByText('Confiança', { exact: true })).toHaveCount(0)
+})
