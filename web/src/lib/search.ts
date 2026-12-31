@@ -15,6 +15,7 @@ export const semCumprimento = (t: string) => t.replace(CUMPRIMENTO, ' ')
 
 interface Doc {
   guide: Guide
+  assunto: Set<string>
   tf: Map<string, number>
   length: number
 }
@@ -41,7 +42,7 @@ export class SearchIndex {
         }
       }
       for (const term of tf.keys()) this.df.set(term, (this.df.get(term) ?? 0) + 1)
-      return { guide, tf, length }
+      return { guide, tf, length, assunto: new Set([...tokenize(fields.title), ...tokenize(fields.keywords)]) }
     })
     this.avgLength = this.docs.reduce((s, d) => s + d.length, 0) / Math.max(this.docs.length, 1)
   }
@@ -54,21 +55,23 @@ export class SearchIndex {
 
   /**
    * De 0 a 1, quanto da pergunta o guia cobre. Uma palavra rara pesa mais, e uma que não está em guia nenhum pesa como a mais rara de todas:
-   * é ela que mostra que o assunto é outro.
+   * é ela que mostra que o assunto é outro. Se nenhuma palavra está no título ou nas palavras-chave, o guia não cobre nada:
+   * "como começo a correr" tem "começo" em comum com algum texto, e mais nada.
    */
   cobertura(query: string, guideId: string, desconhecida = PESO_DESCONHECIDA): number {
     const doc = this.docs.find((d) => d.guide.id === guideId)
     const palavras = [...new Set(tokenize(semCumprimento(query)))]
     if (!doc || !palavras.length) return 0
-    let total = 0, achado = 0
+    let total = 0, achado = 0, noAssunto = false
     for (const p of palavras) {
       const formas = [p, ...(SYNONYMS[p] ?? []).map(stem)]
       const conhecidas = formas.filter((f) => this.df.has(f))
       const peso = conhecidas.length ? Math.min(...conhecidas.map((f) => this.idf(f))) : desconhecida * this.idf(p)
       total += peso
       if (formas.some((f) => doc.tf.has(f))) achado += peso
+      noAssunto ||= formas.some((f) => doc.assunto.has(f))
     }
-    return achado / total
+    return noAssunto ? achado / total : 0
   }
 
   search(query: string, limit = 5): SearchHit[] {

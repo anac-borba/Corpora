@@ -1,6 +1,6 @@
 {
- "cases": 50,
- "generatedAt": "2026-12-25T18:25:24.600Z",
+ "cases": 90,
+ "generatedAt": "2026-12-31T04:06:03.972Z",
  "results": [
   {
    "name": "BM25 + sinônimos",
@@ -74,6 +74,196 @@
      "got": "fin-boleto-juros",
      "pos": 2
     }
+   ]
+  },
+  {
+   "name": "BM25 + sinônimos",
+   "split": "pesos",
+   "n": 40,
+   "top1": 0.35,
+   "top3": 0.5,
+   "mrr": 0.4302083333333333,
+   "misses": [
+    {
+     "q": "o sistema antigo soltou umas notinhas e agora a sequência não casa",
+     "expected": "nfe-duplicidade",
+     "got": "fin-boleto-juros",
+     "pos": 2
+    },
+    {
+     "q": "o município pede um número que classifica a consulta e eu não sei qual é",
+     "expected": "nfse-codigo-servico",
+     "got": "nfe-duplicidade",
+     "pos": 4
+    },
+    {
+     "q": "a tosa não tem classificação tributária preenchida",
+     "expected": "nfse-codigo-servico",
+     "got": "—",
+     "pos": -1
+    },
+    {
+     "q": "mandei um pacote de petisco para o Paraná e a emissão travou",
+     "expected": "nfe-cfop-773",
+     "got": "—",
+     "pos": -1
+    },
+    {
+     "q": "venda pelo correio para fora de Goiás não passa",
+     "expected": "nfe-cfop-773",
+     "got": "chat-fora-horario",
+     "pos": 3
+    },
+    {
+     "q": "o tutor atrasou quatro dias e reclamou que o valor mudou",
+     "expected": "fin-boleto-juros",
+     "got": "age-retorno-gratis",
+     "pos": 3
+    },
+    {
+     "q": "dá para tirar o acréscimo de quem paga atrasado?",
+     "expected": "fin-boleto-juros",
+     "got": "app-notificacoes",
+     "pos": -1
+    },
+    {
+     "q": "debitou em dobro na maquininha do balcão",
+     "expected": "fin-estorno-cartao",
+     "got": "—",
+     "pos": -1
+    },
+    {
+     "q": "só descubro que tenho paciente quando abro o programa",
+     "expected": "app-notificacoes",
+     "got": "age-horario-duplo",
+     "pos": -1
+    },
+    {
+     "q": "preenchi tudo no sítio e na clínica não tem nada",
+     "expected": "app-sincronizacao",
+     "got": "perm-perfis",
+     "pos": -1
+    },
+    {
+     "q": "a radiografia gira, gira e não entra",
+     "expected": "app-exame-pesado",
+     "got": "—",
+     "pos": -1
+    },
+    {
+     "q": "tentei anexar o vídeo do ultrassom e deu falha",
+     "expected": "app-exame-pesado",
+     "got": "atd-resposta-boa",
+     "pos": -1
+    },
+    {
+     "q": "duas famílias chegaram juntas para as dez horas",
+     "expected": "age-horario-duplo",
+     "got": "chat-fora-horario",
+     "pos": -1
+    },
+    {
+     "q": "apliquei a antirrábica e o tutor não vai ser avisado ano que vem",
+     "expected": "age-vacina-lembrete",
+     "got": "est-dose-fracionada",
+     "pos": -1
+    },
+    {
+     "q": "o sistema quer cobrar de novo de quem veio mostrar o resultado",
+     "expected": "age-retorno-gratis",
+     "got": "nfe-duplicidade",
+     "pos": 2
+    },
+    {
+     "q": "a moça do balcão pode abrir prontuário?",
+     "expected": "perm-perfis",
+     "got": "atd-copia-dados",
+     "pos": 2
+    },
+    {
+     "q": "quero que o estagiário não mexa no dinheiro",
+     "expected": "perm-perfis",
+     "got": "—",
+     "pos": -1
+    },
+    {
+     "q": "o doutor trocou de celular e não lembra como acessa",
+     "expected": "perm-nova-senha",
+     "got": "app-notificacoes",
+     "pos": -1
+    },
+    {
+     "q": "o antibiótico passou da data e o caixa não finaliza",
+     "expected": "est-lote-vencido",
+     "got": "perm-perfis",
+     "pos": -1
+    },
+    {
+     "q": "preciso jogar fora umas ampolas antigas e tirar do sistema",
+     "expected": "est-lote-vencido",
+     "got": "chat-fora-horario",
+     "pos": -1
+    },
+    {
+     "q": "usei metade da ampola e descontou uma inteira",
+     "expected": "est-dose-fracionada",
+     "got": "—",
+     "pos": -1
+    },
+    {
+     "q": "de domingo as pessoas escrevem e ninguém avisa que estamos fechados",
+     "expected": "chat-fora-horario",
+     "got": "app-notificacoes",
+     "pos": 6
+    },
+    {
+     "q": "tem gente esperando há horas e cada um acha que o outro vai responder",
+     "expected": "chat-conversa-sem-dono",
+     "got": "chat-fora-horario",
+     "pos": 8
+    },
+    {
+     "q": "como divido os contatos entre a equipe sozinho?",
+     "expected": "chat-conversa-sem-dono",
+     "got": "perm-perfis",
+     "pos": 2
+    },
+    {
+     "q": "minhas mensagens parecem grosseiras, como melhoro?",
+     "expected": "atd-resposta-boa",
+     "got": "—",
+     "pos": -1
+    },
+    {
+     "q": "o dono do cachorro quer o histórico completo que temos dele",
+     "expected": "atd-copia-dados",
+     "got": "age-horario-duplo",
+     "pos": -1
+    }
+   ]
+  }
+ ],
+ "sabe": [
+  {
+   "name": "Por palavras",
+   "certas": 9,
+   "dentro": 26,
+   "erradas": 0,
+   "recusadas": 30,
+   "fora": 30,
+   "semLimite": 0.32142857142857145,
+   "comLimite": 1,
+   "escaparam": [],
+   "caladas": [
+    "emiti pelo emissor gratuito e agora a numeração bate com uma nota antiga",
+    "o tutor pagou atrasado e reclamou que o valor do boleto aumentou",
+    "passei o valor errado na maquininha e quero devolver o dinheiro",
+    "a agenda aceitou dois atendimentos às 10h para a mesma veterinária",
+    "o sistema não avisou a data da segunda dose do filhote",
+    "quem trabalha no balcão pode abrir os relatórios?",
+    "a funcionária nova não consegue entrar, perdeu o acesso",
+    "usei meia ampola e o estoque descontou a caixa inteira",
+    "dicas para explicar melhor as coisas para o cliente"
    ]
   }
  ]

@@ -20,6 +20,10 @@ it('uma palavra que nenhum guia tem pesa contra', () => {
   expect(index.cobertura('lote vencido', 'não existe')).toBe(0)
 })
 
+it('palavra comum no meio do texto de um guia não basta, sem nenhuma do título ou das palavras-chave', () => {
+  for (const q of ['como começo a correr sem me machucar', 'que hora o sol nasce amanhã']) expect(sabe(q), q).toBe(false)
+})
+
 it('na híbrida, palavras e sentido somam', () => {
   const limites = { cobertura: 0.3, hibrida: { cobertura: 0.4, destaque: 0.1 } }
   expect(sabeResponder({ cobertura: 0.2, destaque: 0.05 }, limites)).toBe(true)

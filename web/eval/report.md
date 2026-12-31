@@ -16,9 +16,9 @@ As 30 perguntas de teste sem resposta nos guias, junto com as de teste que têm.
 
 | Busca | Certas entre as que respondeu | Respondeu certo | Respondeu errado | Recusou o que não tem nos guias |
 |---|---|---|---|---|
-| Por palavras | 88.9% (seria 32.1% respondendo tudo) | 8 de 26 | 0 de 26 | 29 de 30 |
+| Por palavras | 100.0% (seria 32.1% respondendo tudo) | 9 de 26 | 0 de 26 | 30 de 30 |
 
-**Por palavras.** Respondeu sem ter o guia: quando começa o carnaval. Tinha o guia certo e não confiou: emiti pelo emissor gratuito e agora a numeração bate com uma nota antiga; o tutor pagou atrasado e reclamou que o valor do boleto aumentou; passei o valor errado na maquininha e quero devolver o dinheiro; o celular da doutora não toca quando entra um agendamento; a agenda aceitou dois atendimentos às 10h para a mesma veterinária; o sistema não avisou a data da segunda dose do filhote; quem trabalha no balcão pode abrir os relatórios?; a funcionária nova não consegue entrar, perdeu o acesso; a validade do antibiótico passou e o caixa travou na venda; usei meia ampola e o estoque descontou a caixa inteira.
+**Por palavras.** Respondeu sem ter o guia: nenhuma. Tinha o guia certo e não confiou: emiti pelo emissor gratuito e agora a numeração bate com uma nota antiga; o tutor pagou atrasado e reclamou que o valor do boleto aumentou; passei o valor errado na maquininha e quero devolver o dinheiro; a agenda aceitou dois atendimentos às 10h para a mesma veterinária; o sistema não avisou a data da segunda dose do filhote; quem trabalha no balcão pode abrir os relatórios?; a funcionária nova não consegue entrar, perdeu o acesso; usei meia ampola e o estoque descontou a caixa inteira; dicas para explicar melhor as coisas para o cliente.
 
 ## Onde errou: BM25 + sinônimos · teste
 
