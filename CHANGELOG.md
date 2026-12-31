@@ -4,7 +4,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 ### Adicionado
-- O Corpora diz quando não sabe, em vez de responder com o guia mais parecido. O limite foi escolhido e medido com 80 perguntas que nenhum guia responde, e a aba de avaliação mostra o resultado.
+- O Corpora diz quando não sabe, em vez de responder com o guia mais parecido. Entre responder e recusar há o "Parece ser isto, mas confira", com os passos.
+- Cada guia tem um campo com o jeito como o cliente fala, que entra na busca. Com perguntas de outro modelo de IA, as respostas certas por palavras foram de 17 para 40 em 80.
 - Sincronia entre aparelhos por um arquivo cifrado, sem servidor. Em cada guia vale a mudança mais nova, e apagar também passa para os outros.
 - Roteiro para pedir perguntas de teste a outras pessoas (`web/eval/PERGUNTAS.md`).
 

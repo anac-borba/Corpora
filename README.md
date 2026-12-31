@@ -67,20 +67,21 @@ No conjunto de ajuste, as quatro ficam entre 95,8% e 100% no Top-1 e acertam 100
 
 A diferença entre os conjuntos é esperada: as perguntas de teste foram escritas com palavras que não estão nos guias, como "maquininha" no lugar de "cartão". Nelas, a parte por palavras da híbrida empurra para cima guias errados, e a segunda etapa corrige isso. Nas 40 perguntas dos pesos, ainda mais difíceis, o acerto em 1º lugar foi de 50% na híbrida para 60% com as duas etapas. O modelo dá resultados um pouco diferentes em cada computador: em outra rodada, a híbrida ficou em 73,1% e as duas etapas em 76,9%. Nas duas, a diferença no teste foi de uma pergunta. Mesmo assim, a busca por palavras continua sendo o padrão, porque é instantânea e não baixa nada. Com 26 perguntas, uma pergunta vale 3,8 pontos, então as diferenças são indicativas, não definitivas. Números gerados no CI em 30/12/2026, também na aba **Avaliação da IA**.
 
-### Quando ele diz que não sabe
+### Com perguntas que não são minhas
 
-Uma busca sempre acha um guia mais parecido, mesmo que o assunto seja outro. Escrevi 80 perguntas que nenhum guia responde. Umas parecem pergunta de clínica ("como mudo a foto do animal na ficha") e outras não têm nada a ver. Cinquenta serviram para escolher o limite e as outras trinta, só para medir, junto com as 26 de teste:
+Quem escreve a pergunta sabendo o que está no guia usa as mesmas palavras, e a nota sai melhor do que seria. Por isso, outro modelo de IA escreve as perguntas de teste ([`web/eval/escrever.mjs`](web/eval/escrever.mjs), no GitHub Actions). Ele recebe só a situação, sem ver os guias, e faz o papel de uma recepcionista com pressa, uma veterinária, o dono da clínica ou alguém na primeira semana. Entram todas as perguntas, até as confusas.
 
-| Busca | Acerto quando responde | Respondeu errado | Recusou o que não tem |
-|---|---|---|---|
-| Por palavras | 100% | 0 de 26 | 30 de 30 |
-| Duas etapas | 86,7% | 0 de 26 | 28 de 30 |
+A primeira leva, do Gemma 3, mostrou o que faltava: os guias não tinham as palavras de quem pergunta, e "tá", "urgente" e "me ajuda" contavam como parte do problema. Cada guia ganhou um campo com o jeito como o cliente fala, e essas palavras deixaram de pesar. Congelei os limites e só então medi com uma segunda leva, do Qwen 2.5, com 80 perguntas que têm guia e 48 que não têm:
 
-Sem o limite, respondendo tudo, o acerto nessas 56 seria 32,1% e 41,1%. O preço é a cautela: das 26 perguntas que têm guia, ele responde certo 9 na primeira e 13 na segunda. Nas outras, quase sempre, mostra os parecidos sem afirmar. O limite olha quantas palavras importantes da pergunta estão no guia, exige que ao menos uma esteja no título ou nas palavras-chave e, na busca completa, o quanto o sentido dele se destaca dos outros.
+| Busca | Responde e acerta | Responde e erra | "Parece ser isto", e era | Responde sem ter guia |
+|---|---|---|---|---|
+| Por palavras, antes | 17 de 80 | 2 de 80 | não existia | 0 de 48 |
+| Por palavras, agora | 40 de 80 | 2 de 80 | 7 | 5 de 48 |
+| Duas etapas, agora | 35 de 80 | 1 de 80 | 21 | 0 de 48 |
 
-Na primeira medida, quatro perguntas gerais passavam, como "quando começa o carnaval". Acrescentei outras do mesmo tipo à calibração, sem repetir as de teste, e refiz a escolha. Como eu já tinha visto as que passavam, essa segunda medida é um pouco otimista.
+A resposta de meio-termo mostra os passos e pede para conferir. Ela também aparece em perguntas sem guia: 5 de 48 por palavras e 10 de 48 com duas etapas. O custo da mudança está na última coluna: por palavras, ele passou a responder algumas coisas que não estão nos guias, como relatório de faturamento.
 
-Todas as perguntas ainda são minhas. Falta medir com [perguntas escritas por outras pessoas](web/eval/PERGUNTAS.md).
+O guia certo aparece em 1º lugar em 71% das 80 perguntas por palavras e em 81% com duas etapas. São perguntas de um modelo, e não de pessoas, então mostram uma tendência, não o uso real. Há também um [roteiro para pedir perguntas a pessoas](web/eval/PERGUNTAS.md).
 
 ## Qualidade
 
