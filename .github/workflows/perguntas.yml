@@ -1,0 +1,25 @@
+# Um modelo aberto escreve perguntas de teste sabendo só a situação, sem ver os guias.
+name: perguntas
+
+on:
+  workflow_dispatch:
+    inputs:
+      modelo:
+        description: Modelo do Ollama
+        default: gemma3:12b
+
+permissions:
+  contents: read
+
+jobs:
+  escrever:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: curl -fsSL https://ollama.com/install.sh | sh
+      - run: ollama pull "$MODELO" && node web/eval/escrever.mjs
+        env:
+          MODELO: ${{ inputs.modelo }}
