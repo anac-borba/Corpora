@@ -4,7 +4,7 @@ import type { SearchIndex } from './search'
 export interface Limites { cobertura: number; talvez: number; hibrida: { cobertura: number; destaque: number; talvez: number } }
 
 /** Escolhidos só com perguntas de ajuste. Rode `EMBED=1 CALIBRAR=1 npm run eval` para refazer. */
-export const LIMITES: Limites = { cobertura: 0.3, talvez: 0.8, hibrida: { cobertura: 0.35, destaque: 0.165, talvez: 0.8 } }
+export const LIMITES: Limites = { cobertura: 0.3, talvez: 0.8, hibrida: { cobertura: 0.45, destaque: 0.115, talvez: 0.7 } }
 
 export interface Sinais { cobertura: number; destaque?: number }
 
