@@ -73,10 +73,12 @@ A primeira leva, do Gemma 3, mostrou o que faltava: os guias não tinham as pala
 | Busca | Responde e acerta | Responde e erra | "Parece ser isto", e era | Responde sem ter guia |
 |---|---|---|---|---|
 | Por palavras, antes | 17 de 80 | 2 de 80 | não existia | 0 de 48 |
-| Por palavras, agora | 40 de 80 | 2 de 80 | 7 | 5 de 48 |
+| Por palavras, agora | 37 de 80 | 2 de 80 | 10 | 1 de 48 |
 | Duas etapas, agora | 35 de 80 | 1 de 80 | 21 | 0 de 48 |
 
-A resposta de meio-termo mostra os passos e pede para conferir. Ela também aparece em perguntas sem guia: 5 de 48 por palavras e 10 de 48 com duas etapas. O custo da mudança está na última coluna: por palavras, ele passou a responder algumas coisas que não estão nos guias, como relatório de faturamento.
+A resposta de meio-termo mostra os passos e pede para conferir. Ela também aparece em perguntas sem guia: 9 de 48 por palavras e 10 de 48 com duas etapas.
+
+Por palavras, ele chegou a responder 5 das 48 perguntas sem guia, quase sempre por causa de uma palavra só em comum. Agora são precisas duas para afirmar, e com uma ele diz "parece ser isto". A regra saiu das perguntas de ajuste, e este foi o segundo uso do conjunto de teste.
 
 São perguntas de um modelo, e não de pessoas, então mostram uma tendência, não o uso real. Há também um [roteiro para pedir perguntas a pessoas](web/eval/PERGUNTAS.md).
 
@@ -175,7 +177,6 @@ Veja o [histórico de versões](CHANGELOG.md) e o [guia de contribuição](CONTR
 ## Próximos passos
 
 - Aumentar o conjunto de teste com perguntas escritas por outras pessoas
-- Sincronização entre dispositivos
 - Prévia com link por pull request (exige conta gratuita em Netlify ou Cloudflare Pages)
 
 Leia o [estudo de caso](docs/estudo-de-caso.md) para a história completa do projeto.

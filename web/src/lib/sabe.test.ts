@@ -53,3 +53,10 @@ it('no meio-termo, mostra os passos e pede para conferir', () => {
 it('a fala do cliente leva ao guia, mesmo sem nenhuma palavra do título', () => {
   expect(index.search('a maquininha passou duas vezes')[0].guide.id).toBe('fin-estorno-cartao')
 })
+
+it('só com palavras, uma em comum entre várias não basta para afirmar', () => {
+  for (const q of ['me conta uma piada', 'como imprimo a carteirinha de vacinação']) expect(certeza(sinais(q, index.search(q), index)), q).not.toBe('sim')
+  expect(certeza({ cobertura: 0.9, umaSo: true })).toBe('talvez')
+  expect(certeza({ cobertura: 0.9, umaSo: true, destaque: 0 })).toBe('sim')
+  expect(index.emComum('lote vencido', index.search('lote vencido')[0].guide.id).umaSo).toBe(false)
+})

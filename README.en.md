@@ -44,10 +44,10 @@ Corpora also says when it does not know, and has a middle answer, "this seems to
 | Search | Answers, right | Answers, wrong | "Seems to be it", and it was | Answers with no guide |
 |---|---|---|---|---|
 | Keywords, before | 17 of 80 | 2 of 80 | did not exist | 0 of 48 |
-| Keywords, now | 40 of 80 | 2 of 80 | 7 | 5 of 48 |
+| Keywords, now | 37 of 80 | 2 of 80 | 10 | 1 of 48 |
 | Two stages, now | 35 of 80 | 1 of 80 | 21 | 0 of 48 |
 
-The middle answer also shows up on questions with no guide: 5 of 48 with keywords and 10 of 48 with two stages. Keyword search is still the default, because it is instant and downloads nothing. The questions come from a model, not from people, so they show a trend, not real use. Numbers generated in CI.
+The middle answer also shows up on questions with no guide: 9 of 48 with keywords and 10 of 48 with two stages. Keyword search used to answer 5 of the 48, nearly always because of a single shared word. It now needs two to be sure. The rule came from the tuning questions, and this was the second time the test set was used. Keyword search is still the default, because it is instant and downloads nothing. The questions come from a model, not from people, so they show a trend, not real use. Numbers generated in CI.
 
 ## Quality
 

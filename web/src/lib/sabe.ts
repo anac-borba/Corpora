@@ -6,11 +6,11 @@ export interface Limites { cobertura: number; talvez: number; hibrida: { cobertu
 /** Escolhidos só com perguntas de ajuste. Rode `EMBED=1 CALIBRAR=1 npm run eval` para refazer. */
 export const LIMITES: Limites = { cobertura: 0.3, talvez: 0.8, hibrida: { cobertura: 0.45, destaque: 0.115, talvez: 0.7 } }
 
-export interface Sinais { cobertura: number; destaque?: number }
+export interface Sinais { cobertura: number; umaSo?: boolean; destaque?: number }
 
 export function sinais(query: string, hits: SearchHit[], index: SearchIndex): Sinais {
   if (!hits.length) return { cobertura: 0 }
-  return { cobertura: index.cobertura(query, hits[0].guide.id), destaque: hits[0].destaque }
+  return { ...index.emComum(query, hits[0].guide.id), destaque: hits[0].destaque }
 }
 
 /**
@@ -22,12 +22,15 @@ export function forca({ cobertura, destaque }: Sinais, limites = LIMITES): numbe
   return cobertura / limites.hibrida.cobertura + Math.max(0, destaque) / limites.hibrida.destaque
 }
 
+/** Sem o modelo de significado, uma palavra só em comum é pouco para afirmar: a resposta vira "parece ser isto". */
+const sozinha = (s: Sinais) => s.destaque === undefined && !!s.umaSo
+
 export type Certeza = 'sim' | 'talvez' | 'nao'
 
 /** Entre responder e recusar há o "parece ser isto": mostra os passos, mas pede para conferir. */
 export function certeza(s: Sinais, limites = LIMITES): Certeza {
   const f = forca(s, limites)
-  return f >= 1 ? 'sim' : f >= (s.destaque === undefined ? limites.talvez : limites.hibrida.talvez) ? 'talvez' : 'nao'
+  return f >= 1 ? (sozinha(s) ? 'talvez' : 'sim') : f >= (s.destaque === undefined ? limites.talvez : limites.hibrida.talvez) ? 'talvez' : 'nao'
 }
 
-export const sabeResponder = (s: Sinais, limites = LIMITES): boolean => forca(s, limites) >= 1
+export const sabeResponder = (s: Sinais, limites = LIMITES): boolean => forca(s, limites) >= 1 && !sozinha(s)

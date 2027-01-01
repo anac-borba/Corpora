@@ -62,20 +62,23 @@ export class SearchIndex {
    * é ela que mostra que o assunto é outro. Se nenhuma palavra está no título, nas palavras-chave ou nas falas, o guia não cobre nada:
    * "como começo a correr" tem "começo" em comum com algum texto, e mais nada.
    */
-  cobertura(query: string, guideId: string, desconhecida = PESO_DESCONHECIDA): number {
+  cobertura(query: string, guideId: string, desconhecida = PESO_DESCONHECIDA): number { return this.emComum(query, guideId, desconhecida).cobertura }
+
+  /** A cobertura e se só uma palavra da pergunta, entre várias, está no assunto do guia. "Me conta uma piada" tem "conta", e mais nada. */
+  emComum(query: string, guideId: string, desconhecida = PESO_DESCONHECIDA): { cobertura: number; umaSo: boolean } {
     const doc = this.docs.find((d) => d.guide.id === guideId)
     const palavras = [...new Set(tokenize(semCumprimento(query)))]
-    if (!doc || !palavras.length) return 0
-    let total = 0, achado = 0, noAssunto = false
+    if (!doc || !palavras.length) return { cobertura: 0, umaSo: false }
+    let total = 0, achado = 0, noAssunto = 0
     for (const p of palavras) {
       const formas = [p, ...(SYNONYMS[p] ?? []).map(stem)]
       const conhecidas = formas.filter((f) => this.df.has(f))
       const peso = conhecidas.length ? Math.min(...conhecidas.map((f) => this.idf(f))) : desconhecida * this.idf(p)
       total += peso
       if (formas.some((f) => doc.tf.has(f))) achado += peso
-      noAssunto ||= formas.some((f) => doc.assunto.has(f))
+      if (formas.some((f) => doc.assunto.has(f))) noAssunto++
     }
-    return noAssunto ? achado / total : 0
+    return { cobertura: noAssunto ? achado / total : 0, umaSo: noAssunto === 1 && palavras.length > 1 }
   }
 
   search(query: string, limit = 5): SearchHit[] {
